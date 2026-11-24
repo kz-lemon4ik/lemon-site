@@ -73,6 +73,7 @@
     "by": "di",
     "unknown": "Mappa sconosciuta",
     "keptPp": "osu! ha tenuto {{pp}}",
+    "countedPp": "osu! ora conta {{pp}}",
     "weighted": "peso {{percent}}%",
     "lostOnMap": "Perso su questa mappa: {{pp}}",
     "actions": "Azioni del punteggio",
@@ -86,6 +87,7 @@
     "keptBy": "osu! ha tenuto un play con un punteggio di {{score}} e {{pp}}",
     "status": {
       "lost": "Play perso",
+      "lostLoved": "Play perso su una mappa Loved: osu! non dà pp lì, la perdita è calcolata come se li desse",
       "ranked": "Classificata",
       "approved": "Approvata",
       "qualified": "Qualificata",

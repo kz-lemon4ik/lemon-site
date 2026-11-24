@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, t
 import { Link } from "react-router-dom";
 import Avatar from "@/components/Avatar";
 import { Grade, Mods, StatusLabel } from "@/components/Chips";
-import { mapUrl, replayUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
+import { countedNow, countedPp, lostGap, mapUrl, replayUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
 import { useDismiss } from "@/lib/dismiss";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
@@ -28,7 +28,7 @@ function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; t
   const f = useFormat();
   const play = "user_id" in row ? row : null;
   const map = mapUrl(row.beatmap_id);
-  const gap = row.pp !== null && row.kept_pp !== null ? row.pp - row.kept_pp : null;
+  const gap = lostGap(row);
   const title = row.title ?? t("unknown");
   return (
     <div tabIndex={-1} autoFocus className="result-pop p-5 outline-none sm:p-6">
@@ -104,6 +104,7 @@ function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; t
       {lost && row.kept_score !== null && row.kept_pp !== null && (
         <p className="mt-4 rounded-xl bg-row-lost px-4 py-3 text-sm text-lbl">
           {t("keptBy", { score: f.whole(row.kept_score), pp: `${f.tenths(row.kept_pp)} pp` })}
+          {countedNow(row) && ` \u00b7 ${t("countedPp", { pp: `${f.tenths(countedPp(row) ?? 0)} pp` })}`}
         </p>
       )}
 

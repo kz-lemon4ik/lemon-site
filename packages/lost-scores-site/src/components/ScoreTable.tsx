@@ -5,7 +5,7 @@ import Avatar from "@/components/Avatar";
 import { Grade, MOD_WIDTH, Mods, StatusIcon } from "@/components/Chips";
 import MobileScore from "@/components/MobileScore";
 import ScoreMenu, { type MenuHandle } from "@/components/ScoreMenu";
-import { mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
+import { countedNow, countedPp, lostGap, mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
 import { useFormat, type Format } from "@/lib/format";
 import { useSection, type Words } from "@/lib/i18n";
 
@@ -31,10 +31,18 @@ function PpBox({ pp, lost, children, hint }: { pp: number | null; lost: boolean;
   );
 }
 
+function keptText(score: Pick<LostScore, "kept_pp" | "counted_pp">, t: Text, f: Format): string | null {
+  const counted = countedPp(score);
+  if (counted === null) {
+    return null;
+  }
+  return t(countedNow(score) ? "countedPp" : "keptPp", { pp: `${f.tenths(counted)} pp` });
+}
+
 function Gap({ score, t, f }: { score: LostScore; t: Text; f: Format }) {
-  const gap = score.pp !== null && score.kept_pp !== null ? score.pp - score.kept_pp : null;
+  const gap = lostGap(score);
   return (
-    <PpBox pp={score.pp} lost={false} hint={score.kept_pp !== null ? `${t("keptPp", { pp: `${f.tenths(score.kept_pp)} pp` })}` : undefined}>
+    <PpBox pp={score.pp} lost={false} hint={keptText(score, t, f) ?? undefined}>
       {gap !== null && gap > 0 && (
         <span title={t("lostOnMap", { pp: `${f.tenths(gap)} pp` })} className="flex items-center gap-1 text-xs font-medium tabular-nums text-down">
           <TrendingDown aria-hidden size={12} />−{f.tenths(gap)} pp
@@ -71,7 +79,8 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
   const map = mapUrl(score.beatmap_id);
   const title = score.title ?? t("unknown");
   const when = score.score_time ? Date.parse(score.score_time) : Number.NaN;
-  const gap = score.pp !== null && score.kept_pp !== null ? score.pp - score.kept_pp : null;
+  const gap = lostGap(score);
+  const keptCaption = keptText(score, t, f);
   const shownAsLost = kind !== "potential" || lost;
   const version = (handle: RefObject<MenuHandle | null>) =>
     score.version && (
@@ -100,7 +109,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
     </>
   );
   let extra: ReactNode = gap !== null && gap > 0 && <Loss gap={gap} t={t} f={f} />;
-  let sub: ReactNode = score.kept_pp !== null && t("keptPp", { pp: `${f.tenths(score.kept_pp)} pp` });
+  let sub: ReactNode = keptCaption;
   if (top) {
     extra = top.weighted !== null && <span className="font-semibold text-lbl">{Math.round(top.weighted)}pp</span>;
     sub = top.weight !== null && t("weighted", { percent: Math.round(top.weight * 100) });
@@ -159,7 +168,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
               )}
               {version(menu)}
               {time}
-              {lost && score.kept_pp !== null && <span className="hidden shrink-0 text-lost xl:inline">{t("keptPp", { pp: `${f.tenths(score.kept_pp)} pp` })}</span>}
+              {lost && keptCaption !== null && <span className="hidden shrink-0 text-lost xl:inline">{keptCaption}</span>}
             </p>
           </div>
           {play && <PlayerCell row={play} />}

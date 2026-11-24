@@ -83,7 +83,10 @@ export function Mods({ mods }: { mods: string[] }) {
 const STATUSES = new Set(["ranked", "approved", "qualified", "loved", "pending", "wip", "graveyard"]);
 
 function statusName(status: string | null, lost: boolean): string {
-  return lost ? "lost" : status && STATUSES.has(status) ? status : "unknown";
+  if (lost) {
+    return status === "loved" ? "lostLoved" : "lost";
+  }
+  return status && STATUSES.has(status) ? status : "unknown";
 }
 
 function StatusGlyph({ name }: { name: string }) {
@@ -93,7 +96,7 @@ function StatusGlyph({ name }: { name: string }) {
   if (name === "ranked" || name === "approved") {
     return <ChevronsUp aria-hidden size={19} strokeWidth={2.6} className="text-ranked" />;
   }
-  if (name === "loved") {
+  if (name === "loved" || name === "lostLoved") {
     return <Heart aria-hidden size={16} fill="currentColor" className="text-loved" />;
   }
   return <HelpCircle aria-hidden size={17} className="text-meta" />;

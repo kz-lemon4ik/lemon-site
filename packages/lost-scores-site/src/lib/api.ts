@@ -15,6 +15,7 @@ export interface LostScore {
   replay: string | null;
   pp: number | null;
   kept_pp: number | null;
+  counted_pp?: number | null;
   score: number | null;
   kept_score: number | null;
   beatmap_id: number | null;
@@ -320,4 +321,18 @@ export function replayUrl(sha256: string): string {
 
 export function mapUrl(beatmapId: number | null): string | null {
   return beatmapId ? `https://osu.ppy.sh/beatmaps/${beatmapId}` : null;
+}
+
+export function countedPp(score: Pick<LostScore, "kept_pp" | "counted_pp">): number | null {
+  return score.counted_pp ?? score.kept_pp;
+}
+
+export function lostGap(score: Pick<LostScore, "pp" | "kept_pp" | "counted_pp">): number | null {
+  const counted = countedPp(score);
+  return score.pp !== null && counted !== null ? score.pp - counted : null;
+}
+
+export function countedNow(score: Pick<LostScore, "kept_pp" | "counted_pp">): boolean {
+  const counted = countedPp(score);
+  return counted !== null && score.kept_pp !== null && counted - score.kept_pp >= 0.05;
 }

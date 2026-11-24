@@ -73,6 +73,7 @@
     "by": "by",
     "unknown": "Unknown map",
     "keptPp": "osu! kept {{pp}}",
+    "countedPp": "osu! counts {{pp}} now",
     "weighted": "weighted {{percent}}%",
     "lostOnMap": "Lost on this map: {{pp}}",
     "actions": "Score actions",
@@ -86,6 +87,7 @@
     "keptBy": "osu! kept a play with a score of {{score}} and {{pp}}",
     "status": {
       "lost": "Lost play",
+      "lostLoved": "Lost play on a Loved map: osu! gives no pp there, so the loss counts as if it did",
       "ranked": "Ranked",
       "approved": "Approved",
       "qualified": "Qualified",
