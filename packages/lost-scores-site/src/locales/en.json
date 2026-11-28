@@ -269,7 +269,7 @@
     "player": "Player",
     "lost": "Lost",
     "profilePp": "Profile pp",
-    "lostPlays": "Lost plays",
+    "lostPlays": "On ranked maps",
     "check": "Check",
     "playsIntro": "Single plays that lost the most pp: what the play was worth against the play osu! kept on the same map. Five plays per player at most, from verified scans.",
     "allPlays": "All",
@@ -415,14 +415,15 @@
         "formulaOf": "stars by the formula of"
       },
       "reworksSummary": "{{helped}} helped, {{hurt}} hurt · worst: {{worst}}",
-      "bestFormula": "These plays score most by the {{name}} formula ({{month}}): {{pp}} pp, {{more}} more than by today's",
-      "bestToday": "Today's formula gives these plays the most: {{pp}} pp",
+      "bestFormula": "These plays score most by the {{name}} formula ({{month}}): {{pp}} pp, {{more}} more than by today's.",
+      "bestToday": "Today's formula gives these plays the most: {{pp}} pp.",
       "changeHead": "change on that day",
       "playsHead": "all plays by it today",
       "starKinds": "Star milestones of",
       "beforePlays": "Before the first play.",
       "approximate": "≈ This formula is rebuilt from what is known about it; no open code of it exists.",
-      "earlierFormula": "Before the first play: the change is what this formula does to these plays, against the formula before it."
+      "earlierFormula": "Before the first play: the change is what this formula does to these plays, against the formula before it.",
+      "estimatesLeftOut": "Formulas marked ≈ are estimates and left out."
     },
     "unranked": {
       "tab": "Unranked PP"

@@ -126,7 +126,7 @@ function ScanRow({ row, open, toggle, t, changed }: { row: AdminRow; open: boole
           </span>
         </span>
         <span className="hidden text-sm text-meta md:block">{f.day(row.made_at * 1000)}</span>
-        <span className="text-right font-semibold text-up md:text-left">{row.lost_pp !== null ? f.gain(row.lost_pp) : "—"}</span>
+        <span className="text-right font-semibold text-down md:text-left">{row.lost_pp !== null ? f.lostPp(row.lost_pp) : "—"}</span>
         <span className="hidden md:block">
           <StatusChip status={row.status} />
         </span>

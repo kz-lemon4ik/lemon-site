@@ -14,7 +14,7 @@ const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
 export interface Format {
   whole: (value: number) => string;
   pp: (value: number) => string;
-  gain: (value: number) => string;
+  lostPp: (value: number) => string;
   delta: (value: number) => string;
   tenths: (value: number) => string;
   accuracy: (value: number) => string;
@@ -39,7 +39,7 @@ function formatter(locale: string, words: Words): Format {
   return {
     whole: (value) => whole.format(value),
     pp: (value) => `${whole.format(value)} pp`,
-    gain: (value) => `+${tenths.format(Math.abs(value))} pp`,
+    lostPp: (value) => `${tenths.format(Math.abs(value))} pp`,
     delta: (value) => `+${tenths.format(Math.abs(value))}`,
     tenths: (value) => tenths.format(value),
     accuracy: (value) => `${hundredths.format(value)}%`,

@@ -610,6 +610,10 @@ function Reworks({ history }: { history: History }) {
     ? "sm:grid-cols-[minmax(0,17rem)_1fr_7.5rem]"
     : "sm:grid-cols-[minmax(0,17rem)_1fr]";
   const bestMore = formulas && best !== null ? formulas[best] - today : 0;
+  const top = formulas && best !== null ? Math.max(formulas[best], today) : today;
+  const estimatesHigher =
+    formulas !== null &&
+    history.systems.some((system, index) => system.approximate && formulas[index] - top >= 0.5);
   return (
     <section>
       <h2 className="text-base font-semibold text-lbl">
@@ -639,6 +643,7 @@ function Reworks({ history }: { history: History }) {
                   more: f.whole(bestMore),
                 })
               : t("milestones.bestToday", { pp: f.whole(today) })}
+            {estimatesHigher && <> {t("milestones.estimatesLeftOut")}</>}
           </>
         )}
       </p>

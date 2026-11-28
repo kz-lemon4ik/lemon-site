@@ -194,7 +194,7 @@ function OwnScans({
             className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-1 rounded-lg px-4 py-3 transition-colors hover:bg-btn/60"
           >
             <span className="font-medium text-lbl">{f.day(scan.made_at * 1000)}</span>
-            <span className="font-semibold text-up">{f.gain(scan.lost_pp)}</span>
+            <span className="font-semibold text-down">{f.lostPp(scan.lost_pp)}</span>
             <span className="text-muted">
               {t("scanLost", { count: scan.lost_ranked })}
               {scan.lost_total > scan.lost_ranked && t("scanOf", { total: f.whole(scan.lost_total) })}

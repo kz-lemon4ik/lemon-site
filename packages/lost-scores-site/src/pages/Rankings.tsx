@@ -156,9 +156,9 @@ function PlayerRow({ row, mine, world }: { row: RankingRow; mine: boolean; world
             {world ? <span className="block text-sm text-meta">{world}</span> : row.scan_date && <span className="block text-sm text-meta">{f.ago(row.scan_date)}</span>}
           </span>
         </span>
-        <span className="text-right text-lg font-medium text-up md:text-left">{f.gain(row.total_pp_gain)}</span>
+        <span className="text-right text-lg font-medium text-down md:text-left">{f.lostPp(row.total_pp_gain)}</span>
         <span className="hidden text-ink md:block">
-          {f.whole(row.current_pp)} → <span className="font-medium text-up">{f.whole(row.potential_pp)}</span>
+          {f.whole(row.current_pp)}
         </span>
         <span className="hidden text-ink lg:block">{f.whole(row.lost_scores_count)}</span>
         <span className="hidden justify-center md:flex">
