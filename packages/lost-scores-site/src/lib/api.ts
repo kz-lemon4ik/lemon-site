@@ -61,6 +61,47 @@ export interface ScanPage {
   potential_rank?: number | null;
   include_all?: boolean | null;
   potential_top?: PotentialRow[];
+  online_top?: PotentialRow[];
+  history?: History | null;
+  extras?: ExtraRow[];
+  extras_count?: number;
+}
+
+export interface HistoryFirst {
+  milestone: number;
+  time: number;
+  then: number;
+  now: number;
+  deleted: boolean;
+  overweighted: boolean;
+  title: string;
+  version: string;
+  beatmap_id: number;
+  beatmapset_id: number;
+  from_profile?: boolean;
+  mods?: string;
+}
+
+export interface StarFirsts {
+  pass: HistoryFirst[];
+  full_combo: HistoryFirst[];
+  perfect: HistoryFirst[];
+}
+
+export interface History {
+  made_at: number;
+  first_play?: number;
+  systems: { start: number; name: string; approximate: boolean }[];
+  points: { time: number; kept: number; all: number; today?: number }[];
+  reworks: { system: number; time: number; before: number; after: number; moved?: { title: string; version: string; creator?: string; before: number; after: number }[] }[];
+  firsts_then: HistoryFirst[];
+  firsts_now: HistoryFirst[];
+  regains?: HistoryFirst[];
+  stars?: { then: StarFirsts; now: StarFirsts };
+  totals_then: { milestone: number; time: number }[];
+  totals_now: { milestone: number; time: number }[];
+  formulas: number[];
+  playcounts?: { time: number; count: number }[];
 }
 
 export interface Hall {
@@ -135,6 +176,7 @@ export interface PageQuery {
   offset: number;
   limit: number;
   potential?: boolean;
+  extras?: boolean;
   gap?: boolean;
 }
 
@@ -143,6 +185,12 @@ export interface PotentialRow extends LostScore {
   weight: number | null;
   weighted: number | null;
   lost: boolean;
+}
+
+export type Extra = "loved" | "unranked" | "practice";
+
+export interface ExtraRow extends PotentialRow {
+  extra: Extra | null;
 }
 
 export interface Me {
@@ -161,6 +209,21 @@ export interface OwnScan {
   lost_pp: number;
   lost_total: number;
   lost_ranked: number;
+}
+
+export type PictureKind = "badge" | "lost" | "potential" | "milestones" | "account" | "stars";
+
+export interface Picture {
+  kind: PictureKind;
+  url: string;
+  width: number;
+  height: number;
+  created_at: number;
+}
+
+export interface Pictures {
+  username: string | null;
+  images: Picture[];
 }
 
 export class ApiError extends Error {
@@ -200,8 +263,9 @@ async function remove(path: string): Promise<void> {
   }
 }
 
-function page({ offset, limit, potential = false, gap = false }: PageQuery): string {
-  return `offset=${offset}&limit=${limit}${potential ? "&with=potential" : ""}${gap ? "&sort=gap" : ""}`;
+function page({ offset, limit, potential = false, extras = false, gap = false }: PageQuery): string {
+  const wanted = [potential ? "potential" : "", extras ? "extras" : ""].filter(Boolean).join(",");
+  return `offset=${offset}&limit=${limit}${wanted ? `&with=${wanted}` : ""}${gap ? "&sort=gap" : ""}`;
 }
 
 export interface AdminRow {
@@ -255,6 +319,8 @@ export interface AdminAccount {
   published: number;
   app: boolean;
   web: boolean;
+  pictures: number;
+  pictures_blocked: boolean;
 }
 
 export interface AdminAccounts {
@@ -294,6 +360,7 @@ export const admin = {
   accounts: (offset: number, signal?: AbortSignal) => get<AdminAccounts>(`/api/admin/accounts?offset=${offset}`, signal),
   log: (signal?: AbortSignal) => get<AdminLogEntry[]>("/api/admin/log", signal),
   notify: () => post<{ sent: boolean }>("/api/admin/notify"),
+  pictures: (osuId: number, action: "remove" | "block" | "unblock") => post<{ osu_id: number; removed?: number; blocked?: boolean }>(`/api/admin/pictures/${osuId}/${action}`),
 };
 
 export const LOGIN_URL = "/api/auth/web-login";
@@ -312,6 +379,8 @@ export const api = {
   ownScans: (signal?: AbortSignal) => get<OwnScan[]>("/api/user/submissions", signal),
   unpublishOwn: (id: string) => post<{ id: string; visibility: string }>(`/api/user/submissions/${encodeURIComponent(id)}/unpublish`),
   deleteOwn: (id: string) => remove(`/api/user/submissions/${encodeURIComponent(id)}`),
+  pictures: (osuId: string, signal?: AbortSignal) => get<Pictures>(`/api/v1/images/${encodeURIComponent(osuId)}`, signal),
+  removePictures: () => remove("/api/user/images"),
   logout: () => fetch("/api/auth/logout", { method: "POST" }),
 };
 

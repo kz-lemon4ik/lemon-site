@@ -20,6 +20,8 @@ export interface Format {
   accuracy: (value: number) => string;
   day: (value: string | number) => string;
   moment: (value: string | number) => string;
+  clock: (value: string | number) => string;
+  month: (value: string | number) => string;
   ago: (value: string | number, now?: number) => string;
   size: (bytes: number) => string;
 }
@@ -32,6 +34,7 @@ function formatter(locale: string, words: Words): Format {
   const hundredths = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const clock = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  const hours = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const months = words.months.length === 12 ? words.months : enDict.format.months;
   return {
     whole: (value) => whole.format(value),
@@ -47,6 +50,11 @@ function formatter(locale: string, words: Words): Format {
     moment: (value) => {
       const date = new Date(value);
       return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}, ${clock.format(date)}`;
+    },
+    clock: (value) => hours.format(new Date(value)),
+    month: (value) => {
+      const date = new Date(value);
+      return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
     },
     ago: (value, now = Date.now()) => {
       const seconds = (new Date(value).getTime() - now) / 1000;

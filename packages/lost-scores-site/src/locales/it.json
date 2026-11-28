@@ -270,7 +270,6 @@
     "osuProfile": "Profilo su osu!",
     "tabsLabel": "Profilo",
     "tabLost": "Punteggi persi",
-    "tabPotential": "Potential Top",
     "tabScans": "Le tue scansioni",
     "private": "privata",
     "checkFailed": "verifica non riuscita",
@@ -416,7 +415,7 @@
         "question": "Come si calcola la Hall of Copium?",
         "answer": [
           "I giocatori sono ordinati per quanti pp guadagnerebbe il loro profilo se i play persi contassero: il totale della Potential Top meno i pp del profilo che mostra osu!. Ogni giocatore compare una volta, con la scansione pubblicata più recente.",
-          "La scheda Play invece ordina i singoli play per i pp persi su una mappa: quanto valeva il play perso meno quello che osu! ha tenuto con le stesse mod. I due numeri sono diversi. Un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione nella top."
+          "La scheda Play invece ordina i singoli play per i pp persi su una mappa: quanto valeva il play perso meno quello che osu! conta oggi su quella mappa. I due numeri sono diversi. Un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione nella top."
         ]
       },
       {

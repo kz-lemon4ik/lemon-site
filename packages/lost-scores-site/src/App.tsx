@@ -16,6 +16,7 @@ const Terms = lazyPage(() => import("@/pages/Legal").then((page) => ({ default: 
 const LoginResult = lazyPage(() => import("@/pages/LoginResult"));
 const NotFound = lazyPage(() => import("@/pages/NotFound"));
 const Admin = lazyPage(() => import("@/pages/Admin"));
+const Pictures = lazyPage(() => import("@/pages/Pictures"));
 
 function OldProfile() {
   const { identifier = "" } = useParams();
@@ -50,6 +51,7 @@ export default function App() {
             <Route path="/rankings/plays" element={<Rankings />} />
             <Route path="/rankings/known" element={<Rankings />} />
             <Route path="/u/:id" element={<Profile />} />
+            <Route path="/pictures/:id" element={<Pictures />} />
             <Route path="/faq" element={<Faq />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />

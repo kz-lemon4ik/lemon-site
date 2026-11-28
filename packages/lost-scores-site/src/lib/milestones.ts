@@ -1,0 +1,259 @@
+import type { History, HistoryFirst } from "@/lib/api";
+
+export type Ring = "first" | "again" | "today";
+
+export interface MilestoneCard {
+  play: HistoryFirst;
+  ring: Ring;
+}
+
+export interface MilestoneLane {
+  milestone: number;
+  cards: MilestoneCard[];
+  held: boolean;
+}
+
+export interface Mark {
+  x: number;
+  y: number;
+  label: string;
+  side: "above" | "below" | "left";
+}
+
+export interface Taken {
+  above: [number, number][];
+  below: [number, number][];
+  left: [number, number][];
+}
+
+const LABEL_GAP = 6;
+const LABEL_UNDER = 26;
+const LABEL_ASIDE = 8;
+
+function samePlay(a: HistoryFirst, b: HistoryFirst): boolean {
+  return (
+    a.beatmap_id === b.beatmap_id &&
+    a.title === b.title &&
+    a.version === b.version &&
+    a.now === b.now
+  );
+}
+
+export function lanesOf(history: History): MilestoneLane[] {
+  return lanesFrom(history.firsts_then, history.regains ?? [], history.firsts_now);
+}
+
+export function lanesFrom(
+  firstsThen: HistoryFirst[],
+  regains: HistoryFirst[],
+  firstsNow: HistoryFirst[]
+): MilestoneLane[] {
+  const milestones = [
+    ...new Set([...firstsThen, ...regains, ...firstsNow].map((play) => play.milestone)),
+  ].sort((a, b) => b - a);
+  return milestones.map((milestone) => {
+    const first = firstsThen.find((play) => play.milestone === milestone);
+    const again = regains
+      .filter((play) => play.milestone === milestone)
+      .sort((a, b) => a.time - b.time);
+    const cards: MilestoneCard[] = [
+      ...(first ? [{ play: first, ring: "first" as const }] : []),
+      ...again.map((play) => ({ play, ring: "again" as const })),
+    ];
+    const today = firstsNow.find((play) => play.milestone === milestone);
+    if (today) {
+      const index = cards.map((card) => samePlay(card.play, today)).lastIndexOf(true);
+      if (index >= 0) {
+        cards[index] = { ...cards[index], ring: "today" };
+      } else {
+        cards.push({ play: today, ring: "today" });
+      }
+    }
+    return { milestone, cards, held: today !== undefined };
+  });
+}
+
+export function cutStars(value: number): number {
+  return Math.floor(value * 100 + 1e-9) / 100;
+}
+
+export function curveThrough(points: [number, number][]): {
+  path: string;
+  yAt: (x: number) => number;
+} {
+  const n = points.length;
+  const slopes = points.slice(1).map(([x1, y1], index) => {
+    const [x0, y0] = points[index];
+    return x1 > x0 ? (y1 - y0) / (x1 - x0) : 0;
+  });
+  const tangents = new Array<number>(n).fill(0);
+  if (n >= 2) {
+    tangents[0] = slopes[0];
+    tangents[n - 1] = slopes[n - 2];
+    for (let index = 1; index < n - 1; index += 1) {
+      const [before, after] = [slopes[index - 1], slopes[index]];
+      tangents[index] = before * after <= 0 ? 0 : (before + after) / 2;
+    }
+    slopes.forEach((slope, index) => {
+      if (slope === 0) {
+        tangents[index] = 0;
+        tangents[index + 1] = 0;
+        return;
+      }
+      const a = tangents[index] / slope;
+      const b = tangents[index + 1] / slope;
+      const size = a * a + b * b;
+      if (size > 9) {
+        const scale = 3 / Math.sqrt(size);
+        tangents[index] = scale * a * slope;
+        tangents[index + 1] = scale * b * slope;
+      }
+    });
+  }
+  const path = points
+    .map(([x, y], index) => {
+      if (index === 0) {
+        return `M ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      const [x0, y0] = points[index - 1];
+      const third = (x - x0) / 3;
+      return `C ${(x0 + third).toFixed(1)} ${(y0 + tangents[index - 1] * third).toFixed(1)} ${(x - third).toFixed(1)} ${(y - tangents[index] * third).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(" ");
+  const yAt = (x: number) => {
+    const after = points.findIndex(([px]) => px >= x);
+    if (after === -1) {
+      return points[n - 1][1];
+    }
+    if (after === 0) {
+      return points[0][1];
+    }
+    const [x0, y0] = points[after - 1];
+    const [x1, y1] = points[after];
+    const dx = x1 - x0;
+    if (dx <= 0) {
+      return y1;
+    }
+    const s = (x - x0) / dx;
+    const [s2, s3] = [s * s, s * s * s];
+    return (
+      (2 * s3 - 3 * s2 + 1) * y0 +
+      (s3 - 2 * s2 + s) * dx * tangents[after - 1] +
+      (3 * s2 - 2 * s3) * y1 +
+      (s3 - s2) * dx * tangents[after]
+    );
+  };
+  return { path, yAt };
+}
+
+export function tickStep(high: number): number {
+  const raw = high / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  return [5, 2, 1].map((times) => times * power).find((size) => size <= raw) ?? power;
+}
+
+export interface Reached {
+  time: number;
+  milestone: number;
+}
+
+export function marksOf(
+  plays: Reached[],
+  name: (milestone: number) => string,
+  letter: number,
+  at: (time: number) => [number, number],
+  taken: Taken,
+  floor: number,
+  start: number
+): Mark[] {
+  const moments = new Set<number>();
+  const marks: Mark[] = [];
+  for (const play of [...plays].sort((a, b) => b.milestone - a.milestone)) {
+    if (moments.has(play.time)) {
+      continue;
+    }
+    moments.add(play.time);
+    const [x, y] = at(play.time);
+    const text = name(play.milestone);
+    const width = letter * text.length;
+    const fits = (side: [number, number][]) =>
+      side.every(([other, size]) => Math.abs(other - x) >= (size + width) / 2 + LABEL_GAP);
+    const aside = x - LABEL_ASIDE - width / 2;
+    const fitsAside = taken.left.every(
+      ([other, size]) => Math.abs(other - aside) >= (size + width) / 2 + LABEL_GAP
+    );
+    if (fits(taken.above)) {
+      taken.above.push([x, width]);
+      marks.push({ x, y, label: text, side: "above" });
+    } else if (y + LABEL_UNDER <= floor && fits(taken.below)) {
+      taken.below.push([x, width]);
+      marks.push({ x, y, label: text, side: "below" });
+    } else if (x - LABEL_ASIDE - width >= start && fitsAside) {
+      taken.left.push([aside, width]);
+      marks.push({ x, y, label: text, side: "left" });
+    } else {
+      marks.push({ x, y, label: "", side: "above" });
+    }
+  }
+  return marks.sort((a, b) => a.x - b.x);
+}
+
+const MONTH_S = 31 * 86_400;
+const MONTH_MIDDLE_S = 15 * 86_400;
+
+export function shownMonths(months: { time: number; count: number }[], start: number, end: number) {
+  return months.filter((month) => month.time + MONTH_S > start && month.time <= end);
+}
+
+export function playsArea(
+  months: { time: number; count: number }[],
+  start: number,
+  end: number,
+  x: (time: number) => number,
+  y: (count: number) => number
+): string | null {
+  if (!months.some((month) => month.count > 0)) {
+    return null;
+  }
+  const floor = y(0);
+  const spots = months.map((month): [number, number] => [
+    x(Math.min(Math.max(month.time + MONTH_MIDDLE_S, start), end)),
+    y(month.count),
+  ]);
+  return `${curveThrough(spots).path} L ${spots[spots.length - 1][0].toFixed(1)} ${floor.toFixed(1)} L ${spots[0][0].toFixed(1)} ${floor.toFixed(1)} Z`;
+}
+
+export interface AccountRow {
+  milestone: number;
+  then: number;
+  now: number | null;
+}
+
+export function accountRows(history: History): AccountRow[] {
+  return [...history.totals_then]
+    .sort((a, b) => b.milestone - a.milestone)
+    .map((then) => ({
+      milestone: then.milestone,
+      then: then.time,
+      now: history.totals_now.find((now) => now.milestone === then.milestone)?.time ?? null,
+    }));
+}
+
+export type Gap =
+  | { kind: "same" }
+  | { kind: "days" | "hours" | "minutes"; count: number; sooner: boolean };
+
+export function gapOf(then: number, now: number): Gap {
+  const apart = Math.abs(then - now);
+  if (apart === 0) {
+    return { kind: "same" };
+  }
+  const sooner = now < then;
+  if (apart >= 86_400) {
+    return { kind: "days", count: Math.floor(apart / 86_400), sooner };
+  }
+  if (apart >= 3_600) {
+    return { kind: "hours", count: Math.floor(apart / 3_600), sooner };
+  }
+  return { kind: "minutes", count: Math.max(1, Math.floor(apart / 60)), sooner };
+}

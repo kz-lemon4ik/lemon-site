@@ -96,13 +96,38 @@
       "wip": "Work in progress",
       "graveyard": "Graveyard",
       "unknown": "Unknown status"
-    }
+    },
+    "weightHint": "weighted {{percent}}% → {{pp}} pp"
   },
   "chart": {
     "title": "pp across your scans",
     "profile": "profile",
     "potential": "with lost plays",
     "label": "Profile pp and pp with lost plays for each scan"
+  },
+  "pictures": {
+    "title": "Pictures of {{name}}",
+    "titleNoName": "Pictures",
+    "subtitle": "Shared from osu! Lost Scores",
+    "kinds": {
+      "badge": "Badge",
+      "lost": "Lost scores",
+      "potential": "Potential top",
+      "milestones": "Milestones",
+      "account": "Account milestones",
+      "stars": "Star milestones"
+    },
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy",
+    "download": "Download",
+    "empty": "No pictures yet",
+    "emptyText": "They appear here when the player presses Copy link next to the pictures in osu! Lost Scores.",
+    "missing": "These pictures could not be loaded",
+    "profile": "Profile",
+    "remove": "Remove my pictures",
+    "removeConfirm": "Click again to remove",
+    "removeFailed": "Could not remove the pictures. Log in on this site and try again."
   },
   "notFound": {
     "title": "Not found",
@@ -270,7 +295,6 @@
     "osuProfile": "Profile on osu!",
     "tabsLabel": "Profile",
     "tabLost": "Lost scores",
-    "tabPotential": "Potential Top",
     "tabScans": "Your scans",
     "private": "private",
     "checkFailed": "check failed",
@@ -321,7 +345,104 @@
     "oldestLost": "Oldest lost play",
     "scannedOn": "Scanned {{date}}",
     "verifiedState": "Verified",
-    "checkingState": "Waiting for the check"
+    "checkingState": "Waiting for the check",
+    "milestones": {
+      "tab": "Milestones",
+      "chart": "Total pp over time",
+      "lanes": "Milestones by 100 pp",
+      "againMark": "{{milestone}} again",
+      "ring": {
+        "first": "first time",
+        "again": "again",
+        "today": "today's formula"
+      },
+      "formulaOf": "pp by the formula of",
+      "thatDay": "that day",
+      "todayWord": "today",
+      "notHeld": "not held today",
+      "since": "playing since",
+      "ppNow": "pp now",
+      "peak": "peak pp",
+      "fromReworks": "pp from reworks",
+      "deleted": "deleted by osu!",
+      "overweighted": "overweighted map",
+      "fromProfile": "from the osu! profile",
+      "reworksTook": "Reworks took {{pp}} pp",
+      "reworksGave": "Reworks gave {{pp}} pp",
+      "movedMost": "Moved most",
+      "views": {
+        "label": "Milestones of",
+        "plays": "Plays",
+        "account": "Account",
+        "stars": "Stars"
+      },
+      "key": {
+        "thatDay": "pp of that day",
+        "plays": "plays a month"
+      },
+      "account": {
+        "lanes": "Milestones by 1,000 pp",
+        "reached": "reached by the formula of that day",
+        "byToday": "by today's formula",
+        "notReached": "not reached today",
+        "same": "same moment",
+        "daysSooner_one": "{{count}} day sooner",
+        "daysSooner_other": "{{count}} days sooner",
+        "daysLater_one": "{{count}} day later",
+        "daysLater_other": "{{count}} days later",
+        "hoursSooner_one": "{{count}} hour sooner",
+        "hoursSooner_other": "{{count}} hours sooner",
+        "hoursLater_one": "{{count}} hour later",
+        "hoursLater_other": "{{count}} hours later",
+        "minutesSooner_one": "{{count}} minute sooner",
+        "minutesSooner_other": "{{count}} minutes sooner",
+        "minutesLater_one": "{{count}} minute later",
+        "minutesLater_other": "{{count}} minutes later"
+      },
+      "stars": {
+        "lanes": "Milestones by star rating",
+        "picture": "Star milestones",
+        "kinds": {
+          "pass": "Pass",
+          "full_combo": "Full combo",
+          "perfect": "Perfect"
+        },
+        "best": {
+          "pass": "best pass",
+          "full_combo": "best full combo",
+          "perfect": "best perfect"
+        },
+        "formulaOf": "stars by the formula of"
+      },
+      "reworksSummary": "{{helped}} helped, {{hurt}} hurt · worst: {{worst}}",
+      "bestFormula": "These plays score most by the {{name}} formula ({{month}}): {{pp}} pp, {{more}} more than by today's",
+      "bestToday": "Today's formula gives these plays the most: {{pp}} pp",
+      "changeHead": "change on that day",
+      "playsHead": "all plays by it today",
+      "starKinds": "Star milestones of",
+      "beforePlays": "Before the first play.",
+      "approximate": "≈ This formula is rebuilt from what is known about it; no open code of it exists.",
+      "earlierFormula": "Before the first play: the change is what this formula does to these plays, against the formula before it."
+    },
+    "unranked": {
+      "tab": "Unranked PP"
+    },
+    "tool": {
+      "lostTab": "Lost Scores",
+      "top": "Potential Top",
+      "plays": "All plays",
+      "lostPlays": "Lost plays",
+      "sources": "Plays to count",
+      "source": {
+        "ranked": "Ranked",
+        "lost": "Lost",
+        "loved": "Loved",
+        "unranked": "Unranked",
+        "practice": "Practice"
+      },
+      "added": "new in the top",
+      "empty": "Pick at least one kind of plays."
+    }
   },
   "progress": {
     "fixed": "Fixed",
@@ -416,7 +537,7 @@
         "question": "How is the Hall of Copium counted?",
         "answer": [
           "Players are ordered by how much pp their profile would gain if their lost plays counted: the Potential Top total minus the profile pp osu! shows. Each player appears once, with the newest published scan.",
-          "The Plays tab ranks single plays instead, by the pp lost on one map: what the lost play was worth minus the play osu! kept with the same mods. The two numbers differ. A play that lost 80 pp on its map adds less to the profile, because the profile weights every play by its place in the top."
+          "The Plays tab ranks single plays instead, by the pp lost on one map: what the lost play was worth minus what osu! counts on that map today. The two numbers differ. A play that lost 80 pp on its map adds less to the profile, because the profile weights every play by its place in the top."
         ]
       },
       {
@@ -465,21 +586,21 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "subtitle": "Updated 20 November 2026",
+    "subtitle": "Updated 28 November 2026",
     "sections": [
       {
         "title": "Who runs Lost Scores",
         "text": [
-          "osu! Lost Scores is a fan project run by KZ_Lemon4ik, a private individual living in Italy. KZ_Lemon4ik decides how the data described here is used and is responsible for it (the \"controller\" under the EU General Data Protection Regulation). The project consists of the desktop program, this website at lost.lemon4ik.kz, the address replays.lemon4ik.kz from which shared replays are downloaded, and the server behind them. It is not made or endorsed by ppy Pty Ltd, and osu! is a trademark of ppy Pty Ltd.",
+          "osu! Lost Scores is a fan project run by KZ_Lemon4ik, a private individual living in Italy. KZ_Lemon4ik decides how the data described here is used and is responsible for it (the \"controller\" under the EU General Data Protection Regulation). The project consists of the desktop program, this website at lost.lemon4ik.kz, the address replays.lemon4ik.kz from which shared replays and pictures are downloaded, and the server behind them. It is not made or endorsed by ppy Pty Ltd, and osu! is a trademark of ppy Pty Ltd.",
           "For questions about this policy or about your data, write to <mail/>."
         ]
       },
       {
         "title": "The program on your computer",
         "text": [
-          "The program reads the replays and beatmaps in your osu! folder and does not change them. It has no telemetry and sends nothing about your computer. Unless you log in with osu! or upload pictures to catbox.moe, scan results stay on your computer.",
+          "The program reads the replays and beatmaps in your osu! folder and does not change them. It has no telemetry and sends nothing about your computer. Unless you log in with osu! or share pictures, scan results stay on your computer.",
           "To scan, the program asks for public information about your osu! profile, your online top and the beatmaps that may hold a lost play, identified by beatmap ids and MD5 hashes. With the osu! login these requests go through our server, which asks osu! on your behalf. With your own osu! API keys they go to osu! directly.",
-          "The program also loads avatars and beatmap covers from osu!, downloads from osu! the beatmap files missing from your Songs folder, and asks GitHub once a day whether a new version exists, or our mirror if GitHub cannot be reached, and downloads updates from there. It uploads pictures to catbox.moe only when you press that button. Pictures on catbox.moe are public and cannot be deleted.",
+          "The program also loads avatars and beatmap covers from osu!, downloads from osu! the beatmap files missing from your Songs folder, and asks GitHub once a day whether a new version exists, or our mirror if GitHub cannot be reached, and downloads updates from there. When its table of ranked and loved maps is a month old, it downloads a new one from this website; that request carries nothing about you. Restore maps downloads the beatmap sets missing from your Songs folder from catboy.best, mirror.hinamizawa.ai, osu.direct, beatconnect.io or dl.sayobot.cn, trying the next one when a mirror fails; these services see your IP address, and the requests carry only the set ids.",
           "You do not have to log in. Without a login, the program works with your own osu! API keys and keeps everything on your computer, but you cannot save scans to a profile or publish them."
         ]
       },
@@ -487,7 +608,8 @@
         "title": "Data we keep",
         "text": [
           "When you log in with osu!, osu! tells us who you are. We keep your osu! user id, your username, your earlier usernames, and when you first and last logged in. We do not receive your password or your email address, and the login does not let us do anything on your osu! account.",
-          "While you are logged in, every finished scan is saved on our server: the lost plays, the Potential Top and the summary figures. Replay files are uploaded only if you choose to share replays when you publish a scan. The program then uploads the replays of the lost plays that make it into your Potential Top.",
+          "While you are logged in, every finished scan is saved on our server: the lost plays, the Potential Top, the summary figures, your pp history with its milestones and reworks, and your Unranked PP: your best play on every Loved, unranked and practice map you played, with its pp, so the site can count your pp with any of them. Replay files are uploaded only if you choose to share replays when you publish a scan. The program then uploads the replays of the lost plays that make it into your Potential Top.",
+          "When you press Copy link next to the pictures in the program, it sends the pictures of the shown scan to our server: your badge, your lost plays, your Potential Top and, when the scan has a pp history, your Milestones, with the username, avatar and figures drawn on them. We keep only your newest picture of each kind.",
           "When you publish a scan, we take from osu! your profile pp, global rank and accuracy, your top 200 plays and your online scores on the maps the check looks at, and keep them with the result of the check until the scan is deleted. We also keep counters that make the shared queue fair and limit uploads, and map information shared by all players.",
           "From your published scans we keep a list of your lost plays on ranked maps, and we ask osu! which of them you have since fixed: once a day we ask osu! for your recent plays, and now and then we look again at the maps on your list. We do this only while you have a published scan. For each play we keep the map, the pp of the lost play and of the play osu! kept, when you set it and, once fixed, the score that fixed it. From this list we work out your medals.",
           "The server does not save IP addresses or browser details in its database. To protect the login from abuse, it counts login attempts per network address over ten minutes, using a coded form of the address that it keeps only in memory, never on disk. Cloudflare sees IP addresses when it delivers the website and when it enforces our limit on login requests, and shows us blocked requests with their IP address for a limited time.",
@@ -507,7 +629,8 @@
         "title": "Who can see your scans",
         "text": [
           "Saved scans are private: other players and visitors cannot see them. You see them after logging in on this website or in the program. KZ_Lemon4ik, who runs the server, can access all data on it and looks at it only to run Lost Scores, review flagged scans and fix problems.",
-          "When you publish a scan, anyone can see it (the lost plays, the Potential Top and the summary) on your profile page and in the Hall of Copium, with your osu! username, user id and avatar, your profile pp, global rank and accuracy, and when each play was set. Anyone can download the replays you shared with it, and people who downloaded a replay keep their copy. If you publish a newer scan, the older one stays public through its link until you unpublish or delete it. While you have a published scan, your profile page also shows how many of your lost plays you have fixed, your medals and the fixes. You can unpublish or delete a scan at any time, in the program or on your profile page on this website."
+          "When you publish a scan, anyone can see it (the lost plays, the Potential Top, the summary, the pp history and the Unranked PP with its list of plays) on your profile page and in the Hall of Copium, with your osu! username, user id and avatar, your profile pp, global rank and accuracy, and when each play was set. Anyone can download the replays you shared with it, and people who downloaded a replay keep their copy. If you publish a newer scan, the older one stays public through its link until you unpublish or delete it. While you have a published scan, your profile page also shows how many of your lost plays you have fixed, your medals and the fixes. You can unpublish or delete a scan at any time, in the program or on your profile page on this website.",
+          "Pictures you share from the program are public: the address of their page holds your osu! user id, so anyone can find and see them."
         ]
       },
       {
@@ -516,6 +639,7 @@
           "We keep your 20 newest private scans and delete older ones automatically once a day. A scan you unpublish is not counted among them: nobody else can see it, and it stays on the server with its replays until you delete it. Deleting a scan removes it and its replays from the server. A published scan stays public until you unpublish or delete it, or until we hide it under the terms of use.",
           "A login stays valid until you log out, or for 90 days after you last used it. On this website the login cookie ends 90 days after you logged in; in the program the login is renewed while you use it. An unfinished login expires after ten minutes and is deleted within a day. Answers from osu! about your profile that are not part of a check are cached for five minutes.",
           "Your list of lost plays, your fixes and your medals stay until you ask us to delete them or your account; unpublishing or deleting scans does not remove them.",
+          "Shared pictures stay until you share new ones, which replace them, or remove them on their page.",
           "Your account record and your private scans stay until you delete them or ask us to delete your account. When we delete an account, we delete everything we keep about it, including your list of lost plays, your fixes, your medals and the upload counters.",
           "Data you delete can stay for up to 30 days in Cloudflare's automatic recovery copies of our database. We use these copies only to repair the service after a failure."
         ]
@@ -524,7 +648,7 @@
         "title": "Service providers and transfers outside the EU",
         "text": [
           "The website and the server run on Cloudflare, Inc. (USA). Cloudflare delivers the traffic, stores our data and forwards email sent to our addresses, and works for us under its data processing agreement. Email is then kept in a Gmail mailbox provided by Google Ireland Limited, which may process it in the USA. For data processed in the USA, Cloudflare and Google rely on the EU-US Data Privacy Framework and the European Commission's standard contractual clauses. You can ask us for a copy of these safeguards. PayPal processes donations as a separate company under its own privacy policy.",
-          "Some pages make your browser connect to other services, which then see your IP address and browser details. The website loads avatars from osu! (a.ppy.sh, run by ppy Pty Ltd in Australia). The home page and the Download page ask our own mirror for the latest version of the program, and ask GitHub (GitHub, Inc., USA) only if the mirror has none. To scan and to check your scans, our server asks osu! about your account using your osu! user id. To show the rank your potential pp would reach, it sends that pp number, and nothing else, to osu!daily (osudaily.net). The fonts of the website are served from our own server."
+          "Some pages make your browser connect to other services, which then see your IP address and browser details. The website loads avatars and beatmap covers from osu! (a.ppy.sh and assets.ppy.sh, run by ppy Pty Ltd in Australia). The home page and the Download page ask our own mirror for the latest version of the program, and ask GitHub (GitHub, Inc., USA) only if the mirror has none. To scan and to check your scans, our server asks osu! about your account using your osu! user id. To show the rank your potential pp would reach, it sends that pp number, and nothing else, to osu!daily (osudaily.net). The fonts of the website are served from our own server."
         ]
       },
       {
@@ -537,7 +661,7 @@
       {
         "title": "Your rights",
         "text": [
-          "On your profile page on this website you can see all your scans, unpublish or delete them, and log out. Publishing is done in the program.",
+          "On your profile page on this website you can see all your scans, unpublish or delete them, and log out. On the page of your shared pictures you can remove them. Publishing is done in the program.",
           "You also have the right to ask what we keep about you and to get a copy, to have it corrected or deleted, to restrict its use, to object to uses based on our legitimate interest, and to receive the data you gave us in a common format. To use any of these rights, or to delete your account and everything kept with it, write to <mail/>. We may ask you to show that the osu! account is yours, for example by logging in. We answer within a month. If a request is complicated, we may need up to two more months and will tell you so within the first month.",
           "If you think we handle your data wrongly, you can complain to the Italian data protection authority, the Garante per la protezione dei dati personali (garanteprivacy.it), or to the authority of the EU or EEA country where you live or work."
         ]
@@ -558,7 +682,7 @@
   },
   "terms": {
     "title": "Terms of use",
-    "subtitle": "Updated 20 November 2026",
+    "subtitle": "Updated 28 November 2026",
     "sections": [
       {
         "title": "What these terms cover",
@@ -580,22 +704,23 @@
         ]
       },
       {
-        "title": "Your scans and replays",
+        "title": "Your scans, replays and pictures",
         "text": [
           "You may send only your own scans and replays. The server checks that each scan is for the osu! account you logged in with and that each replay was played under one of that account's names.",
-          "You keep any rights you have in your scans and replays. You allow us, free of charge and only to run Lost Scores, to store and copy them on our server and check them against osu!, for as long as they are on the server. When you publish a scan, you also allow us to show it on your profile page and in the Hall of Copium, including its lists of plays, and to let anyone download the replays you shared with it, until you unpublish or delete the scan. People who downloaded a replay keep their copy, and we cannot take it back."
+          "You keep any rights you have in your scans and replays. You allow us, free of charge and only to run Lost Scores, to store and copy them on our server and check them against osu!, for as long as they are on the server. When you publish a scan, you also allow us to show it on your profile page and in the Hall of Copium, including its lists of plays, and to let anyone download the replays you shared with it, until you unpublish or delete the scan. People who downloaded a replay keep their copy, and we cannot take it back.",
+          "You may share only the pictures the program drew for your own scans. You allow us, free of charge and only to run Lost Scores, to store them and show them to anyone, until you share new ones or remove them."
         ]
       },
       {
         "title": "Fair use",
         "text": [
-          "Do not send scans or replays that you changed or made up, and do not use automated tools to get around the limits of the shared server. Do not try to break, overload or slow down the service, and do not use it against osu!'s rules or the law."
+          "Do not send scans, replays or pictures that you changed or made up, and do not use automated tools to get around the limits of the shared server. Do not try to break, overload or slow down the service, and do not use it against osu!'s rules or the law."
         ]
       },
       {
         "title": "Checks and moderation",
         "text": [
-          "Every published scan is checked automatically against osu!. A check that finds a problem only marks the scan, and KZ_Lemon4ik then reviews it. We may hide a scan from the Hall of Copium, check it again or remove its replays if osu!'s records show that its plays were not lost as the scan says, or if it breaks section 5. If an account breaks section 5 again and again, we may stop showing its scans. A hidden scan is marked on your profile page.",
+          "Every published scan is checked automatically against osu!. A check that finds a problem only marks the scan, and KZ_Lemon4ik then reviews it. We may hide a scan from the Hall of Copium, check it again or remove its replays if osu!'s records show that its plays were not lost as the scan says, or if it breaks section 5. If an account breaks section 5 again and again, we may stop showing its scans. A hidden scan is marked on your profile page. We may remove pictures that are not the program's pictures of a scan or that break section 5, and stop an account that does this from sharing pictures.",
           "If you think we got it wrong, or you want to report a scan you think is fake, write to <mail/> and we will look at it. The Hall of Copium ranks players for fun, and the way it ranks them may change."
         ]
       },
@@ -705,7 +830,12 @@
       "app": "App",
       "site": "Site",
       "more": "Show more",
-      "empty": "Nobody has logged in yet."
+      "empty": "Nobody has logged in yet.",
+      "pictures": "Pictures",
+      "blocked": "blocked",
+      "removePictures": "Remove",
+      "blockPictures": "Block",
+      "unblockPictures": "Unblock"
     }
   }
 }

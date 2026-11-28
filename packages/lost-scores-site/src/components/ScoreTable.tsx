@@ -75,6 +75,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
   const top = kind === "potential" ? (score as PotentialRow) : null;
   const play = kind === "plays" ? (score as PlayRow) : null;
   const lost = top?.lost ?? false;
+  const lostStatus = lost || (kind !== "potential" && score.status === "loved");
   const accuracy = score.accuracy !== null ? f.accuracy(score.accuracy) : "";
   const map = mapUrl(score.beatmap_id);
   const title = score.title ?? t("unknown");
@@ -136,7 +137,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
           )
         }
         mods={score.mods}
-        status={<StatusIcon status={score.status} lost={lost} />}
+        status={<StatusIcon status={score.status} lost={lostStatus} />}
         pp={score.pp}
         lost={lost}
         menu={<ScoreMenu ref={phone} row={score} lost={shownAsLost} />}
@@ -148,7 +149,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
           }`}
         >
           {top && <span className="text-right text-sm font-semibold tabular-nums text-muted">{top.place ?? ""}</span>}
-          <StatusIcon status={score.status} lost={lost} />
+          <StatusIcon status={score.status} lost={lostStatus} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
             <p className="flex min-w-0">
@@ -177,13 +178,11 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
           </span>
           <span className="text-right text-sm font-medium tabular-nums text-lbl">{accuracy}</span>
           {top ? (
-            <PpBox pp={score.pp} lost={lost}>
-              {top.weight !== null && top.weighted !== null && (
-                <span className="text-[11.5px] tabular-nums text-muted">
-                  {Math.round(top.weight * 100)}% · {f.tenths(top.weighted)}
-                </span>
-              )}
-            </PpBox>
+            <PpBox
+              pp={score.pp}
+              lost={lost}
+              hint={top.weight !== null && top.weighted !== null ? t("weightHint", { percent: Math.round(top.weight * 100), pp: f.tenths(top.weighted) }) : undefined}
+            />
           ) : (
             <Gap score={score} t={t} f={f} />
           )}

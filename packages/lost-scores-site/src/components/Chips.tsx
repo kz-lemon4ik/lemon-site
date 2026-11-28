@@ -48,12 +48,12 @@ function masked(url: string): CSSProperties {
   return { mask, WebkitMask: mask };
 }
 
-function Mod({ mod }: { mod: string }) {
+function Mod({ mod, small = false }: { mod: string; small?: boolean }) {
   const icon = MOD_ICONS[mod];
   const colour = icon?.[1] ?? SYSTEM;
   const ink = `color-mix(in srgb-linear, black, ${colour} 10%)`;
   return (
-    <span title={mod} className="relative inline-block h-[23px] w-[33px] shrink-0" style={{ backgroundColor: colour, ...masked("/icons/mod-icon.svg") }}>
+    <span title={mod} className={`relative inline-block shrink-0 ${small ? "h-[17px] w-[24px]" : "h-[23px] w-[33px]"}`} style={{ backgroundColor: colour, ...masked("/icons/mod-icon.svg") }}>
       {icon ? (
         <span className="absolute inset-0" style={{ backgroundColor: ink, ...masked(`/icons/mod-${icon[0]}.svg`) }} />
       ) : (
@@ -67,14 +67,14 @@ function Mod({ mod }: { mod: string }) {
 
 export const MOD_WIDTH = 37;
 
-export function Mods({ mods }: { mods: string[] }) {
+export function Mods({ mods, small = false }: { mods: string[]; small?: boolean }) {
   if (mods.length === 0) {
     return null;
   }
   return (
     <span role="img" aria-label={mods.join(" ")} className="inline-flex flex-wrap gap-1">
       {mods.map((mod, index) => (
-        <Mod key={`${mod}-${index}`} mod={mod} />
+        <Mod key={`${mod}-${index}`} mod={mod} small={small} />
       ))}
     </span>
   );

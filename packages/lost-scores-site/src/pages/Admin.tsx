@@ -7,7 +7,7 @@ import { Cover, CoverTitle, PageShell, Sheet } from "@/components/Layout";
 import { Message, Rows } from "@/components/States";
 import Tabs from "@/components/Tabs";
 import NotFound from "@/pages/NotFound";
-import { admin, type AdminAccounts, type AdminList, type AdminLogEntry, type AdminNote, type AdminRow } from "@/lib/api";
+import { admin, type AdminAccount, type AdminAccounts, type AdminList, type AdminLogEntry, type AdminNote, type AdminRow } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useSection, type Words } from "@/lib/i18n";
 import { useTitle } from "@/lib/title";
@@ -19,7 +19,7 @@ type Action = "hidden" | "rejected" | "verified" | "unverified" | "recheck" | "r
 
 const VIEWS: View[] = ["all", "waiting", "flagged", "hidden"];
 const COLUMNS = "grid-cols-[minmax(0,1fr)_6rem] md:grid-cols-[minmax(0,1.4fr)_7rem_6.5rem_6.5rem_6.5rem_4rem]";
-const ACCOUNT_COLUMNS = "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.4fr)_8rem_8rem_6rem_10rem]";
+const ACCOUNT_COLUMNS = "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.4fr)_8rem_8rem_6rem_10rem_14rem]";
 
 function StatusChip({ status }: { status: string }) {
   const look: Record<string, string> = {
@@ -249,6 +249,44 @@ function Notice({ t, sent }: { t: Text; sent: () => void }) {
   );
 }
 
+const PICTURE_CHANGES: Record<"remove" | "block" | "unblock", Partial<AdminAccount>> = {
+  remove: { pictures: 0 },
+  block: { pictures: 0, pictures_blocked: true },
+  unblock: { pictures_blocked: false },
+};
+
+function AccountPictures({ row, t, changed }: { row: AdminAccount; t: Text; changed: (change: Partial<AdminAccount>) => void }) {
+  const [failed, setFailed] = useState(false);
+  const run = (action: "remove" | "block" | "unblock") => async () => {
+    try {
+      await admin.pictures(row.osu_id, action);
+      setFailed(false);
+      changed(PICTURE_CHANGES[action]);
+    } catch {
+      setFailed(true);
+    }
+  };
+  return (
+    <span className="hidden flex-wrap items-center gap-1.5 md:flex">
+      {row.pictures > 0 ? (
+        <Link to={`/pictures/${row.osu_id}`} className="link tabular-nums">
+          {row.pictures}
+        </Link>
+      ) : (
+        <span className="tabular-nums text-meta">0</span>
+      )}
+      {row.pictures_blocked && <span className="chip bg-down/15 text-down">{t("accounts.blocked")}</span>}
+      {row.pictures > 0 && <ConfirmButton label={t("accounts.removePictures")} confirmText={t("confirm")} run={run("remove")} />}
+      {row.pictures_blocked ? (
+        <ConfirmButton label={t("accounts.unblockPictures")} confirmText={t("confirm")} run={run("unblock")} />
+      ) : (
+        <ConfirmButton label={t("accounts.blockPictures")} confirmText={t("confirm")} run={run("block")} />
+      )}
+      {failed && <span className="text-xs text-down">{t("failed")}</span>}
+    </span>
+  );
+}
+
 function Accounts({ t }: { t: Text }) {
   const f = useFormat();
   const [list, setList] = useState<AdminAccounts | "error" | null>(null);
@@ -310,6 +348,7 @@ function Accounts({ t }: { t: Text }) {
         <span>{t("accounts.lastLogin")}</span>
         <span>{t("accounts.scans")}</span>
         <span>{t("accounts.live")}</span>
+        <span>{t("accounts.pictures")}</span>
       </div>
       <ol className="space-y-1.5 pt-2">
         {list.rows.map((row) => (
@@ -337,6 +376,11 @@ function Accounts({ t }: { t: Text }) {
               {row.app && <span className="chip bg-acc/15 text-acc">{t("accounts.app")}</span>}
               {row.web && <span className="chip bg-btn text-meta">{t("accounts.site")}</span>}
             </span>
+            <AccountPictures
+              row={row}
+              t={t}
+              changed={(change) => setList((current) => (current && current !== "error" ? { ...current, rows: current.rows.map((item) => (item.osu_id === row.osu_id ? { ...item, ...change } : item)) } : current))}
+            />
           </li>
         ))}
       </ol>
