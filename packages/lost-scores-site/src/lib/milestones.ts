@@ -247,6 +247,29 @@ export function reworksEstimated(history: History): boolean {
   );
 }
 
+export interface HistoryNumbers {
+  since: number;
+  now: number;
+  peak: number;
+  peakEstimated: boolean;
+  reworks: number;
+  reworksEstimated: boolean;
+}
+
+export function historyNumbers(history: History): HistoryNumbers {
+  const points = history.points;
+  const peak = points.reduce((best, point) => (point.kept > best.kept ? point : best), points[0]);
+  const reworks = history.reworks.reduce((total, rework) => total + rework.after - rework.before, 0);
+  return {
+    since: new Date((history.first_play ?? points[0].time) * 1000).getUTCFullYear(),
+    now: points[points.length - 1].kept,
+    peak: peak.kept,
+    peakEstimated: approximateAt(history.systems, peak.time),
+    reworks,
+    reworksEstimated: Math.abs(reworks) >= 0.5 && reworksEstimated(history),
+  };
+}
+
 export function accountRows(history: History): AccountRow[] {
   return [...history.totals_then]
     .sort((a, b) => b.milestone - a.milestone)

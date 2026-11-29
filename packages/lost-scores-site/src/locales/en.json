@@ -318,9 +318,9 @@
     "noScan": "If this is you, log in to see the scans the program saved.",
     "logIn": "Log in",
     "hallPlace": "#{{place}} in Hall of Copium",
-    "sortLabel": "Sort by the pp lost on each map",
-    "byPp": "By pp",
-    "byGap": "By pp lost",
+    "sortLabel": "Order of the lost plays",
+    "byPp": "Highest pp",
+    "byGap": "Most pp lost",
     "privateNote": "Only you can see this scan: it was made before you agreed to publish your scans.",
     "backToPublished": "Back to the published one",
     "loadFailedTitle": "This profile did not load",
@@ -446,6 +446,9 @@
       },
       "added": "new in the top",
       "empty": "Pick at least one kind of plays."
+    },
+    "summary": {
+      "lost": "lost pp"
     }
   },
   "progress": {

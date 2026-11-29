@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { TrendingDown } from "lucide-react";
 import { useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import { Grade, MOD_WIDTH, Mods, StatusIcon } from "@/components/Chips";
 import MobileScore from "@/components/MobileScore";
 import ScoreMenu, { type MenuHandle } from "@/components/ScoreMenu";
 import { countedNow, countedPp, lostGap, mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
+import { useMotion } from "@/lib/motion";
 import { useFormat, type Format } from "@/lib/format";
 import { useSection, type Words } from "@/lib/i18n";
 
@@ -14,7 +16,7 @@ type Text = Words<"table">;
 export type Kind = "lost" | "potential" | "plays";
 
 const GRID: Record<Kind, string> = {
-  lost: "grid-cols-[18px_48px_minmax(0,1fr)_var(--mods)_64px_6.5rem]",
+  lost: "grid-cols-[1.75rem_18px_48px_minmax(0,1fr)_var(--mods)_64px_6.5rem]",
   potential: "grid-cols-[1.75rem_18px_48px_minmax(0,1fr)_var(--mods)_64px_6.5rem]",
   plays: "grid-cols-[18px_48px_minmax(0,1fr)_var(--mods)_64px_6.5rem] lg:grid-cols-[18px_48px_minmax(0,1fr)_170px_var(--mods)_64px_6.5rem]",
 };
@@ -69,7 +71,24 @@ function PlayerCell({ row }: { row: PlayRow }) {
   );
 }
 
-function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow; kind: Kind; t: Text; f: Format }) {
+function rowKey(row: LostScore | PotentialRow | PlayRow, index: number): string {
+  return row.score_time ? `${row.beatmap_id ?? "map"}-${row.score_time}-${row.pp}` : `${row.beatmap_id ?? "map"}-${index}`;
+}
+
+function Row({
+  score,
+  kind,
+  place,
+  t,
+  f,
+}: {
+  score: LostScore | PotentialRow | PlayRow;
+  kind: Kind;
+  place: number | null;
+  t: Text;
+  f: Format;
+}) {
+  const { enabled: moving } = useMotion();
   const menu = useRef<MenuHandle>(null);
   const phone = useRef<MenuHandle>(null);
   const top = kind === "potential" ? (score as PotentialRow) : null;
@@ -116,7 +135,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
     sub = top.weight !== null && t("weighted", { percent: Math.round(top.weight * 100) });
   }
   return (
-    <li className="group">
+    <motion.li layout={moving ? "position" : false} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="group">
       <MobileScore
         title={title}
         artist={score.artist}
@@ -148,7 +167,9 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
             lost ? "bg-row-lost group-hover:bg-row-lost-hover" : "bg-row group-hover:bg-row-hover"
           }`}
         >
-          {top && <span className="text-right text-sm font-semibold tabular-nums text-muted">{top.place ?? ""}</span>}
+          {(top || kind === "lost") && (
+            <span className="text-right text-sm font-semibold tabular-nums text-muted">{top ? (top.place ?? "") : (place ?? "")}</span>
+          )}
           <StatusIcon status={score.status} lost={lostStatus} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
@@ -189,7 +210,7 @@ function Row({ score, kind, t, f }: { score: LostScore | PotentialRow | PlayRow;
         </div>
         <ScoreMenu ref={menu} row={score} lost={shownAsLost} />
       </div>
-    </li>
+    </motion.li>
   );
 }
 
@@ -203,7 +224,7 @@ export default function ScoreTable({ rows, kind = "lost", toolbar }: { rows: (Lo
       {toolbar}
       <div aria-hidden className="hidden pb-2 sm:flex">
         <div className={`grid flex-1 items-end gap-x-3.5 pl-3 pr-0.5 text-xs text-meta ${GRID[kind]}`}>
-          {kind === "potential" && <span />}
+          {(kind === "potential" || kind === "lost") && <span />}
           <span />
           <span />
           <span>{t("beatmap")}</span>
@@ -216,7 +237,7 @@ export default function ScoreTable({ rows, kind = "lost", toolbar }: { rows: (Lo
       </div>
       <ol className="space-y-1.5">
         {rows.map((row, index) => (
-          <Row key={`${row.beatmap_id ?? "map"}-${index}`} score={row} kind={kind} t={t} f={f} />
+          <Row key={rowKey(row, index)} score={row} kind={kind} place={kind === "lost" ? index + 1 : null} t={t} f={f} />
         ))}
       </ol>
     </div>

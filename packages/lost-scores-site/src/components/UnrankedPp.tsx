@@ -14,14 +14,12 @@ export default function UnrankedPp({
   online,
   lost,
   currentPp,
-  currentAccuracy,
   waiting,
 }: {
   extras: ExtraRow[];
   online: PotentialRow[] | null;
   lost: PotentialRow[];
   currentPp: number;
-  currentAccuracy: number | null;
   waiting: React.ReactNode;
 }) {
   const t = useSection("profile");
@@ -57,7 +55,7 @@ export default function UnrankedPp({
       />
       {mode === "top" &&
         (online ? (
-          <TopTool online={online} lost={lost} extras={extras} currentPp={currentPp} currentAccuracy={currentAccuracy} initial={["ranked", "loved"]} />
+          <TopTool online={online} lost={lost} extras={extras} currentPp={currentPp} initial={["ranked", "loved"]} />
         ) : (
           waiting
         ))}

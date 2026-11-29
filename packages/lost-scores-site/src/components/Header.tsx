@@ -193,9 +193,15 @@ function Account({ large, t }: { large: boolean; t: Text }) {
   const label = me ? t("accountOf", { name: me.username }) : t("logIn");
   return (
     <div ref={box} className="relative">
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((current) => !current)} className="group block rounded-full">
-        <AvatarCircle me={me} large={large} />
-      </button>
+      {me ? (
+        <button type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((current) => !current)} className="group block rounded-full">
+          <AvatarCircle me={me} large={large} />
+        </button>
+      ) : (
+        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((current) => !current)} className="btn-small px-4 py-2">
+          {label}
+        </button>
+      )}
       {open && (
         <div className="menu-pop absolute right-0 mt-3 w-72 overflow-hidden rounded-xl bg-card shadow-2xl ring-1 ring-divider">
           <ProfileBlock me={me} close={close} t={t} />

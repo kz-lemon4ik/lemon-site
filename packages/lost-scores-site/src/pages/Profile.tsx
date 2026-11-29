@@ -1,5 +1,5 @@
 import { CheckCircle2, HelpCircle, XCircle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Avatar from "@/components/Avatar";
 import ConfirmButton from "@/components/ConfirmButton";
@@ -12,15 +12,16 @@ import UnrankedPp from "@/components/UnrankedPp";
 import { Cover, PageShell, Sheet } from "@/components/Layout";
 import ScansChart from "@/components/ScansChart";
 import ModeSwitch from "@/components/ModeSwitch";
-import { CoinDefs, FixBar, MedalRow } from "@/components/Progress";
+import { CoinDefs, FixBar } from "@/components/Progress";
 import ScoreTable from "@/components/ScoreTable";
 import { Message, Rows } from "@/components/States";
 import Tabs from "@/components/Tabs";
-import { ApiError, LOGIN_URL, api, type ExtraRow, type Fix, type LostScore, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
+import { ApiError, LOGIN_URL, api, type ExtraRow, type Fix, type History, type LostScore, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
 import { asLost } from "@/lib/combined";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import { useFormat } from "@/lib/format";
+import { historyNumbers } from "@/lib/milestones";
 import { useSection, type Words } from "@/lib/i18n";
 import { track } from "@/lib/progress";
 import { smoothly } from "@/lib/smooth";
@@ -50,75 +51,46 @@ function isOwner(me: Me | null, id: string): me is Me {
   return me !== null && (String(me.id) === id || me.username.toLowerCase() === id.toLowerCase());
 }
 
-function Cell({ label, value, note }: { label: string; value: ReactNode; note: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <p className="truncate text-sm text-meta">{label}</p>
-      <p className="mt-0.5 truncate text-[1.75rem] font-semibold leading-tight tabular-nums text-lbl">{value}</p>
-      <p className="mt-1 truncate text-sm tabular-nums text-meta">{note}</p>
-    </div>
-  );
-}
-
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-1">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-sm font-semibold tabular-nums text-lbl">{children}</dd>
-    </div>
-  );
-}
-
-function Figures({ page, userId, t }: { page: ScanPage; userId: number | null; t: Text }) {
+function Summary({ page, history, t }: { page: ScanPage; history: History | null; t: Text }) {
   const f = useFormat();
   const stats = page.summary_stats;
-  const rank = page.potential_rank ?? null;
-  const hall = page.hall_rank ?? null;
-  const oldest = stats.oldest_played ? new Date(stats.oldest_played).getUTCFullYear() : null;
+  const numbers = history ? historyNumbers(history) : null;
+  const items: { value: string; label: string; tone: string }[] = [
+    { value: f.whole(Math.max(0, stats.delta_pp)), label: t("summary.lost"), tone: "text-lost" },
+  ];
+  if (numbers) {
+    const net = numbers.reworks;
+    const plain = Math.abs(net) < 0.5;
+    items.push(
+      {
+        value: plain ? "0" : `${numbers.reworksEstimated ? "≈" : ""}${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
+        label: t("milestones.fromReworks"),
+        tone: plain ? "text-white" : net < 0 ? "text-down" : "text-up",
+      },
+      {
+        value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
+        label: t("milestones.peak"),
+        tone: "text-up",
+      },
+    );
+  }
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="grid grid-cols-2 content-start gap-6 sm:grid-cols-4">
-        {rank !== null && (
-          <Cell
-            label={t("potentialRank")}
-            value={`#${f.whole(rank)}`}
-            note={stats.current_global_rank > 0 ? t("now", { value: `#${f.whole(stats.current_global_rank)}` }) : ""}
-          />
+    <div className="mt-5 space-y-3">
+      <p className="text-lg font-semibold tabular-nums text-white">
+        {stats.current_global_rank > 0 && (
+          <>
+            #{f.whole(stats.current_global_rank)} <span className="text-meta">·</span>{" "}
+          </>
         )}
-        <Cell
-          label={t("potentialPp")}
-          value={f.whole(stats.potential_pp)}
-          note={
-            <>
-              {t("now", { value: f.whole(stats.current_pp) })} · <span className="font-medium text-up">+{f.tenths(stats.delta_pp)}</span>
-            </>
-          }
-        />
-        {stats.current_accuracy !== null && stats.potential_accuracy !== null && (
-          <Cell label={t("potentialAccuracy")} value={f.accuracy(stats.potential_accuracy)} note={t("now", { value: f.accuracy(stats.current_accuracy) })} />
-        )}
-        {hall !== null && (
-          <Cell
-            label="Hall of Copium"
-            value={
-              userId !== null ? (
-                <Link to={`/rankings?me=${userId}`} className="decoration-lbl/40 underline-offset-4 hover:underline">
-                  #{f.whole(hall)}
-                </Link>
-              ) : (
-                `#${f.whole(hall)}`
-              )
-            }
-            note={t("byLostPp")}
-          />
-        )}
-      </div>
-      <dl className="self-start rounded-xl bg-row px-4 py-3">
-        <Detail label={t("lostPlays")}>{f.whole(stats.lost_scores_total)}</Detail>
-        {page.include_all === true && <Detail label={t("onRanked")}>{f.whole(stats.lost_scores_found)}</Detail>}
-        {stats.average_gap != null && <Detail label={t("averageLost")}>{f.tenths(stats.average_gap)}</Detail>}
-        {stats.biggest_gap != null && <Detail label={t("biggestLoss")}>-{f.tenths(stats.biggest_gap)} pp</Detail>}
-        {oldest !== null && <Detail label={t("oldestLost")}>{oldest}</Detail>}
+        {f.whole(stats.current_pp)} pp
+      </p>
+      <dl className="flex flex-wrap gap-x-12 gap-y-3">
+        {items.map((item) => (
+          <div key={item.label} className="flex flex-col-reverse">
+            <dt className="text-xs text-meta">{item.label}</dt>
+            <dd className={`text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   );
@@ -144,10 +116,7 @@ function ScanState({ scan, t }: { scan: OwnScan; t: Text }) {
 
 function Band({ progress }: { progress: Progress | "loading" }) {
   return (
-    <div className="-mx-4 mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 border-y border-divider bg-band px-4 py-4 sm:-mx-6 sm:px-6">
-      <div className="flex min-h-10 min-w-0 flex-1 flex-col justify-center">
-        <MedalRow medals={progress === "loading" ? null : progress.medals} />
-      </div>
+    <div className="-mx-4 mt-6 border-y border-divider bg-band px-4 py-4 sm:-mx-6 sm:px-6">
       <div className="w-full sm:w-80">
         {progress === "loading" ? (
           <div aria-hidden>
@@ -539,7 +508,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           </p>
         )}
 
-        {page && <Figures page={page} userId={userId} t={t} />}
+        {page && <Summary page={page} history={history} t={t} />}
         {banded && <Band progress={tracked ?? "loading"} />}
 
         <div className="mt-2">
@@ -584,7 +553,6 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
               lost={lostPool}
               extras={top.extras}
               currentPp={page.summary_stats.current_pp}
-              currentAccuracy={page.summary_stats.current_accuracy}
               initial={["ranked", "lost"]}
             />
           ) : (
@@ -599,7 +567,6 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
               online={top.online.length > 0 ? top.online : null}
               lost={lostPool}
               currentPp={page.summary_stats.current_pp}
-              currentAccuracy={page.summary_stats.current_accuracy}
               waiting={<PotentialTop top={top} retry={loadTop} t={t} />}
             />
           ) : (

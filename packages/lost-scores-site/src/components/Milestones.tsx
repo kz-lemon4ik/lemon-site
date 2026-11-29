@@ -10,11 +10,11 @@ import {
   curveThrough,
   cutStars,
   gapOf,
+  historyNumbers,
   lanesFrom,
   lanesOf,
   marksOf,
   playsArea,
-  reworksEstimated,
   shownMonths,
   tickStep,
   type AccountRow,
@@ -334,25 +334,24 @@ function PlayCard({
 function Stats({ history }: { history: History }) {
   const t = useSection("profile");
   const f = useFormat();
-  const points = history.points;
-  const net = history.reworks.reduce((total, rework) => total + rework.after - rework.before, 0);
+  const numbers = historyNumbers(history);
+  const net = numbers.reworks;
   const plain = Math.abs(net) < 0.5;
-  const peak = points.reduce((best, point) => (point.kept > best.kept ? point : best), points[0]);
-  const peakMark = approximateAt(history.systems, peak.time) ? "≈" : "";
-  const netMark = !plain && reworksEstimated(history) ? "≈" : "";
+  const peakMark = numbers.peakEstimated ? "≈" : "";
+  const netMark = numbers.reworksEstimated ? "≈" : "";
   const stats = [
     {
-      value: String(yearOf(history.first_play ?? points[0].time)),
+      value: String(numbers.since),
       label: t("milestones.since"),
       tone: "text-white",
     },
     {
-      value: f.whole(points[points.length - 1].kept),
+      value: f.whole(numbers.now),
       label: t("milestones.ppNow"),
       tone: "text-white",
     },
     {
-      value: `${peakMark}${f.whole(peak.kept)}`,
+      value: `${peakMark}${f.whole(numbers.peak)}`,
       label: t("milestones.peak"),
       tone: "text-up",
     },
@@ -709,7 +708,7 @@ function Reworks({ history }: { history: History }) {
             <li
               key={system.start}
               tabIndex={moved.length > 0 ? 0 : undefined}
-              title={note || undefined}
+              title={moved.length > 0 ? undefined : note || undefined}
               className={`group relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-lg bg-row px-4 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-acc ${columns} ${moved.length > 0 ? "cursor-help" : ""}`}
             >
               <span className="min-w-0 truncate">
@@ -762,8 +761,9 @@ function Reworks({ history }: { history: History }) {
               {moved.length > 0 && (
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 hidden w-[min(34rem,90vw)] -translate-x-1/2 rounded-xl bg-bg px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group-focus-within:block group-hover:block"
+                  className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 hidden w-[min(34rem,90vw)] -translate-x-1/2 rounded-xl bg-bg px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group-hover:block group-focus-visible:block"
                 >
+                  {note && <span className="block pb-2 text-xs text-meta">{note}</span>}
                   <span className="block pb-1.5 text-xs font-semibold text-lbl">
                     {t("milestones.movedMost")}
                   </span>
