@@ -18,12 +18,12 @@ import { FixBar } from "@/components/Progress";
 import ScoreTable from "@/components/ScoreTable";
 import { Message, Rows } from "@/components/States";
 import Tabs from "@/components/Tabs";
-import { ApiError, LOGIN_URL, api, type ExtraRow, type Fix, type History, type LostScore, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
+import { ApiError, LOGIN_URL, api, type ExtraRow, type Fix, type LostScore, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
 import { asLost } from "@/lib/combined";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import { useFormat } from "@/lib/format";
-import { historyNumbers } from "@/lib/milestones";
+import { summaryOf } from "@/lib/milestones";
 import { useSection, type Words } from "@/lib/i18n";
 import { track } from "@/lib/progress";
 import { smoothly } from "@/lib/smooth";
@@ -53,43 +53,23 @@ function isOwner(me: Me | null, id: string): me is Me {
   return me !== null && (String(me.id) === id || me.username.toLowerCase() === id.toLowerCase());
 }
 
-function Summary({ page, history, t }: { page: ScanPage; history: History | null; t: Text }) {
+function Summary({ page, t }: { page: ScanPage; t: Text }) {
   const f = useFormat();
-  const stats = page.summary_stats;
-  const numbers = history ? historyNumbers(history) : null;
-  const items: { value: string; label: string; tone: string }[] = [
-    { value: f.tenths(Math.max(0, stats.delta_pp)), label: t("summary.lost"), tone: "text-lost" },
-  ];
-  if (numbers) {
-    const net = numbers.reworks;
-    const plain = Math.abs(net) < 0.5;
-    items.push(
-      {
-        value: plain ? "0" : `${numbers.reworksEstimated ? "≈" : ""}${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
-        label: t("milestones.fromReworks"),
-        tone: plain ? "text-hero" : net < 0 ? "text-down" : "text-up",
-      },
-      {
-        value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
-        label: t("milestones.peak"),
-        tone: "text-up",
-      },
-    );
-  }
+  const summary = summaryOf(page, f);
   return (
     <div className="mt-5 space-y-3">
       <p className="text-lg font-semibold tabular-nums text-hero">
-        {stats.current_global_rank > 0 && (
+        {summary.rank && (
           <>
-            #{f.whole(stats.current_global_rank)} <span className="text-meta">·</span>{" "}
+            {summary.rank} <span className="text-meta">·</span>{" "}
           </>
         )}
-        {f.whole(stats.current_pp)} pp
+        {summary.pp} pp
       </p>
-      <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
-        {items.map((item) => (
-          <div key={item.label} className="flex flex-col-reverse">
-            <dt className="text-xs text-meta">{item.label}</dt>
+      <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+        {summary.items.map((item) => (
+          <div key={item.key} className="flex flex-col-reverse">
+            <dt className="text-xs text-meta">{t(item.label)}</dt>
             <dd className={`text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</dd>
           </div>
         ))}
@@ -512,12 +492,21 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           </p>
         )}
 
-        {page && <Summary page={page} history={history} t={t} />}
+        {page && <Summary page={page} t={t} />}
         {banded && <Band progress={tracked ?? "loading"} />}
 
         <div className="mt-2">
           <Tabs label={t("tabsLabel")} tabs={tabs} active={currentView} onChange={openView} />
         </div>
+
+        {currentView === "lost" && lostModes.length > 1 && (
+          <FadeIn show={currentView}>
+            <div className="flex items-center gap-2 pt-4">
+              <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
+              {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.topHint")} />}
+            </div>
+          </FadeIn>
+        )}
 
         <FadeIn show={`${currentView}-${lostMode}`}>
           {currentView === "scans" &&
@@ -531,13 +520,6 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
             ) : (
               <Rows count={3} />
             ))}
-
-          {currentView === "lost" && lostModes.length > 1 && (
-            <div className="flex items-center gap-2 pt-4">
-              <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
-              {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.topHint")} />}
-            </div>
-          )}
 
           {currentView === "lost" &&
             lostMode === "fixed" &&

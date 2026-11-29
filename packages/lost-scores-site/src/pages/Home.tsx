@@ -72,7 +72,7 @@ function useBanner(): Banner {
       return;
     }
     const controller = new AbortController();
-    const one = (id: number) => api.player(String(id), { offset: 0, limit: 0 }, controller.signal);
+    const one = (id: number) => api.player(String(id), { offset: 0, limit: 1 }, controller.signal);
     const pick = async (): Promise<ScanPage> => {
       if (me) {
         try {

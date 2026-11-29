@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from "react";
+import { Fragment, useState, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
 import Hint from "@/components/Hint";
@@ -8,16 +8,21 @@ import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 import {
   accountRows,
+  amountOf,
   approximateAt,
+  coverOf,
   curveThrough,
   cutStars,
+  firstEstimate,
   gapOf,
   historyNumbers,
   lanesFrom,
   lanesOf,
   marksOf,
   nearestPoint,
+  netOf,
   playsArea,
+  roughChange,
   shownMonths,
   tickStep,
   yearTicks,
@@ -59,14 +64,16 @@ function movedName(play: MovedMap, all: MovedMap[]): string {
     : `${play.title} [${play.version}]`;
 }
 
-function ChartKey({ kind, label }: { kind: "line" | "plays"; label: string }) {
+function ChartKey({ kind, label }: { kind: "line" | "plays" | "first" | "again"; label: string }) {
   const swatch = {
-    line: "h-[3px] rounded-full bg-acc",
-    plays: "h-2.5 rounded-sm bg-acc/30",
+    line: "h-[3px] w-4 rounded-full bg-acc",
+    plays: "h-2.5 w-4 rounded-sm bg-acc/30",
+    first: "h-2.5 w-2.5 rounded-full bg-hero",
+    again: "h-2.5 w-2.5 rounded-full border-2 border-hero",
   }[kind];
   return (
     <span className="flex items-center gap-1.5">
-      <span aria-hidden className={`w-4 ${swatch}`} />
+      <span aria-hidden className={swatch} />
       {label}
     </span>
   );
@@ -95,9 +102,9 @@ function SpotCard({ spot, width, history }: { spot: Spot; width: number; history
     >
       {play.beatmapset_id > 0 && (
         <img
-          src={`https://assets.ppy.sh/beatmaps/${play.beatmapset_id}/covers/list.jpg`}
+          src={coverOf(play.beatmapset_id)}
           alt=""
-          className="h-14 w-14 shrink-0 rounded-[10px] object-cover"
+          className="h-14 w-14 shrink-0 rounded-[10px] object-cover brightness-[.85]"
         />
       )}
       <span className="min-w-0 leading-tight">
@@ -230,12 +237,12 @@ function Chart({
     <figure className="rounded-xl bg-row px-4 pb-2 pt-3">
       <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1">
         <span className="text-sm font-medium text-lbl">{t("milestones.chart")}</span>
-        {plays && (
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-meta">
-            <ChartKey kind="line" label={t("milestones.key.thatDay")} />
-            <ChartKey kind="plays" label={t("milestones.key.plays")} />
-          </span>
-        )}
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-meta">
+          <ChartKey kind="line" label={t("milestones.key.thatDay")} />
+          {plays && <ChartKey kind="plays" label={t("milestones.key.plays")} />}
+          {reached.length > 0 && <ChartKey kind="first" label={t("milestones.key.first")} />}
+          {back.length > 0 && <ChartKey kind="again" label={t("milestones.key.again")} />}
+        </span>
       </figcaption>
       <div
         ref={box}
@@ -423,7 +430,7 @@ function PlayCard({
       >
         {play.beatmapset_id > 0 ? (
           <img
-            src={`https://assets.ppy.sh/beatmaps/${play.beatmapset_id}/covers/list.jpg`}
+            src={coverOf(play.beatmapset_id)}
             alt=""
             className="h-full w-full object-cover brightness-[.85]"
             loading="lazy"
@@ -485,7 +492,6 @@ function Stats({ history }: { history: History }) {
   const net = numbers.reworks;
   const plain = Math.abs(net) < 0.5;
   const peakMark = numbers.peakEstimated ? "≈" : "";
-  const netMark = numbers.reworksEstimated ? "≈" : "";
   const stats = [
     {
       value: String(numbers.since),
@@ -503,7 +509,7 @@ function Stats({ history }: { history: History }) {
       tone: "text-up",
     },
     {
-      value: plain ? "0" : `${netMark}${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
+      value: netOf(numbers, f.whole),
       label: t("milestones.fromReworks"),
       tone: plain ? "text-hero" : net < 0 ? "text-down" : "text-up",
     },
@@ -744,7 +750,7 @@ function Reworks({ history }: { history: History }) {
   const f = useFormat();
   const reworks = [...history.reworks].sort((a, b) => b.time - a.time);
   const change = (rework: History["reworks"][number]) => rework.after - rework.before;
-  const net = reworks.reduce((total, rework) => total + change(rework), 0);
+  const numbers = historyNumbers(history);
   const formulas = history.formulas.length === history.systems.length ? history.formulas : null;
   const shiftOf = (index: number) =>
     formulas && index > 0 && !history.reworks.some((rework) => rework.system === index)
@@ -770,6 +776,7 @@ function Reworks({ history }: { history: History }) {
       rework: history.reworks.find((rework) => rework.system === index) ?? null,
     }))
     .sort((a, b) => b.system.start - a.system.start);
+  const estimates = firstEstimate(rows.map((row) => row.system));
   const today = formulas ? formulas[formulas.length - 1] : 0;
   const best = formulas
     ? rows
@@ -795,8 +802,8 @@ function Reworks({ history }: { history: History }) {
   return (
     <section>
       <h2 className="text-base font-semibold text-lbl">
-        {t(net < 0 ? "milestones.reworksTook" : "milestones.reworksGave", {
-          pp: f.whole(Math.abs(net)),
+        {t(numbers.reworks < 0 ? "milestones.reworksTook" : "milestones.reworksGave", {
+          pp: amountOf(numbers, f.whole),
         })}{" "}
         <Hint label={t("milestones.reworksAbout")} text={t("milestones.reworksHint")} />
       </h2>
@@ -832,13 +839,12 @@ function Reworks({ history }: { history: History }) {
         {formulas && <span className="text-right">{t("milestones.playsHead")}</span>}
       </div>
       <ol className="space-y-1.5 pt-2 sm:pt-0">
-        {rows.map(({ index, system, rework }) => {
+        {rows.map(({ index, system, rework }, row) => {
           const shift = rework ? null : shiftOf(index);
           const value = rework ? change(rework) : (shift ?? 0);
           const early = !rework && shift !== null && Math.abs(shift) >= 0.5;
           const shown = rework !== null || early;
-          const rough =
-            early && (system.approximate || history.systems[index - 1]?.approximate === true);
+          const rough = shown && Math.abs(value) >= 0.5 && roughChange(history.systems, index);
           const text = shown ? `${rough ? "≈" : ""}${signed(value)}` : "";
           const color = early ? "font-normal text-meta" : `font-semibold ${tone(value)}`;
           const width = (Math.abs(value) / biggest) * 46;
@@ -852,7 +858,7 @@ function Reworks({ history }: { history: History }) {
               ]
                 .filter(Boolean)
                 .join(" ");
-          return (
+          const line = (
             <li
               key={system.start}
               tabIndex={moved.length > 0 ? 0 : undefined}
@@ -928,6 +934,14 @@ function Reworks({ history }: { history: History }) {
                 </span>
               )}
             </li>
+          );
+          return row === estimates ? (
+            <Fragment key={system.start}>
+              <li className="px-4 pb-0.5 pt-2.5 text-xs text-meta">{t("milestones.estimates")}</li>
+              {line}
+            </Fragment>
+          ) : (
+            line
           );
         })}
       </ol>

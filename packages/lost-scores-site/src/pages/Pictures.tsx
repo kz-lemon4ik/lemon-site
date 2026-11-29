@@ -6,11 +6,12 @@ import { Message, Spinner } from "@/components/States";
 import { type Picture, type Pictures as Gallery, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useSection } from "@/lib/i18n";
+import { pictureSections, shownWidth } from "@/lib/pictures";
 import { useTitle } from "@/lib/title";
 
 type Copy = "idle" | "copied" | "failed";
 
-function PictureCard({ picture }: { picture: Picture }) {
+function PictureCard({ picture, section }: { picture: Picture; section: string }) {
   const t = useSection("pictures");
   const [copy, setCopy] = useState<Copy>("idle");
   useEffect(() => {
@@ -22,9 +23,9 @@ function PictureCard({ picture }: { picture: Picture }) {
   }, [copy]);
   const name = t(`kinds.${picture.kind}`);
   return (
-    <figure className="border-t border-divider pt-6 first:border-t-0 first:pt-4">
+    <figure style={{ maxWidth: shownWidth(picture) }}>
       <figcaption className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl">{name}</h2>
+        <h3 className="text-lg text-lbl">{name}</h3>
         <div className="flex gap-2">
           <button
             type="button"
@@ -44,7 +45,7 @@ function PictureCard({ picture }: { picture: Picture }) {
         </div>
       </figcaption>
       <a href={picture.url} target="_blank" rel="noreferrer" className="mt-3 block">
-        <img src={picture.url} width={picture.width} height={picture.height} alt={name} loading="lazy" className="h-auto w-full rounded-xl bg-row" />
+        <img src={picture.url} width={picture.width} height={picture.height} alt={`${section}: ${name}`} loading="lazy" className="h-auto w-full rounded-xl bg-row" />
       </a>
     </figure>
   );
@@ -86,7 +87,14 @@ export default function Pictures() {
         ) : images.length === 0 ? (
           <Message title={t("empty")}>{t("emptyText")}</Message>
         ) : (
-          images.map((picture) => <PictureCard key={picture.url} picture={picture} />)
+          pictureSections(images).map((section) => (
+            <section key={section.id} className="mt-8 space-y-6 border-t border-divider pt-6 first:mt-0 first:border-t-0 first:pt-4">
+              <h2 className="text-2xl">{t(`sections.${section.id}`)}</h2>
+              {section.images.map((picture) => (
+                <PictureCard key={picture.url} picture={picture} section={t(`sections.${section.id}`)} />
+              ))}
+            </section>
+          ))
         )}
         {gallery && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-4">

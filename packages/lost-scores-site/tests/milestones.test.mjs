@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { marksOf, nearestPoint, yearTicks } from "../src/lib/milestones.ts";
+import { amountOf, coverOf, firstEstimate, marksOf, nearestPoint, netOf, roughChange, yearTicks } from "../src/lib/milestones.ts";
 
 const DAY = 86_400;
 const year = (value) => Date.UTC(value, 0, 1) / 1000;
@@ -48,4 +48,28 @@ test("a mark of the chart tells which milestone it stands for", () => {
       { time: 50, milestone: 300, label: "300" },
     ],
   );
+});
+
+test("covers are cut out of the wide card like in the program", () => {
+  assert.equal(coverOf(342896), "https://assets.ppy.sh/beatmaps/342896/covers/card.jpg");
+});
+
+test("estimated formulas start under their own line", () => {
+  const system = (start, approximate) => ({ start, approximate });
+  assert.equal(firstEstimate([system(3, false), system(2, false), system(1, true), system(0, true)]), 2);
+  assert.equal(firstEstimate([system(3, false), system(2, false)]), -1);
+  assert.equal(firstEstimate([system(1, true), system(0, true)]), -1);
+});
+
+test("numbers that rest on estimated formulas are marked everywhere", () => {
+  const whole = (value) => value.toFixed(0);
+  const numbers = (reworks, reworksEstimated) => ({ reworks, reworksEstimated });
+  assert.equal(netOf(numbers(-604.2, false), whole), "−604");
+  assert.equal(netOf(numbers(-604.2, true), whole), "≈−604");
+  assert.equal(netOf(numbers(12, true), whole), "≈+12");
+  assert.equal(netOf(numbers(0.3, false), whole), "0");
+  assert.equal(amountOf(numbers(-604.2, true), whole), "≈604");
+  assert.equal(amountOf(numbers(12, false), whole), "12");
+  const systems = [{ approximate: true }, { approximate: true }, { approximate: false }, { approximate: false }];
+  assert.deepEqual([1, 2, 3].map((index) => roughChange(systems, index)), [true, true, false]);
 });

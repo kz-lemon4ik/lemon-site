@@ -1,4 +1,4 @@
-import type { History, HistoryFirst } from "@/lib/api";
+import type { History, HistoryFirst, ScanPage } from "@/lib/api";
 
 export type Ring = "first" | "again" | "today";
 
@@ -39,6 +39,15 @@ function samePlay(a: HistoryFirst, b: HistoryFirst): boolean {
     a.version === b.version &&
     a.now === b.now
   );
+}
+
+export function coverOf(beatmapset: number): string {
+  return `https://assets.ppy.sh/beatmaps/${beatmapset}/covers/card.jpg`;
+}
+
+export function firstEstimate(systems: { approximate: boolean }[]): number {
+  const index = systems.findIndex((system) => system.approximate);
+  return index > 0 ? index : -1;
 }
 
 export function lanesOf(history: History): MilestoneLane[] {
@@ -295,6 +304,24 @@ export function historyNumbers(history: History): HistoryNumbers {
   };
 }
 
+type Net = Pick<HistoryNumbers, "reworks" | "reworksEstimated">;
+type Whole = (value: number) => string;
+
+export function amountOf(numbers: Net, whole: Whole): string {
+  return `${numbers.reworksEstimated ? "≈" : ""}${whole(Math.abs(numbers.reworks))}`;
+}
+
+export function netOf(numbers: Net, whole: Whole): string {
+  if (Math.abs(numbers.reworks) < 0.5) {
+    return "0";
+  }
+  return `${numbers.reworksEstimated ? "≈" : ""}${numbers.reworks < 0 ? "−" : "+"}${whole(Math.abs(numbers.reworks))}`;
+}
+
+export function roughChange(systems: { approximate: boolean }[], index: number): boolean {
+  return systems[index]?.approximate === true || systems[index - 1]?.approximate === true;
+}
+
 export function accountRows(history: History): AccountRow[] {
   return [...history.totals_then]
     .sort((a, b) => b.milestone - a.milestone)
@@ -322,4 +349,55 @@ export function gapOf(then: number, now: number): Gap {
     return { kind: "hours", count: Math.floor(apart / 3_600), sooner };
   }
   return { kind: "minutes", count: Math.max(1, Math.floor(apart / 60)), sooner };
+}
+
+export interface SummaryItem {
+  key: "lost" | "reworks" | "peak" | "unranked";
+  label: "summary.lost" | "milestones.fromReworks" | "milestones.peak" | "summary.unranked";
+  value: string;
+  tone: string;
+}
+
+export interface Summary {
+  rank: string | null;
+  pp: string;
+  items: SummaryItem[];
+}
+
+interface Numbers {
+  whole: (value: number) => string;
+  tenths: (value: number) => string;
+}
+
+export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history">, f: Numbers): Summary {
+  const stats = page.summary_stats;
+  const history = page.history && page.history.points.length > 1 ? page.history : null;
+  const items: SummaryItem[] = [{ key: "lost", label: "summary.lost", value: f.tenths(Math.max(0, stats.delta_pp)), tone: "text-lost" }];
+  if (history) {
+    const numbers = historyNumbers(history);
+    const plain = Math.abs(numbers.reworks) < 0.5;
+    items.push(
+      {
+        key: "reworks",
+        label: "milestones.fromReworks",
+        value: netOf(numbers, f.whole),
+        tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
+      },
+      { key: "peak", label: "milestones.peak", value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`, tone: "text-up" },
+    );
+  }
+  const loved = stats.unranked_gain;
+  if (typeof loved === "number" && Number.isFinite(loved)) {
+    items.push({
+      key: "unranked",
+      label: "summary.unranked",
+      value: `${loved < 0 ? "−" : "+"}${f.whole(Math.abs(loved))}`,
+      tone: "text-acc",
+    });
+  }
+  return {
+    rank: stats.current_global_rank > 0 ? `#${f.whole(stats.current_global_rank)}` : null,
+    pp: f.whole(stats.current_pp),
+    items,
+  };
 }

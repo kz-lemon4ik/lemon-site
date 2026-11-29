@@ -1,12 +1,14 @@
-import { motion } from "framer-motion";
-import { useId } from "react";
-import { useMotion } from "@/lib/motion";
+import { useSlider } from "@/lib/slider";
 
 export default function Modes<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string }[]; onChange: (id: T) => void; label: string }) {
-  const group = useId();
-  const { enabled: moving } = useMotion();
+  const { box, bar } = useSlider<HTMLDivElement>(`${value}|${options.map((option) => option.label).join("|")}`);
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-[10px] bg-btn p-[3px] text-sm">
+    <div ref={box} role="group" aria-label={label} className="relative inline-flex rounded-[10px] bg-btn p-[3px] text-sm">
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-y-[3px] left-0 rounded-lg border-2 border-acc bg-tog-on ${bar?.ready ? "transition-[transform,width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]" : ""} ${bar ? "" : "opacity-0"}`}
+        style={bar ? { transform: `translateX(${bar.left}px)`, width: bar.width } : undefined}
+      />
       {options.map((option) => (
         <button
           key={option.id}
@@ -15,15 +17,7 @@ export default function Modes<T extends string>({ value, options, onChange, labe
           onClick={() => onChange(option.id)}
           className={`relative whitespace-nowrap rounded-lg px-3 py-1 font-medium transition-colors ${option.id === value ? "text-lbl" : "text-muted hover:text-lbl"}`}
         >
-          {option.id === value && (
-            <motion.span
-              aria-hidden
-              layoutId={group}
-              transition={moving ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
-              className="absolute inset-0 rounded-lg border-2 border-acc bg-tog-on"
-            />
-          )}
-          <span className="relative">{option.label}</span>
+          {option.label}
         </button>
       ))}
     </div>

@@ -6,7 +6,7 @@ interface Bar {
   ready: boolean;
 }
 
-const ACTIVE = '[aria-current="page"], [aria-selected="true"]';
+const ACTIVE = '[aria-current="page"], [aria-selected="true"], [aria-pressed="true"]';
 
 export function useSlider<T extends HTMLElement>(key: unknown) {
   const box = useRef<T>(null);

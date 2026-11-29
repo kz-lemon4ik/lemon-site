@@ -53,6 +53,7 @@ export interface ScanPage {
     average_gap?: number | null;
     biggest_gap?: number | null;
     oldest_played?: string | null;
+    unranked_gain?: number | null;
   };
   lost_scores: LostScore[];
   total_count: number;

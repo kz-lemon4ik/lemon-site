@@ -112,11 +112,11 @@
     "subtitle": "Shared from osu! Lost Scores",
     "kinds": {
       "badge": "Badge",
+      "milestones": "Plays",
+      "account": "Account",
+      "stars": "Stars",
       "lost": "Lost scores",
-      "potential": "Potential top",
-      "milestones": "Milestones: plays",
-      "account": "Milestones: account",
-      "stars": "Milestones: stars"
+      "potential": "Potential Top"
     },
     "copy": "Copy link",
     "copied": "Link copied",
@@ -128,7 +128,12 @@
     "profile": "Profile",
     "remove": "Remove my pictures",
     "removeConfirm": "Click again to remove",
-    "removeFailed": "Could not remove the pictures. Log in on this site and try again."
+    "removeFailed": "Could not remove the pictures. Log in on this site and try again.",
+    "sections": {
+      "summary": "Summary",
+      "milestones": "Milestones",
+      "lost": "Lost scores"
+    }
   },
   "notFound": {
     "title": "Not found",
@@ -196,8 +201,6 @@
     "window": "The Lost Scores window with {{name}}'s own scan",
     "profileOf": "{{name}}'s profile",
     "sampleCard": "A share card made by Lost Scores",
-    "badgeLost_one": "{{count}} lost play, {{ranked}} ranked",
-    "badgeLost_other": "{{count}} lost plays, {{ranked}} ranked",
     "notice": "New in 7.27: once you agree to the terms at login, every new scan goes up by itself, with its pictures and the replays of its lost plays. Scans made before stay private. <terms>Read the terms</terms>"
   },
   "download": {
@@ -370,7 +373,9 @@
       },
       "key": {
         "thatDay": "pp of that day",
-        "plays": "plays a month"
+        "plays": "plays a month",
+        "first": "first play worth that pp",
+        "again": "reached again"
       },
       "account": {
         "lanes": "Milestones by 1,000 pp",
@@ -418,7 +423,8 @@
       "estimatesLeftOut": "Formulas marked ≈ are estimates and left out.",
       "earlier": "earlier: {{day}}",
       "reworksAbout": "What are reworks?",
-      "reworksHint": "A rework is a change of osu!'s pp formula. Each row shows how your total pp moved on that day and what all your plays are worth by that formula."
+      "reworksHint": "A rework is a change of osu!'s pp formula. Each row shows how your total pp moved on that day and what all your plays are worth by that formula.",
+      "estimates": "Estimates: no open code of these formulas exists"
     },
     "unranked": {
       "tab": "Unranked PP",
@@ -426,7 +432,7 @@
       "hint": "Your best play on every Loved, unranked and practice map, with its pp by today's formula. Tick the kinds you want to see your top as if osu! counted them."
     },
     "tool": {
-      "lostTab": "Lost Scores",
+      "lostTab": "Lost scores",
       "top": "Potential Top",
       "plays": "All plays",
       "lostPlays": "Lost plays",
@@ -446,7 +452,8 @@
       "topHint": "Your top 200 as if the plays you tick counted. Like on osu!, each next play weighs 5% less."
     },
     "summary": {
-      "lost": "lost pp"
+      "lost": "lost pp",
+      "unranked": "if Loved counted"
     }
   },
   "progress": {

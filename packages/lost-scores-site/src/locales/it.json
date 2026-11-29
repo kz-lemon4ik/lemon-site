@@ -172,8 +172,6 @@
     "window": "La finestra di Lost Scores con la scansione di {{name}}",
     "profileOf": "Profilo di {{name}}",
     "sampleCard": "Una scheda condivisa creata da Lost Scores",
-    "badgeLost_one": "{{count}} play perso, {{ranked}} in classifica",
-    "badgeLost_other": "{{count}} play persi, {{ranked}} in classifica",
     "notice": "Novità della 7.27: quando accetti i termini all'accesso, ogni nuova scansione viene pubblicata da sola, con le sue immagini e i replay dei play persi. Le scansioni fatte prima restano private. <terms>Leggi i termini</terms>"
   },
   "download": {
@@ -346,7 +344,9 @@
       },
       "key": {
         "thatDay": "pp di quel giorno",
-        "plays": "play al mese"
+        "plays": "play al mese",
+        "first": "primo play che li vale",
+        "again": "raggiunto di nuovo"
       },
       "account": {
         "lanes": "Traguardi ogni 1.000 pp",
@@ -394,7 +394,8 @@
       "estimatesLeftOut": "Le formule segnate con ≈ sono stime e non contano.",
       "earlier": "prima: {{day}}",
       "reworksAbout": "Cosa sono i rework?",
-      "reworksHint": "Un rework è una modifica della formula dei pp di osu!. Ogni riga mostra come sono cambiati quel giorno i tuoi pp totali e quanto valgono tutti i tuoi play con quella formula."
+      "reworksHint": "Un rework è una modifica della formula dei pp di osu!. Ogni riga mostra come sono cambiati quel giorno i tuoi pp totali e quanto valgono tutti i tuoi play con quella formula.",
+      "estimates": "Stime: il codice di queste formule non è pubblico"
     },
     "unranked": {
       "tab": "Unranked PP",
@@ -402,7 +403,7 @@
       "hint": "Il tuo play migliore su ogni mappa Loved, unranked e practice, con i pp della formula di oggi. Spunta i tipi che vuoi per vedere la tua top come se osu! li contasse."
     },
     "tool": {
-      "lostTab": "Lost Scores",
+      "lostTab": "Punteggi persi",
       "top": "Potential Top",
       "plays": "Tutti i play",
       "lostPlays": "Play persi",
@@ -422,7 +423,8 @@
       "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
     },
     "summary": {
-      "lost": "pp persi"
+      "lost": "pp persi",
+      "unranked": "se i Loved contassero"
     }
   },
   "progress": {
@@ -573,11 +575,11 @@
     "subtitle": "Condivise da osu! Lost Scores",
     "kinds": {
       "badge": "Badge",
+      "milestones": "Play",
+      "account": "Account",
+      "stars": "Stelle",
       "lost": "Punteggi persi",
-      "potential": "Potential Top",
-      "milestones": "Traguardi: play",
-      "account": "Traguardi: account",
-      "stars": "Traguardi: stelle"
+      "potential": "Potential Top"
     },
     "copy": "Copia link",
     "copied": "Link copiato",
@@ -589,6 +591,11 @@
     "profile": "Profilo",
     "remove": "Rimuovi le mie immagini",
     "removeConfirm": "Clicca di nuovo per rimuoverle",
-    "removeFailed": "Non è stato possibile rimuovere le immagini. Accedi su questo sito e riprova."
+    "removeFailed": "Non è stato possibile rimuovere le immagini. Accedi su questo sito e riprova.",
+    "sections": {
+      "summary": "Riepilogo",
+      "milestones": "Traguardi",
+      "lost": "Punteggi persi"
+    }
   }
 }
