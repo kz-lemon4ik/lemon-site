@@ -64,8 +64,16 @@ export interface ScanPage {
   potential_top?: PotentialRow[];
   online_top?: PotentialRow[];
   history?: History | null;
+  coverage?: Coverage | null;
   extras?: ExtraRow[];
   extras_count?: number;
+}
+
+export interface Coverage {
+  kind: "none" | "partial" | "full";
+  first: number | null;
+  missing: number;
+  late: boolean;
 }
 
 export interface HistoryFirst {

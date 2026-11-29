@@ -56,3 +56,11 @@ test("a scan with Loved plays adds what they would give", () => {
   without.summary_stats = { ...without.summary_stats, unranked_gain: null };
   assert.equal(summaryOf(without, format).items.length, 3);
 });
+
+test("numbers of a part of the replays are estimates", () => {
+  const exact = { ...history, systems: [{ start: 0, name: "New", approximate: false }, { start: 1_600_000_000, name: "Newer", approximate: false }] };
+  const values = (coverage) => summaryOf({ ...page(exact), coverage }, format).items.map((item) => item.value);
+  assert.deepEqual(values({ kind: "full", first: 1, missing: 0, late: false }), ["54.2", "−604", "8,629"]);
+  assert.deepEqual(values({ kind: "partial", first: 1, missing: 0.4, late: true }), ["54.2", "≈−604", "≈8,629"]);
+  assert.deepEqual(values(null), ["54.2", "−604", "8,629"]);
+});

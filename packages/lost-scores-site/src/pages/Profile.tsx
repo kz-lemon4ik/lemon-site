@@ -23,7 +23,7 @@ import { asLost } from "@/lib/combined";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import { useFormat } from "@/lib/format";
-import { summaryOf } from "@/lib/milestones";
+import { shownHistory, summaryOf } from "@/lib/milestones";
 import { useSection, type Words } from "@/lib/i18n";
 import { track } from "@/lib/progress";
 import { smoothly } from "@/lib/smooth";
@@ -391,7 +391,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     }
   };
 
-  const history = page?.history && page.history.points.length > 1 ? page.history : null;
+  const history = page ? shownHistory(page) : null;
   const currentView: View = view ?? (history ? "milestones" : "lost");
   const tabs: { id: View; label: string }[] = [];
   if (history) {

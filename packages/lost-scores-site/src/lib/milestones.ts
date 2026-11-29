@@ -1,4 +1,4 @@
-import type { History, HistoryFirst, ScanPage } from "@/lib/api";
+import type { Coverage, History, HistoryFirst, ScanPage } from "@/lib/api";
 
 export type Ring = "first" | "again" | "today";
 
@@ -290,17 +290,29 @@ export interface HistoryNumbers {
   reworksEstimated: boolean;
 }
 
-export function historyNumbers(history: History): HistoryNumbers {
+export type ShownHistory = History & { coverage?: Coverage | null };
+
+export function shownHistory(page: Pick<ScanPage, "history" | "coverage">): ShownHistory | null {
+  const history = page.history;
+  return history && history.points.length > 1 ? { ...history, coverage: page.coverage ?? null } : null;
+}
+
+export function isPartial(history: ShownHistory): boolean {
+  return history.coverage?.kind === "partial";
+}
+
+export function historyNumbers(history: ShownHistory): HistoryNumbers {
+  const partial = isPartial(history);
   const points = history.points;
   const peak = points.reduce((best, point) => (point.kept > best.kept ? point : best), points[0]);
   const reworks = history.reworks.reduce((total, rework) => total + rework.after - rework.before, 0);
   return {
-    since: new Date((history.first_play ?? points[0].time) * 1000).getUTCFullYear(),
+    since: new Date(((partial ? history.playcounts?.[0]?.time : null) ?? history.first_play ?? points[0].time) * 1000).getUTCFullYear(),
     now: points[points.length - 1].kept,
     peak: peak.kept,
-    peakEstimated: approximateAt(history.systems, peak.time),
+    peakEstimated: partial || approximateAt(history.systems, peak.time),
     reworks,
-    reworksEstimated: Math.abs(reworks) >= 0.5 && reworksEstimated(history),
+    reworksEstimated: Math.abs(reworks) >= 0.5 && (partial || reworksEstimated(history)),
   };
 }
 
@@ -369,9 +381,9 @@ interface Numbers {
   tenths: (value: number) => string;
 }
 
-export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history">, f: Numbers): Summary {
+export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "coverage">, f: Numbers): Summary {
   const stats = page.summary_stats;
-  const history = page.history && page.history.points.length > 1 ? page.history : null;
+  const history = shownHistory(page);
   const items: SummaryItem[] = [{ key: "lost", label: "summary.lost", value: f.tenths(Math.max(0, stats.delta_pp)), tone: "text-lost" }];
   if (history) {
     const numbers = historyNumbers(history);

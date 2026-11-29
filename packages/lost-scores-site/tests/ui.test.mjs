@@ -59,7 +59,7 @@ const history = {
   totals_then: [],
   totals_now: [],
   formulas: [],
-  playcounts: [],
+  playcounts: [{ time: 1_448_928_000, count: 257 }],
 };
 
 const scanPage = {
@@ -82,7 +82,11 @@ const scanPage = {
   history,
 };
 
-const textOf = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const textOf = (html) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/\s+/g, " ");
 
 test("the header has its own language and theme buttons and a Log in button", async () => {
   const html = await render(`${providers}
@@ -155,13 +159,33 @@ test("milestones name every mark of the chart and cut covers like the program", 
 import Milestones from "@/components/Milestones";
 export const html = page(<Milestones history={${JSON.stringify(history)}} />);`);
   const text = textOf(html);
-  for (const key of ["pp of that day", "first play worth that pp", "reached again"]) {
-    assert.match(text, new RegExp(key), key);
+  for (const key of ["pp of that day", "first", "again", "by today's formula"]) {
+    assert.match(text, new RegExp(`(^| )${key}( |$)`), key);
+  }
+  for (const old of ["first play worth that pp", "reached again", "first to reach it", "Replays"]) {
+    assert.ok(!text.includes(old), old);
   }
   assert.match(html, /covers\/card\.jpg/);
   assert.doesNotMatch(html, /covers\/list\.jpg/);
   assert.match(text, /overweighted map/);
   assert.match(text, /no play worth it today/);
+});
+
+test("milestones of a part of the replays say where they start and call nothing first", async () => {
+  const page = { ...scanPage, coverage: { kind: "partial", first: 1_625_140_800, missing: 0.4, late: true } };
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+import { shownHistory } from "@/lib/milestones";
+const page_ = ${JSON.stringify(page)};
+const holes = { ...page_, coverage: { ...page_.coverage, late: false } };
+export const html = page(<Milestones history={shownHistory(page_)!} />) + "|||" + page(<Milestones history={shownHistory(holes)!} />);`);
+  const [late, holes] = html.split("|||").map(textOf);
+  assert.match(late, /Replays here start in Jul 2021/);
+  assert.match(late, / earliest here /);
+  assert.doesNotMatch(late, / first /);
+  assert.match(late, /≈8,479/);
+  assert.match(late, /2015/);
+  assert.match(holes, /Replays of some months are missing/);
 });
 
 test("the home page shows the window of this version in both themes", async () => {

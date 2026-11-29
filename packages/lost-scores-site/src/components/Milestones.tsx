@@ -16,6 +16,7 @@ import {
   firstEstimate,
   gapOf,
   historyNumbers,
+  isPartial,
   lanesFrom,
   lanesOf,
   marksOf,
@@ -27,6 +28,7 @@ import {
   tickStep,
   yearTicks,
   type AccountRow,
+  type ShownHistory,
   type Mark,
   type MilestoneCard,
   type MilestoneLane,
@@ -128,7 +130,7 @@ function Chart({
   firstName,
   again: back,
 }: {
-  history: History;
+  history: ShownHistory;
   firsts: HistoryFirst[];
   firstName: (milestone: number) => string;
   again: HistoryFirst[];
@@ -240,7 +242,7 @@ function Chart({
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-meta">
           <ChartKey kind="line" label={t("milestones.key.thatDay")} />
           {plays && <ChartKey kind="plays" label={t("milestones.key.plays")} />}
-          {reached.length > 0 && <ChartKey kind="first" label={t("milestones.key.first")} />}
+          {reached.length > 0 && <ChartKey kind="first" label={t(isPartial(history) ? "milestones.earliest" : "milestones.key.first")} />}
           {back.length > 0 && <ChartKey kind="again" label={t("milestones.key.again")} />}
         </span>
       </figcaption>
@@ -374,7 +376,7 @@ function Chart({
   );
 }
 
-function Legend({ stars = false }: { stars?: boolean }) {
+function Legend({ stars = false, partial = false }: { stars?: boolean; partial?: boolean }) {
   const t = useSection("profile");
   const rings = stars ? (["first", "today"] as const) : (["first", "again", "today"] as const);
   return (
@@ -385,7 +387,7 @@ function Legend({ stars = false }: { stars?: boolean }) {
             aria-hidden
             className={`h-4 w-[22px] rounded-[4px] border-2 bg-gradient-to-br from-[#8a78c8] via-[#4a3f6e] to-[#2c2640] ${FRAMES[ring]}`}
           />
-          {t(`milestones.ring.${ring}` as const)}
+          {ring === "first" && partial ? t("milestones.earliest") : t(`milestones.ring.${ring}` as const)}
         </span>
       ))}
       <span className="flex items-center gap-1">
@@ -485,7 +487,7 @@ function PlayCard({
   );
 }
 
-function Stats({ history }: { history: History }) {
+function Stats({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const f = useFormat();
   const numbers = historyNumbers(history);
@@ -526,7 +528,7 @@ function Stats({ history }: { history: History }) {
   );
 }
 
-function AccountView({ history }: { history: History }) {
+function AccountView({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const f = useFormat();
   const rows = accountRows(history);
@@ -628,7 +630,7 @@ function AccountView({ history }: { history: History }) {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 text-[13px] text-meta sm:pl-[76px]">
         <span className="flex items-center gap-1.5">
           <span aria-hidden className="h-3 w-3 rounded-full bg-acc" />
-          {t("milestones.account.reached")}
+          {t(isPartial(history) ? "milestones.earliest" : "milestones.account.reached")}
         </span>
         <span className="flex items-center gap-1.5">
           <span aria-hidden className="h-3 w-3 rounded-full border-[2.5px] border-hero" />
@@ -692,7 +694,7 @@ function hasStars(history: History): boolean {
   );
 }
 
-function StarsView({ history }: { history: History }) {
+function StarsView({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const [picked, setPicked] = useState<(typeof STAR_KINDS)[number]>("pass");
   const stars = history.stars;
@@ -740,12 +742,12 @@ function StarsView({ history }: { history: History }) {
           systems={history.systems}
         />
       )}
-      <Legend stars />
+      <Legend stars partial={isPartial(history)} />
     </section>
   );
 }
 
-function Reworks({ history }: { history: History }) {
+function Reworks({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const f = useFormat();
   const reworks = [...history.reworks].sort((a, b) => b.time - a.time);
@@ -951,9 +953,11 @@ function Reworks({ history }: { history: History }) {
 
 type View = "plays" | "account" | "stars";
 
-export default function Milestones({ history }: { history: History }) {
+export default function Milestones({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
+  const f = useFormat();
   const [view, setView] = useState<View>("plays");
+  const partial = isPartial(history);
   const lanes = lanesOf(history);
   const hasTotals = history.totals_then.length > 0;
   const hasAccount = hasTotals || history.reworks.length > 0;
@@ -976,6 +980,13 @@ export default function Milestones({ history }: { history: History }) {
           ]}
         />
       )}
+      {partial && (
+        <p className="text-sm text-gold">
+          {history.coverage?.late && history.coverage.first !== null
+            ? t("milestones.startsLate", { month: f.month(history.coverage.first * 1000) })
+            : t("milestones.someMissing")}
+        </p>
+      )}
       <FadeIn show={shown}>
         <div className="space-y-5">
           {shown === "plays" && history.points.length >= 2 && (
@@ -996,7 +1007,7 @@ export default function Milestones({ history }: { history: History }) {
           {shown === "plays" && lanes.length > 0 && (
             <section aria-label={t("milestones.lanes")}>
               <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
-              <Legend />
+              <Legend partial={partial} />
             </section>
           )}
           {shown === "stars" && <StarsView history={history} />}

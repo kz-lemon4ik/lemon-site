@@ -346,10 +346,13 @@
       "chart": "Total pp over time",
       "lanes": "Milestones by 100 pp",
       "againMark": "{{milestone}} again",
+      "earliest": "earliest here",
+      "startsLate": "Replays here start in {{month}}",
+      "someMissing": "Replays of some months are missing",
       "ring": {
-        "first": "first to reach it",
-        "again": "reached again",
-        "today": "first by today's formula"
+        "first": "first",
+        "again": "again",
+        "today": "by today's formula"
       },
       "formulaOf": "pp",
       "thatDay": "then",
@@ -361,7 +364,7 @@
       "fromReworks": "pp from reworks",
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
-      "fromProfile": "from your osu! profile",
+      "fromProfile": "from the osu! profile",
       "reworksTook": "Reworks took {{pp}} pp",
       "reworksGave": "Reworks gave {{pp}} pp",
       "movedMost": "Moved most",
@@ -374,12 +377,12 @@
       "key": {
         "thatDay": "pp of that day",
         "plays": "plays a month",
-        "first": "first play worth that pp",
-        "again": "reached again"
+        "first": "first",
+        "again": "again"
       },
       "account": {
         "lanes": "Milestones by 1,000 pp",
-        "reached": "reached by the formula of that day",
+        "reached": "first",
         "byToday": "by today's formula",
         "notReached": "not reached today",
         "same": "same moment",

@@ -317,10 +317,13 @@
       "chart": "pp totali nel tempo",
       "lanes": "Traguardi ogni 100 pp",
       "againMark": "{{milestone}} di nuovo",
+      "earliest": "il più vecchio qui",
+      "startsLate": "I replay qui partono da {{month}}",
+      "someMissing": "Mancano i replay di alcuni mesi",
       "ring": {
-        "first": "raggiunto per la prima volta",
-        "again": "raggiunto di nuovo",
-        "today": "primo con la formula di oggi"
+        "first": "il primo",
+        "again": "di nuovo",
+        "today": "con la formula di oggi"
       },
       "formulaOf": "pp",
       "thatDay": "allora",
@@ -332,7 +335,7 @@
       "fromReworks": "pp dai rework",
       "deleted": "cancellato da osu!",
       "overweighted": "mappa sovrastimata",
-      "fromProfile": "dal tuo profilo osu!",
+      "fromProfile": "dal profilo osu!",
       "reworksTook": "I rework hanno tolto {{pp}} pp",
       "reworksGave": "I rework hanno dato {{pp}} pp",
       "movedMost": "Più cambiati",
@@ -345,12 +348,12 @@
       "key": {
         "thatDay": "pp di quel giorno",
         "plays": "play al mese",
-        "first": "primo play che li vale",
-        "again": "raggiunto di nuovo"
+        "first": "il primo",
+        "again": "di nuovo"
       },
       "account": {
         "lanes": "Traguardi ogni 1.000 pp",
-        "reached": "raggiunto con la formula di quel giorno",
+        "reached": "il primo",
         "byToday": "con la formula di oggi",
         "notReached": "oggi non raggiunto",
         "same": "stesso momento",
