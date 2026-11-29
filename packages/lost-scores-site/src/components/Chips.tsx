@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronsUp, Heart, HelpCircle, TrendingDown } from "lucide-react";
+import { CheckCircle2, ChevronsUp, ExternalLink, Heart, HelpCircle, Hourglass, TrendingDown } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useSection, type SectionKey } from "@/lib/i18n";
@@ -43,6 +43,11 @@ const MOD_ICONS: Record<string, [string, string]> = {
   TD: ["touch-device", SYSTEM],
 };
 
+function modName(mod: string): string {
+  const file = MOD_ICONS[mod]?.[0];
+  return file ? file.replace(/(^|-)(\w)/g, (_, gap: string, letter: string) => `${gap && " "}${letter.toUpperCase()}`) : mod;
+}
+
 function masked(url: string): CSSProperties {
   const mask = `url(${url}) center / contain no-repeat`;
   return { mask, WebkitMask: mask };
@@ -53,7 +58,7 @@ function Mod({ mod, small = false }: { mod: string; small?: boolean }) {
   const colour = icon?.[1] ?? SYSTEM;
   const ink = `color-mix(in srgb-linear, black, ${colour} 10%)`;
   return (
-    <span title={mod} className={`relative inline-block shrink-0 ${small ? "h-[17px] w-[24px]" : "h-[23px] w-[33px]"}`} style={{ backgroundColor: colour, ...masked("/icons/mod-icon.svg") }}>
+    <span title={modName(mod)} className={`relative inline-block shrink-0 ${small ? "h-[17px] w-[24px]" : "h-[23px] w-[33px]"}`} style={{ backgroundColor: colour, ...masked("/icons/mod-icon.svg") }}>
       {icon ? (
         <span className="absolute inset-0" style={{ backgroundColor: ink, ...masked(`/icons/mod-${icon[0]}.svg`) }} />
       ) : (
@@ -72,11 +77,30 @@ export function Mods({ mods, small = false }: { mods: string[]; small?: boolean 
     return null;
   }
   return (
-    <span role="img" aria-label={mods.join(" ")} className="inline-flex flex-wrap gap-1">
+    <span role="img" aria-label={mods.map(modName).join(", ")} className="inline-flex flex-wrap gap-1">
       {mods.map((mod, index) => (
         <Mod key={`${mod}-${index}`} mod={mod} small={small} />
       ))}
     </span>
+  );
+}
+
+export function MapLink({ map }: { map: string | null }) {
+  const t = useSection("table");
+  if (!map) {
+    return null;
+  }
+  return (
+    <a
+      href={map}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={t("openMap")}
+      title={t("openMap")}
+      className="grid h-5 w-5 shrink-0 place-items-center self-center text-meta transition-[color,opacity] hover:text-lbl sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100"
+    >
+      <ExternalLink aria-hidden size={13} />
+    </a>
   );
 }
 
@@ -127,10 +151,10 @@ export function StatusLabel({ status }: { status: string | null }) {
 export function CheckMark({ verified }: { verified: boolean }) {
   const t = useSection("check");
   const label = verified ? `${t("verified")}. ${t("verifiedHint")}` : `${t("checking")}. ${t("checkingHint")}`;
-  const Icon = verified ? CheckCircle2 : HelpCircle;
+  const Icon = verified ? CheckCircle2 : Hourglass;
   return (
     <span role="img" aria-label={label} title={label} className="inline-grid place-items-center">
-      <Icon aria-hidden size={20} className={verified ? "text-up" : "text-meta"} />
+      <Icon aria-hidden size={verified ? 20 : 17} className={verified ? "text-up" : "text-meta"} />
     </span>
   );
 }

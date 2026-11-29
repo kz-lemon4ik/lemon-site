@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Globe, LogOut, Menu, Shield, SlidersHorizontal, User, X, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Globe, LogOut, Menu, Moon, Shield, SlidersHorizontal, Sun, User, X, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { FaDiscord } from "react-icons/fa";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -17,6 +17,7 @@ import { flagOf } from "@/lib/flag";
 import { LANGS, useLang, useSection, type Words } from "@/lib/i18n";
 import { useScrolled } from "@/lib/scroll";
 import { useSlider } from "@/lib/slider";
+import { useTheme } from "@/lib/theme";
 
 type Text = Words<"header">;
 
@@ -106,9 +107,65 @@ function Item({ icon: Icon, label, value, more, onClick }: { icon: LucideIcon; l
   );
 }
 
+function Languages({ picked }: { picked: () => void }) {
+  const { language, setLang } = useLang();
+  return (
+    <>
+      {LANGS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          aria-current={item.id === language.id ? "true" : undefined}
+          onClick={() => {
+            setLang(item.id);
+            picked();
+          }}
+          className={`${ITEM} relative pl-5 ${item.id === language.id ? "" : "text-muted"}`}
+        >
+          {item.id === language.id && <span aria-hidden className="absolute inset-y-2.5 left-2 w-1 rounded-full bg-acc" />}
+          <Flag code={flagOf(item)} className="!h-5 !w-5" />
+          {item.name}
+        </button>
+      ))}
+    </>
+  );
+}
+
+const ICON = "grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:bg-btn hover:text-lbl";
+
+function LanguageButton({ t }: { t: Text }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, box);
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={t("language")} title={t("language")} onClick={() => setOpen((current) => !current)} className={ICON}>
+        <Globe aria-hidden size={21} />
+      </button>
+      {open && (
+        <div className="menu-pop absolute right-0 mt-2 w-48 rounded-xl bg-card p-1 shadow-2xl ring-1 ring-divider">
+          <Languages picked={close} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ThemeButton() {
+  const t = useSection("settings");
+  const { theme, setTheme } = useTheme();
+  const light = theme === "light";
+  return (
+    <button type="button" aria-pressed={light} aria-label={t("lightTheme")} title={t("lightTheme")} onClick={() => setTheme(light ? "dark" : "light")} className={ICON}>
+      {light ? <Moon aria-hidden size={20} /> : <Sun aria-hidden size={20} />}
+    </button>
+  );
+}
+
 function MenuItems({ me, flagged, close, t }: { me: Me | null; flagged: number | null; close: () => void; t: Text }) {
   const [view, setView] = useState<"main" | "language" | "settings">("main");
-  const { language, setLang } = useLang();
+  const { language } = useLang();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const back = (
@@ -121,22 +178,7 @@ function MenuItems({ me, flagged, close, t }: { me: Me | null; flagged: number |
     return (
       <div className="p-1">
         {back}
-        {LANGS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={item.id === language.id ? "true" : undefined}
-            onClick={() => {
-              setLang(item.id);
-              setView("main");
-            }}
-            className={`${ITEM} relative pl-5 ${item.id === language.id ? "" : "text-muted"}`}
-          >
-            {item.id === language.id && <span aria-hidden className="absolute inset-y-2.5 left-2 w-1 rounded-full bg-acc" />}
-            <Flag code={flagOf(item)} className="!h-5 !w-5" />
-            {item.name}
-          </button>
-        ))}
+        <Languages picked={() => setView("main")} />
       </div>
     );
   }
@@ -286,10 +328,16 @@ export default function Header() {
             rel="noreferrer"
             aria-label="Discord"
             title="Discord"
-            className="grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:bg-btn hover:text-lbl"
+            className={ICON}
           >
             <FaDiscord aria-hidden size={22} />
           </a>
+          <span className="hidden lg:block">
+            <LanguageButton t={t} />
+          </span>
+          <span className="hidden lg:block">
+            <ThemeButton />
+          </span>
           <span className="hidden lg:block">
             <Account large={!scrolled} t={t} />
           </span>

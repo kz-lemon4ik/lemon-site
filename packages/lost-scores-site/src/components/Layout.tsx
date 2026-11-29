@@ -7,7 +7,7 @@ export function PageShell({ children }: { children: ReactNode }) {
 
 export function Cover({ children, tall = false }: { children?: ReactNode; tall?: boolean }) {
   return (
-    <div className={`relative isolate overflow-hidden rounded-t-2xl ${tall ? "h-44 sm:h-52" : "h-36 sm:h-44"}`}>
+    <div className={`relative isolate overflow-hidden rounded-t-2xl ${tall ? "h-44 sm:h-52" : "h-24 sm:h-28"}`}>
       <Art kind="cover" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-shade/55 via-shade/10 to-transparent" />
       {children}
@@ -17,9 +17,9 @@ export function Cover({ children, tall = false }: { children?: ReactNode; tall?:
 
 export function CoverTitle({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
   return (
-    <div className="absolute inset-x-5 bottom-5 sm:inset-x-7">
-      <h1 className="text-3xl leading-tight text-hero sm:text-4xl">{title}</h1>
-      {subtitle && <p className="mt-1 text-hero-dim">{subtitle}</p>}
+    <div className="absolute inset-x-5 bottom-4 sm:inset-x-7">
+      <h1 className="text-2xl leading-tight text-hero sm:text-3xl">{title}</h1>
+      {subtitle && <p className="mt-0.5 text-sm text-hero-dim sm:text-base">{subtitle}</p>}
     </div>
   );
 }

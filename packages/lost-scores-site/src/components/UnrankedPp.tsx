@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import Hint from "@/components/Hint";
 import Modes from "@/components/Modes";
 import ScoreTable from "@/components/ScoreTable";
+import SourceTicks from "@/components/SourceTicks";
 import TopTool from "@/components/TopTool";
 import type { Extra, ExtraRow, PotentialRow } from "@/lib/api";
 import { useFormat } from "@/lib/format";
@@ -44,15 +46,18 @@ export default function UnrankedPp({
     });
   return (
     <div className="pt-4">
-      <Modes
-        label={t("unranked.tab")}
-        value={mode}
-        onChange={setMode}
-        options={[
-          { id: "top", label: t("tool.top") },
-          { id: "plays", label: `${t("tool.plays")} · ${f.whole(extras.length)}` },
-        ]}
-      />
+      <div className="flex items-center gap-2">
+        <Modes
+          label={t("unranked.tab")}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { id: "top", label: t("tool.top") },
+            { id: "plays", label: `${t("tool.plays")} · ${f.whole(extras.length)}` },
+          ]}
+        />
+        <Hint label={t("unranked.about")} text={t("unranked.hint")} />
+      </div>
       {mode === "top" &&
         (online ? (
           <TopTool online={online} lost={lost} extras={extras} currentPp={currentPp} initial={["ranked", "loved"]} />
@@ -61,19 +66,11 @@ export default function UnrankedPp({
         ))}
       {mode === "plays" && (
         <div className="space-y-4 pt-4">
-          <div role="group" aria-label={t("tool.sources")} className="flex flex-wrap items-center gap-1 rounded-xl bg-row px-4 py-3 text-sm">
-            {present.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                aria-pressed={kinds.has(kind)}
-                onClick={() => toggle(kind)}
-                className={`rounded-md px-2.5 py-1 transition-colors ${kinds.has(kind) ? "bg-btn font-semibold text-lbl" : "text-meta hover:text-lbl"}`}
-              >
-                {t(`tool.source.${kind}`)} · {f.whole(extras.filter((row) => row.extra === kind).length)}
-              </button>
-            ))}
-          </div>
+          <SourceTicks
+            options={present.map((id) => ({ id, label: `${t(`tool.source.${id}`)} · ${f.whole(extras.filter((row) => row.extra === id).length)}` }))}
+            on={kinds}
+            toggle={toggle}
+          />
           {listed.length > 0 ? <ScoreTable rows={listed.slice(0, shown)} kind="potential" /> : <p className="text-sm text-meta">{t("tool.empty")}</p>}
           {listed.length > shown && (
             <button type="button" onClick={() => setShown((count) => count + SHOWN)} className="w-full rounded-xl bg-row py-3 text-sm font-semibold text-lbl transition-colors hover:bg-btn">

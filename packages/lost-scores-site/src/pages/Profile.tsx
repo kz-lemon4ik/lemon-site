@@ -6,6 +6,7 @@ import ConfirmButton from "@/components/ConfirmButton";
 import Consent from "@/components/Consent";
 import FadeIn from "@/components/FadeIn";
 import FixedTable from "@/components/FixedTable";
+import Hint from "@/components/Hint";
 import Milestones from "@/components/Milestones";
 import Modes from "@/components/Modes";
 import TopTool from "@/components/TopTool";
@@ -13,7 +14,7 @@ import UnrankedPp from "@/components/UnrankedPp";
 import { Cover, PageShell, Sheet } from "@/components/Layout";
 import ScansChart from "@/components/ScansChart";
 import ModeSwitch from "@/components/ModeSwitch";
-import { CoinDefs, FixBar } from "@/components/Progress";
+import { FixBar } from "@/components/Progress";
 import ScoreTable from "@/components/ScoreTable";
 import { Message, Rows } from "@/components/States";
 import Tabs from "@/components/Tabs";
@@ -57,7 +58,7 @@ function Summary({ page, history, t }: { page: ScanPage; history: History | null
   const stats = page.summary_stats;
   const numbers = history ? historyNumbers(history) : null;
   const items: { value: string; label: string; tone: string }[] = [
-    { value: f.whole(Math.max(0, stats.delta_pp)), label: t("summary.lost"), tone: "text-lost" },
+    { value: f.tenths(Math.max(0, stats.delta_pp)), label: t("summary.lost"), tone: "text-lost" },
   ];
   if (numbers) {
     const net = numbers.reworks;
@@ -66,7 +67,7 @@ function Summary({ page, history, t }: { page: ScanPage; history: History | null
       {
         value: plain ? "0" : `${numbers.reworksEstimated ? "≈" : ""}${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
         label: t("milestones.fromReworks"),
-        tone: plain ? "text-white" : net < 0 ? "text-down" : "text-up",
+        tone: plain ? "text-hero" : net < 0 ? "text-down" : "text-up",
       },
       {
         value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
@@ -77,7 +78,7 @@ function Summary({ page, history, t }: { page: ScanPage; history: History | null
   }
   return (
     <div className="mt-5 space-y-3">
-      <p className="text-lg font-semibold tabular-nums text-white">
+      <p className="text-lg font-semibold tabular-nums text-hero">
         {stats.current_global_rank > 0 && (
           <>
             #{f.whole(stats.current_global_rank)} <span className="text-meta">·</span>{" "}
@@ -85,7 +86,7 @@ function Summary({ page, history, t }: { page: ScanPage; history: History | null
         )}
         {f.whole(stats.current_pp)} pp
       </p>
-      <dl className="flex flex-wrap gap-x-12 gap-y-3">
+      <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
         {items.map((item) => (
           <div key={item.label} className="flex flex-col-reverse">
             <dt className="text-xs text-meta">{item.label}</dt>
@@ -213,7 +214,10 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [own, setOwn] = useState<OwnScan[] | null>(null);
   const location = useLocation();
-  const [view, setView] = useState<View | null>(() => ((location.state as { view?: View } | null)?.view === "scans" ? "scans" : null));
+  const [view, setView] = useState<View | null>(() => {
+    const asked = (location.state as { view?: View } | null)?.view;
+    return asked === "scans" || asked === "lost" ? asked : null;
+  });
   const [lostMode, setLostMode] = useState<LostMode>("lost");
   const [more, setMore] = useState<"idle" | "loading" | "error">("idle");
   const [top, setTop] = useState<Top>({ status: "idle" });
@@ -461,7 +465,6 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
 
   return (
     <PageShell>
-      {tracked && <CoinDefs />}
       <Cover tall />
       <Sheet>
         <div className="relative z-10 flex flex-wrap items-end gap-x-5 gap-y-2 pt-1">
@@ -530,8 +533,9 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
             ))}
 
           {currentView === "lost" && lostModes.length > 1 && (
-            <div className="pt-4">
+            <div className="flex items-center gap-2 pt-4">
               <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
+              {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.topHint")} />}
             </div>
           )}
 

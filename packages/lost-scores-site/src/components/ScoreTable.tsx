@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { TrendingDown } from "lucide-react";
-import { useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useRef, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import Avatar from "@/components/Avatar";
-import { Grade, MOD_WIDTH, Mods, StatusIcon } from "@/components/Chips";
+import { Grade, MOD_WIDTH, MapLink, Mods, StatusIcon } from "@/components/Chips";
 import MobileScore from "@/components/MobileScore";
 import ScoreMenu, { type MenuHandle } from "@/components/ScoreMenu";
 import { countedNow, countedPp, lostGap, mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
@@ -118,16 +118,13 @@ function Row({
       {f.ago(when)}
     </time>
   );
-  const names = (
-    <>
-      <span className="min-w-0 truncate text-[15px] font-medium text-lbl decoration-lbl/40 underline-offset-2 group-hover/map:underline">{title}</span>
-      {score.artist && (
-        <span className="min-w-[3rem] shrink-[2] truncate text-[13px] text-by decoration-by/40 underline-offset-2 group-hover/map:underline">
-          {t("by")} {score.artist}
-        </span>
-      )}
-    </>
-  );
+  const practice = "extra" in score && score.extra === "practice" && <span className="chip shrink-0 bg-btn px-2 text-meta">{t("practice")}</span>;
+  const link = <MapLink map={map} />;
+  const details = (handle: RefObject<MenuHandle | null>) => (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target as HTMLElement).closest("a,button")) {
+      handle.current?.view(event.currentTarget);
+    }
+  };
   let extra: ReactNode = gap !== null && gap > 0 && <Loss gap={gap} t={t} f={f} />;
   let sub: ReactNode = keptCaption;
   if (top) {
@@ -140,9 +137,11 @@ function Row({
         title={title}
         artist={score.artist}
         by={t("by")}
-        map={map}
+        link={link}
+        open={details(phone)}
         version={version(phone)}
         when={time}
+        mark={practice}
         grade={score.rank}
         accuracy={accuracy}
         extra={extra}
@@ -163,7 +162,8 @@ function Row({
       />
       <div className="hidden items-stretch sm:flex">
         <div
-          className={`grid min-h-[58px] flex-1 items-center gap-x-3.5 rounded-lg py-0.5 pl-3 pr-0.5 ${GRID[kind]} ${
+          onClick={details(menu)}
+          className={`grid min-h-[58px] flex-1 cursor-pointer items-center gap-x-3.5 rounded-lg py-0.5 pl-3 pr-0.5 transition-colors ${GRID[kind]} ${
             lost ? "bg-row-lost group-hover:bg-row-lost-hover" : "bg-row group-hover:bg-row-hover"
           }`}
         >
@@ -173,14 +173,14 @@ function Row({
           <StatusIcon status={score.status} lost={lostStatus} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
-            <p className="flex min-w-0">
-              {map ? (
-                <a href={map} target="_blank" rel="noreferrer" className="group/map inline-flex min-w-0 max-w-full items-baseline gap-2">
-                  {names}
-                </a>
-              ) : (
-                <span className="inline-flex min-w-0 max-w-full items-baseline gap-2">{names}</span>
+            <p className="flex min-w-0 items-baseline gap-2">
+              <span className="min-w-0 truncate text-[15px] font-medium text-lbl">{title}</span>
+              {score.artist && (
+                <span className="min-w-[3rem] shrink-[2] truncate text-[13px] text-by">
+                  {t("by")} {score.artist}
+                </span>
               )}
+              {link}
             </p>
             <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px]">
               {play && (
@@ -190,6 +190,7 @@ function Row({
               )}
               {version(menu)}
               {time}
+              {practice}
               {lost && keptCaption !== null && <span className="hidden shrink-0 text-lost xl:inline">{keptCaption}</span>}
             </p>
           </div>

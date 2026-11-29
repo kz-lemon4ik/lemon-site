@@ -1,0 +1,40 @@
+import { Check } from "lucide-react";
+import Hint from "@/components/Hint";
+import { useSection } from "@/lib/i18n";
+
+export default function SourceTicks<T extends string>({
+  options,
+  on,
+  toggle,
+}: {
+  options: { id: T; label: string }[];
+  on: ReadonlySet<T>;
+  toggle: (id: T) => void;
+}) {
+  const t = useSection("profile");
+  return (
+    <div role="group" aria-label={t("tool.sources")} className="flex flex-wrap items-center gap-x-1 gap-y-1 rounded-xl bg-row px-4 py-3 text-sm">
+      <span className="pr-1 text-meta">{t("tool.count")}</span>
+      {options.map((option) => (
+        <span key={option.id} className="inline-flex items-center">
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={on.has(option.id)}
+            onClick={() => toggle(option.id)}
+            className={`flex items-center gap-2 rounded-md px-2 py-1 transition-colors ${on.has(option.id) ? "text-lbl" : "text-meta hover:text-lbl"}`}
+          >
+            <span
+              aria-hidden
+              className={`grid h-[18px] w-[18px] place-items-center rounded-[5px] border-2 transition-colors ${on.has(option.id) ? "border-acc bg-acc text-dark" : "border-faint bg-field"}`}
+            >
+              {on.has(option.id) && <Check size={12} strokeWidth={3.5} />}
+            </span>
+            {option.label}
+          </button>
+          {option.id === "practice" && <Hint label={t("tool.practiceAbout")} text={t("tool.practiceHint")} />}
+        </span>
+      ))}
+    </div>
+  );
+}

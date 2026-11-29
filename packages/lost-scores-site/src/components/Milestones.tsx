@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
+import Hint from "@/components/Hint";
 import Modes from "@/components/Modes";
-import type { History } from "@/lib/api";
+import type { History, HistoryFirst } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 import {
@@ -15,18 +16,19 @@ import {
   lanesFrom,
   lanesOf,
   marksOf,
+  nearestPoint,
   playsArea,
   shownMonths,
   tickStep,
+  yearTicks,
   type AccountRow,
+  type Mark,
   type MilestoneCard,
   type MilestoneLane,
-  type Reached,
   type Ring,
 } from "@/lib/milestones";
+import { useWidth } from "@/lib/width";
 
-const WIDTH = 960;
-const HEIGHT = 220;
 const PAD = { left: 50, right: 22, top: 30, bottom: 30 };
 
 const MONTH_NAMED =
@@ -35,15 +37,15 @@ const MONTH_NAMED =
 const FRAMES: Record<Ring, string> = {
   first: "border-acc",
   again: "border-meta",
-  today: "border-white",
+  today: "border-hero",
 };
 
 function yearOf(unixS: number): number {
   return new Date(unixS * 1000).getUTCFullYear();
 }
 
-function inside(x: number, half: number): number {
-  return Math.min(Math.max(x, half), WIDTH - half);
+function inside(x: number, half: number, width: number): number {
+  return Math.min(Math.max(x, half), width - half);
 }
 
 type MovedMap = NonNullable<History["reworks"][number]["moved"]>[number];
@@ -70,6 +72,49 @@ function ChartKey({ kind, label }: { kind: "line" | "plays"; label: string }) {
   );
 }
 
+interface Spot {
+  x: number;
+  y: number;
+  play: HistoryFirst;
+}
+
+function SpotCard({ spot, width, history }: { spot: Spot; width: number; history: History }) {
+  const f = useFormat();
+  const { play } = spot;
+  const estimated = approximateAt(history.systems, play.time) ? "≈" : "";
+  const room = Math.min(288, width);
+  const below = spot.y < 110;
+  return (
+    <span
+      className="pointer-events-none absolute z-10 flex items-center gap-3 rounded-xl bg-card p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.35)] ring-1 ring-divider"
+      style={{
+        width: room,
+        left: Math.min(Math.max(spot.x - room / 2, 0), width - room),
+        top: below ? spot.y + 16 : spot.y - 98,
+      }}
+    >
+      {play.beatmapset_id > 0 && (
+        <img
+          src={`https://assets.ppy.sh/beatmaps/${play.beatmapset_id}/covers/list.jpg`}
+          alt=""
+          className="h-14 w-14 shrink-0 rounded-[10px] object-cover"
+        />
+      )}
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-sm font-semibold text-hero">{play.title}</span>
+        <span className="block truncate text-xs text-muted">{play.version}</span>
+        <span className="block text-xs tabular-nums text-meta">
+          {f.day(play.time * 1000)} {f.clock(play.time * 1000)}
+        </span>
+        <span className="block text-sm font-semibold tabular-nums text-hero">
+          {estimated}
+          {f.whole(play.then)} <span className="font-normal text-meta">→</span> {f.whole(play.now)}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 function Chart({
   history,
   firsts: reached,
@@ -77,27 +122,32 @@ function Chart({
   again: back,
 }: {
   history: History;
-  firsts: Reached[];
+  firsts: HistoryFirst[];
   firstName: (milestone: number) => string;
-  again: Reached[];
+  again: HistoryFirst[];
 }) {
   const t = useSection("profile");
   const f = useFormat();
+  const [box, width] = useWidth<HTMLDivElement>(960);
+  const [hover, setHover] = useState<History["points"][number] | null>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
   const points = history.points;
   const start = points[0].time;
   const end = points[points.length - 1].time;
+  const height = width < 560 ? 250 : 220;
+  const left = width < 560 ? 40 : PAD.left;
+  const right = width < 560 ? 12 : PAD.right;
   const months = shownMonths(history.playcounts ?? [], start, end);
   const busiest = Math.max(0, ...months.map((month) => month.count));
   const high = Math.max(100, busiest, ...points.map((point) => point.kept)) * 1.08;
-  const x = (at: number) =>
-    PAD.left + ((at - start) / Math.max(end - start, 1)) * (WIDTH - PAD.left - PAD.right);
-  const y = (pp: number) => PAD.top + (1 - pp / high) * (HEIGHT - PAD.top - PAD.bottom);
+  const x = (at: number) => left + ((at - start) / Math.max(end - start, 1)) * (width - left - right);
+  const y = (pp: number) => PAD.top + (1 - pp / high) * (height - PAD.top - PAD.bottom);
   const curve = curveThrough(points.map((point) => [x(point.time), y(point.kept)]));
   const at = (time: number): [number, number] => [x(time), curve.yAt(x(time))];
   const taken = { above: [], below: [], left: [] };
-  const floor = HEIGHT - PAD.bottom;
+  const floor = height - PAD.bottom;
   const plays = playsArea(months, start, end, x, y);
-  const firsts = marksOf(reached, firstName, 9, at, taken, floor, PAD.left);
+  const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
   const again = marksOf(
     back,
     (milestone) => t("milestones.againMark", { milestone }),
@@ -105,13 +155,13 @@ function Chart({
     at,
     taken,
     floor,
-    PAD.left
+    left
   );
-  const label = (mark: (typeof firsts)[number], half: number, above: number, below: number) =>
+  const label = (mark: Mark, half: number, above: number, below: number) =>
     mark.side === "left"
       ? { x: mark.x - 8, y: mark.y + 4, textAnchor: "end" as const }
       : {
-          x: inside(mark.x, half),
+          x: inside(mark.x, half, width),
           y: mark.side === "below" ? mark.y + below : mark.y - above,
           textAnchor: "middle" as const,
         };
@@ -127,10 +177,55 @@ function Chart({
     const kilo = value / 1000;
     return Number.isInteger(kilo) ? `${kilo}k` : `${kilo.toFixed(1)}k`;
   };
-  const years: number[] = [];
-  for (let year = yearOf(start) + 1; year <= yearOf(end); year += 1) {
-    years.push(year);
-  }
+  const follow = (event: PointerEvent<HTMLDivElement>) => {
+    const px = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    if (px < left || px > width - right) {
+      setHover(null);
+      return;
+    }
+    const share = (px - left) / (width - left - right);
+    setHover(nearestPoint(points, start + share * (end - start)));
+  };
+  const leave = () => {
+    setHover(null);
+    setSpot(null);
+  };
+  const dot = (mark: Mark, plays: HistoryFirst[], filled: boolean) => {
+    const play = plays.find((entry) => entry.time === mark.time && entry.milestone === mark.milestone);
+    const shown = (
+      <>
+        <circle cx={mark.x} cy={mark.y} r={11} className="fill-transparent" />
+        <circle
+          cx={mark.x}
+          cy={mark.y}
+          r={5}
+          className={filled ? "fill-hero" : "fill-row stroke-hero"}
+          strokeWidth={filled ? 0 : 2.5}
+        />
+      </>
+    );
+    const enter = play ? () => setSpot({ x: mark.x, y: mark.y, play }) : undefined;
+    return play && play.beatmap_id > 0 ? (
+      <a
+        href={`https://osu.ppy.sh/beatmaps/${play.beatmap_id}`}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${mark.milestone} pp: ${play.title} [${play.version}], ${f.day(play.time * 1000)}`}
+        onPointerEnter={enter}
+        onPointerLeave={() => setSpot(null)}
+        onFocus={enter}
+        onBlur={() => setSpot(null)}
+      >
+        {shown}
+      </a>
+    ) : (
+      <g onPointerEnter={enter} onPointerLeave={() => setSpot(null)}>
+        {shown}
+      </g>
+    );
+  };
+  const system = hover ? history.systems.find((entry) => entry.start === hover.time) : undefined;
+  const hoverX = hover ? x(hover.time) : 0;
   return (
     <figure className="rounded-xl bg-row px-4 pb-2 pt-3">
       <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -142,81 +237,132 @@ function Chart({
           </span>
         )}
       </figcaption>
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="h-auto w-full"
-        role="img"
-        aria-label={t("milestones.chart")}
+      <div
+        ref={box}
+        className="relative touch-pan-y"
+        onPointerDown={follow}
+        onPointerMove={follow}
+        onPointerLeave={leave}
+        onPointerCancel={leave}
       >
-        {ticks.map((value) => (
-          <g key={value}>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          width="100%"
+          height={height}
+          role="group"
+          aria-label={t("milestones.chart")}
+        >
+          {ticks.map((value) => (
+            <g key={value}>
+              <line
+                x1={left - 6}
+                x2={width - right + 6}
+                y1={y(value)}
+                y2={y(value)}
+                className="stroke-hero/[0.07]"
+                strokeWidth={1}
+              />
+              <text
+                x={left - 12}
+                y={y(value) + 4}
+                textAnchor="end"
+                className="fill-meta text-[11px] tabular-nums"
+              >
+                {tick(value)}
+              </text>
+            </g>
+          ))}
+          {yearTicks(start, end, width - left - right).map((year) => (
+            <text
+              key={year}
+              x={inside(x(Date.UTC(year, 0, 1) / 1000), 16, width)}
+              y={height - 8}
+              textAnchor="middle"
+              className="fill-meta text-[12px] tabular-nums"
+            >
+              {year}
+            </text>
+          ))}
+          {plays && <path d={plays} className="fill-acc/[0.16]" />}
+          {hover && !spot && (
             <line
-              x1={PAD.left - 6}
-              x2={WIDTH - PAD.right + 6}
-              y1={y(value)}
-              y2={y(value)}
-              className="stroke-white/[0.07]"
+              x1={hoverX}
+              x2={hoverX}
+              y1={PAD.top}
+              y2={floor}
+              className="stroke-hero/25"
               strokeWidth={1}
             />
-            <text
-              x={PAD.left - 12}
-              y={y(value) + 4}
-              textAnchor="end"
-              className="fill-meta text-[11px] tabular-nums"
-            >
-              {tick(value)}
-            </text>
-          </g>
-        ))}
-        {years.map((year) => (
-          <text
-            key={year}
-            x={x(Date.UTC(year, 0, 1) / 1000)}
-            y={HEIGHT - 8}
-            textAnchor="middle"
-            className="fill-meta text-[12px] tabular-nums"
-          >
-            {year}
-          </text>
-        ))}
-        {plays && <path d={plays} className="fill-acc/[0.16]" />}
-        <path
-          d={curve.path}
-          fill="none"
-          className="stroke-acc"
-          strokeWidth={2.5}
-          strokeLinejoin="round"
-        />
-        {firsts.map((mark) => (
-          <g key={`first-${mark.x}`}>
-            <circle cx={mark.x} cy={mark.y} r={5} className="fill-white" />
-            {mark.label && (
-              <text
-                {...label(mark, 30, 12, 22)}
-                className="fill-white text-[13px] font-semibold tabular-nums"
-              >
-                {mark.label}
-              </text>
-            )}
-          </g>
-        ))}
-        {again.map((mark) => (
-          <g key={`again-${mark.x}`}>
+          )}
+          <path
+            d={curve.path}
+            fill="none"
+            className="stroke-acc"
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+          {hover && !spot && (
             <circle
-              cx={mark.x}
-              cy={mark.y}
-              r={5}
-              className="fill-row stroke-white"
-              strokeWidth={2.5}
+              cx={hoverX}
+              cy={curve.yAt(hoverX)}
+              r={6}
+              className="fill-acc stroke-row"
+              strokeWidth={2}
             />
-            {mark.label && (
-              <text {...label(mark, 45, 13, 23)} className="fill-lbl text-[12px] font-semibold">
-                {mark.label}
-              </text>
-            )}
-          </g>
-        ))}
-      </svg>
+          )}
+          {firsts.map((mark) => (
+            <g key={`first-${mark.x}`}>
+              {dot(mark, reached, true)}
+              {mark.label && (
+                <text
+                  {...label(mark, 30, 12, 22)}
+                  className="pointer-events-none fill-hero text-[13px] font-semibold tabular-nums"
+                >
+                  {mark.label}
+                </text>
+              )}
+            </g>
+          ))}
+          {again.map((mark) => (
+            <g key={`again-${mark.x}`}>
+              {dot(mark, back, false)}
+              {mark.label && (
+                <text
+                  {...label(mark, 45, 13, 23)}
+                  className="pointer-events-none fill-lbl text-[12px] font-semibold"
+                >
+                  {mark.label}
+                </text>
+              )}
+            </g>
+          ))}
+        </svg>
+        {spot ? (
+          <SpotCard spot={spot} width={width} history={history} />
+        ) : (
+          hover && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute z-10 rounded-lg bg-card px-2.5 py-1.5 leading-tight shadow-[0_6px_20px_rgba(0,0,0,0.3)] ring-1 ring-divider"
+              style={{
+                top: Math.max(0, curve.yAt(hoverX) - 62),
+                ...(hoverX > width / 2
+                  ? { right: width - hoverX + 12 }
+                  : { left: hoverX + 12 }),
+              }}
+            >
+              <span className="block whitespace-nowrap text-xs text-meta">
+                {f.day(hover.time * 1000)}
+                {system && ` · ${system.name}`}
+              </span>
+              <span className="block whitespace-nowrap text-sm font-semibold tabular-nums text-hero">
+                {approximateAt(history.systems, hover.time) ? "≈" : ""}
+                {f.whole(hover.kept)} pp
+              </span>
+            </span>
+          )
+        )}
+      </div>
     </figure>
   );
 }
@@ -237,11 +383,11 @@ function Legend({ stars = false }: { stars?: boolean }) {
       ))}
       <span className="flex items-center gap-1">
         {t(stars ? "milestones.stars.formulaOf" : "milestones.formulaOf")}{" "}
-        <b className="font-semibold text-white">{t("milestones.thatDay")}</b>
+        <b className="font-semibold text-hero">{t("milestones.thatDay")}</b>
         <span aria-hidden className="text-xs">
           →
         </span>
-        <b className="font-semibold text-white">{t("milestones.todayWord")}</b>
+        <b className="font-semibold text-hero">{t("milestones.todayWord")}</b>
       </span>
     </div>
   );
@@ -292,12 +438,12 @@ function PlayCard({
             href={`https://osu.ppy.sh/beatmaps/${play.beatmap_id}`}
             target="_blank"
             rel="noreferrer"
-            className="block truncate text-sm font-semibold text-white hover:underline"
+            className="block truncate text-sm font-semibold text-hero hover:underline"
           >
             {play.title}
           </a>
         ) : (
-          <span className="block truncate text-sm font-semibold text-white">{play.title}</span>
+          <span className="block truncate text-sm font-semibold text-hero">{play.title}</span>
         )}
         <span className="block truncate text-xs text-muted">{play.version}</span>
         <span className="block text-xs tabular-nums text-meta">
@@ -305,14 +451,14 @@ function PlayCard({
           <span className="pl-1 text-meta/70">{f.clock(play.time * 1000)}</span>
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold tabular-nums">
-          <span className="text-white">
+          <span className="text-hero">
             {estimated}
             {show(play.then)}
           </span>
           <span aria-hidden className="text-xs font-normal text-meta">
             →
           </span>
-          <span className={below ? "text-down" : "text-white"}>{show(play.now)}</span>
+          <span className={below ? "text-down" : "text-hero"}>{show(play.now)}</span>
         </span>
         {marks && (
           <span
@@ -344,12 +490,12 @@ function Stats({ history }: { history: History }) {
     {
       value: String(numbers.since),
       label: t("milestones.since"),
-      tone: "text-white",
+      tone: "text-hero",
     },
     {
       value: f.whole(numbers.now),
       label: t("milestones.ppNow"),
-      tone: "text-white",
+      tone: "text-hero",
     },
     {
       value: `${peakMark}${f.whole(numbers.peak)}`,
@@ -359,11 +505,11 @@ function Stats({ history }: { history: History }) {
     {
       value: plain ? "0" : `${netMark}${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
       label: t("milestones.fromReworks"),
-      tone: plain ? "text-white" : net < 0 ? "text-down" : "text-up",
+      tone: plain ? "text-hero" : net < 0 ? "text-down" : "text-up",
     },
   ];
   return (
-    <dl className="flex flex-wrap gap-x-12 gap-y-3">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12">
       {stats.map((stat) => (
         <div key={stat.label} className="flex flex-col-reverse">
           <dt className="text-xs text-meta">{stat.label}</dt>
@@ -411,11 +557,11 @@ function AccountView({ history }: { history: History }) {
         <ol className="space-y-1.5">
           {rows.map((row) => (
             <li key={row.milestone} className="flex items-center gap-3">
-              <span className="grid w-16 shrink-0 place-items-center rounded-lg bg-bg py-2 text-lg font-semibold tabular-nums text-white">
+              <span className="grid w-16 shrink-0 place-items-center rounded-lg bg-bg py-2 text-lg font-semibold tabular-nums text-hero">
                 {row.milestone / 1000}k
               </span>
               <span aria-hidden className="relative hidden h-6 flex-1 sm:block">
-                <span className="absolute inset-x-0 top-1/2 h-px bg-white/[0.06]" />
+                <span className="absolute inset-x-0 top-1/2 h-px bg-hero/[0.06]" />
                 {row.now !== null && (
                   <span
                     className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-meta/60"
@@ -431,13 +577,13 @@ function AccountView({ history }: { history: History }) {
                 />
                 {row.now !== null && (
                   <span
-                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white bg-row"
+                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-hero bg-row"
                     style={{ left: `${at(row.now)}%` }}
                   />
                 )}
               </span>
               <span className="min-w-0 flex-1 leading-snug sm:w-[19rem] sm:flex-none">
-                <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-white">
+                <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-hero">
                   <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-acc" />
                   {estimated(row.then)}
                   {moment(row.then)}
@@ -446,7 +592,7 @@ function AccountView({ history }: { history: History }) {
                   {row.now !== null && (
                     <span
                       aria-hidden
-                      className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white"
+                      className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-hero"
                     />
                   )}
                   <span className="truncate">
@@ -479,7 +625,7 @@ function AccountView({ history }: { history: History }) {
           {t("milestones.account.reached")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-3 w-3 rounded-full border-[2.5px] border-white" />
+          <span aria-hidden className="h-3 w-3 rounded-full border-[2.5px] border-hero" />
           {t("milestones.account.byToday")}
         </span>
       </div>
@@ -503,7 +649,7 @@ function Lanes({
     <ol className="space-y-2.5">
       {lanes.map((lane) => (
         <li key={lane.milestone} className="flex flex-col gap-2 sm:flex-row sm:gap-3">
-          <span className="grid w-16 shrink-0 place-items-center rounded-lg bg-bg py-2 text-xl font-semibold tabular-nums text-white">
+          <span className="grid w-16 shrink-0 place-items-center rounded-lg bg-bg py-2 text-xl font-semibold tabular-nums text-hero">
             {label(lane.milestone)}
           </span>
           <ol className="grid flex-1 grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-3">
@@ -557,13 +703,13 @@ function StarsView({ history }: { history: History }) {
   })).filter((entry) => entry.value > 0);
   return (
     <section aria-label={t("milestones.stars.lanes")} className="space-y-5">
-      <dl className="flex flex-wrap gap-x-12 gap-y-3">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12">
         {best.map((entry) => (
           <div key={entry.kind} className="flex flex-col-reverse">
             <dt className="text-xs text-meta">
               {t(`milestones.stars.best.${entry.kind}` as const)}
             </dt>
-            <dd className="text-2xl font-semibold tabular-nums text-white">
+            <dd className="text-2xl font-semibold tabular-nums text-hero">
               {cutStars(entry.value).toFixed(2)}★
             </dd>
           </div>
@@ -651,7 +797,8 @@ function Reworks({ history }: { history: History }) {
       <h2 className="text-base font-semibold text-lbl">
         {t(net < 0 ? "milestones.reworksTook" : "milestones.reworksGave", {
           pp: f.whole(Math.abs(net)),
-        })}
+        })}{" "}
+        <Hint label={t("milestones.reworksAbout")} text={t("milestones.reworksHint")} />
       </h2>
       <p className="pt-0.5 text-[13px] text-meta">
         {worst &&
@@ -720,10 +867,10 @@ function Reworks({ history }: { history: History }) {
               </span>
               <span className={`text-right tabular-nums sm:hidden ${color}`}>{text}</span>
               <span aria-hidden className="relative hidden h-3.5 sm:block">
-                <span className="absolute -bottom-2 -top-2 left-1/2 w-px bg-white/[0.12]" />
+                <span className="absolute -bottom-2 -top-2 left-1/2 w-px bg-hero/[0.12]" />
                 {shown && Math.abs(value) >= 0.5 && (
                   <span
-                    className={`absolute top-px h-3 rounded ${early ? "bg-white/20" : value < 0 ? "bg-down/85" : "bg-up/85"}`}
+                    className={`absolute top-px h-3 rounded ${early ? "bg-hero/20" : value < 0 ? "bg-down/85" : "bg-up/85"}`}
                     style={
                       value < 0
                         ? { right: "50%", width: `${width}%` }

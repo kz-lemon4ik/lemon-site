@@ -96,7 +96,9 @@
       "wip": "WIP",
       "graveyard": "Abbandonata",
       "unknown": "Stato sconosciuto"
-    }
+    },
+    "weightHint": "peso {{percent}}% → {{pp}} pp",
+    "practice": "practice"
   },
   "chart": {
     "title": "pp nelle tue scansioni",
@@ -137,7 +139,8 @@
     "toBack": "Ti riporto alla pagina tra {{left}} s.",
     "alreadyTitle": "Hai già effettuato l'accesso",
     "already": "L'accesso su osu! non si è concluso, ma questo browser ha già effettuato l'accesso.",
-    "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>."
+    "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>.",
+    "desktopNote": "Da ora ogni nuova scansione va da sola nel tuo profilo e nella Hall of Copium, con le sue immagini e i replay dei play persi."
   },
   "home": {
     "tagline": "Scopri i <pp>pp</pp> che peppy non ti ha mai dato.",
@@ -155,22 +158,23 @@
     "steps": [
       {
         "title": "Indica la cartella di osu!",
-        "text": "Il programma trova la tua cartella di osu! e legge i replay salvati. Nella cartella non cambia nulla."
+        "text": "Il programma trova la tua cartella di osu! e legge i replay. Non modifica e non cancella mai quello che c'è dentro."
       },
       {
         "title": "Scansiona",
-        "text": "Per ogni replay vengono calcolati i pp. I play che valgono più di quanto mostra il tuo profilo sono i tuoi punteggi persi."
+        "text": "Per ogni replay vengono calcolati i pp. I play che valgono più di quanto mostra il tuo profilo sono i tuoi punteggi persi, e tutta la storia dei tuoi pp diventa una serie di traguardi."
       },
       {
         "title": "Condividi",
-        "text": "Crea immagini per i tuoi amici o pubblica la scansione nella Hall of Copium."
+        "text": "Accedi e accetta i termini: ogni scansione avrà la sua pagina con play persi, traguardi, immagini e un posto nella Hall of Copium."
       }
     ],
     "window": "La finestra di Lost Scores con la scansione di {{name}}",
     "profileOf": "Profilo di {{name}}",
     "sampleCard": "Una scheda condivisa creata da Lost Scores",
     "badgeLost_one": "{{count}} play perso, {{ranked}} in classifica",
-    "badgeLost_other": "{{count}} play persi, {{ranked}} in classifica"
+    "badgeLost_other": "{{count}} play persi, {{ranked}} in classifica",
+    "notice": "Novità della 7.27: quando accetti i termini all'accesso, ogni nuova scansione viene pubblicata da sola, con le sue immagini e i replay dei play persi. Le scansioni fatte prima restano private. <terms>Leggi i termini</terms>"
   },
   "download": {
     "title": "Download",
@@ -198,7 +202,7 @@
     "notYet": "Non ancora disponibile",
     "needTitle": "Cosa serve",
     "need": [
-      "osu!stable con i tuoi replay. Il programma legge soltanto la cartella di osu! e non la modifica mai.",
+      "osu!stable con i tuoi replay. Il programma legge la cartella di osu! e non modifica né cancella mai quello che c'è dentro. Il supporto per lazer è il prossimo passo.",
       "Il tuo account osu! per accedere, oppure le chiavi di una tua applicazione OAuth di osu!."
     ],
     "firstTitle": "Primo avvio",
@@ -223,7 +227,8 @@
     "cli": "La versione a riga di comando, <code>lost-scores</code>, è inclusa nell'archivio per Linux e come file separati per Windows e macOS nella <release>pagina della versione</release>. Il codice sorgente è su <github>GitHub</github> con licenza AGPL-3.0.",
     "nextTitle": "Dopo la prima scansione",
     "check": "Ogni versione ha un elenco di checksum firmato con <minisign>minisign</minisign>. Scarica <sums/> e <signature/> accanto al file, poi esegui:",
-    "versionLine": "Versione <v>{{version}}</v>, pubblicata il {{day}}"
+    "versionLine": "Versione <v>{{version}}</v>, pubblicata il {{day}}",
+    "next": "Accedi con osu! nel programma e accetta i termini: da quel momento ogni nuova scansione va da sola nel tuo profilo e nella Hall of Copium, con le sue immagini e i replay dei play persi della tua Potential Top."
   },
   "hall": {
     "subtitle": "I giocatori a cui la vecchia regola di osu! sui punteggi ha tolto più pp",
@@ -239,7 +244,7 @@
     "emptyTitle": "Qui non c'è ancora nessuno",
     "get": "Scarica Lost Scores",
     "player": "Giocatore",
-    "lost": "Persi",
+    "lost": "pp persi",
     "profilePp": "pp del profilo",
     "lostPlays": "Su mappe classificate",
     "check": "Verifica",
@@ -256,17 +261,17 @@
     "known": "Famosi",
     "knownIntro": "Giocatori della top 50 mondiale e alcune leggende, quando pubblicano una scansione.",
     "noKnownTitle": "Ancora nessun giocatore famoso",
-    "noKnown": "Appena un giocatore della top 50 o una leggenda pubblica una scansione, compare qui."
+    "noKnown": "Appena un giocatore della top 50 o una leggenda pubblica una scansione, compare qui.",
+    "empty": "Scansiona i tuoi replay nel programma e apri tu la classifica.",
+    "lostCaption": "pp persi"
   },
   "profile": {
     "profilePp": "pp del profilo",
     "lostPlays": "Play persi",
-    "withLoved": "su {{total}} con amate e non classificate",
     "globalRank": "Posizione globale",
     "scanned": "Scansione",
     "osuProfile": "Profilo su osu!",
     "tabsLabel": "Profilo",
-    "tabLost": "Punteggi persi",
     "tabScans": "Le tue scansioni",
     "private": "privata",
     "checkFailed": "verifica non riuscita",
@@ -279,7 +284,7 @@
     "confirmAgain": "Clicca di nuovo per confermare",
     "actionFailed": "Non ha funzionato. Riprova tra un minuto.",
     "noScansTitle": "Ancora nessuna scansione",
-    "noScans": "Accedi con osu! nel programma e ogni scansione verrà salvata qui. Le vedi solo tu.",
+    "noScans": "Accedi con osu! nel programma e accetta i termini: ogni nuova scansione comparirà qui.",
     "scanOf": " su {{total}}",
     "topFailed": "La Potential Top non si è caricata",
     "tryAgain": "Riprova",
@@ -289,9 +294,9 @@
     "noScan": "Se sei tu, accedi per vedere le scansioni salvate dal programma.",
     "logIn": "Accedi",
     "hallPlace": "#{{place}} nella Hall of Copium",
-    "sortLabel": "Ordina per pp persi su ogni mappa",
-    "byPp": "Per pp",
-    "byGap": "Per pp persi",
+    "sortLabel": "Ordine dei play persi",
+    "byPp": "pp più alti",
+    "byGap": "Più pp persi",
     "backToPublished": "Torna a quella pubblicata",
     "loadFailedTitle": "Questo profilo non si è caricato",
     "loadFailed": "Il server non ha risposto. Riprova tra un minuto.",
@@ -304,64 +309,132 @@
     "showMore": "Mostra altri",
     "scanLost_one": "{{count}} play perso",
     "scanLost_other": "{{count}} play persi",
-    "potentialRank": "Rank potenziale",
-    "potentialPp": "pp potenziali",
-    "potentialAccuracy": "Precisione potenziale",
-    "now": "ora {{value}}",
-    "byLostPp": "per pp persi",
-    "onRanked": "Su mappe classificate",
-    "averageLost": "Media pp persi",
-    "biggestLoss": "Perdita maggiore",
-    "oldestLost": "Play perso più vecchio",
     "scannedOn": "Scansione del {{date}}",
     "verifiedState": "Verificata",
-    "checkingState": "In attesa della verifica"
+    "checkingState": "In attesa della verifica",
+    "privateNote": "Solo tu puoi vedere questa scansione: è stata fatta prima che accettassi di pubblicare le tue scansioni.",
+    "nothing": "Fai una scansione nel programma dopo l'accesso: le tue scansioni compariranno qui e nella Hall of Copium.",
+    "milestones": {
+      "tab": "Traguardi",
+      "chart": "pp totali nel tempo",
+      "lanes": "Traguardi ogni 100 pp",
+      "againMark": "{{milestone}} di nuovo",
+      "ring": {
+        "first": "raggiunto per la prima volta",
+        "again": "raggiunto di nuovo",
+        "today": "primo con la formula di oggi"
+      },
+      "formulaOf": "pp",
+      "thatDay": "allora",
+      "todayWord": "oggi",
+      "notHeld": "oggi nessun play li vale",
+      "since": "gioca dal",
+      "ppNow": "pp ora",
+      "peak": "massimo di pp",
+      "fromReworks": "pp dai rework",
+      "deleted": "cancellato da osu!",
+      "overweighted": "mappa sovrastimata",
+      "fromProfile": "dal tuo profilo osu!",
+      "reworksTook": "I rework hanno tolto {{pp}} pp",
+      "reworksGave": "I rework hanno dato {{pp}} pp",
+      "movedMost": "Più cambiati",
+      "views": {
+        "label": "Traguardi di",
+        "plays": "Play",
+        "account": "Account",
+        "stars": "Stelle"
+      },
+      "key": {
+        "thatDay": "pp di quel giorno",
+        "plays": "play al mese"
+      },
+      "account": {
+        "lanes": "Traguardi ogni 1.000 pp",
+        "reached": "raggiunto con la formula di quel giorno",
+        "byToday": "con la formula di oggi",
+        "notReached": "oggi non raggiunto",
+        "same": "stesso momento",
+        "daysSooner_one": "{{count}} giorno prima",
+        "daysSooner_other": "{{count}} giorni prima",
+        "daysLater_one": "{{count}} giorno dopo",
+        "daysLater_other": "{{count}} giorni dopo",
+        "hoursSooner_one": "{{count}} ora prima",
+        "hoursSooner_other": "{{count}} ore prima",
+        "hoursLater_one": "{{count}} ora dopo",
+        "hoursLater_other": "{{count}} ore dopo",
+        "minutesSooner_one": "{{count}} minuto prima",
+        "minutesSooner_other": "{{count}} minuti prima",
+        "minutesLater_one": "{{count}} minuto dopo",
+        "minutesLater_other": "{{count}} minuti dopo",
+        "under": "Il tuo totale non è ancora arrivato a 1.000 pp"
+      },
+      "stars": {
+        "lanes": "Traguardi per difficoltà in stelle",
+        "kinds": {
+          "pass": "Pass",
+          "full_combo": "Full combo",
+          "perfect": "Perfect"
+        },
+        "best": {
+          "pass": "miglior pass",
+          "full_combo": "miglior full combo",
+          "perfect": "miglior perfect"
+        },
+        "formulaOf": "stelle"
+      },
+      "reworksSummary": "{{helped}} a favore, {{hurt}} contro · il peggiore: {{worst}}",
+      "bestFormula": "Questi play valgono di più con la formula {{name}} ({{month}}): {{pp}} pp, {{more}} in più di oggi.",
+      "bestToday": "La formula di oggi dà a questi play il massimo: {{pp}} pp.",
+      "changeHead": "variazione quel giorno",
+      "playsHead": "tutti i play oggi con quella formula",
+      "starKinds": "Traguardi in stelle di",
+      "beforePlays": "Prima del primo play.",
+      "approximate": "≈ Questa formula è ricostruita da ciò che se ne sa: il suo codice non è pubblico.",
+      "earlierFormula": "Prima del primo play: la variazione è ciò che questa formula fa a questi play rispetto alla formula precedente.",
+      "estimatesLeftOut": "Le formule segnate con ≈ sono stime e non contano.",
+      "earlier": "prima: {{day}}",
+      "reworksAbout": "Cosa sono i rework?",
+      "reworksHint": "Un rework è una modifica della formula dei pp di osu!. Ogni riga mostra come sono cambiati quel giorno i tuoi pp totali e quanto valgono tutti i tuoi play con quella formula."
+    },
+    "unranked": {
+      "tab": "Unranked PP",
+      "about": "Cos'è Unranked PP?",
+      "hint": "Il tuo play migliore su ogni mappa Loved, unranked e practice, con i pp della formula di oggi. Spunta i tipi che vuoi per vedere la tua top come se osu! li contasse."
+    },
+    "tool": {
+      "lostTab": "Lost Scores",
+      "top": "Potential Top",
+      "plays": "Tutti i play",
+      "lostPlays": "Play persi",
+      "sources": "Play da contare",
+      "source": {
+        "ranked": "Ranked",
+        "lost": "Lost",
+        "loved": "Loved",
+        "unranked": "Unranked",
+        "practice": "Practice"
+      },
+      "empty": "Scegli almeno un tipo di play.",
+      "count": "Conta:",
+      "practiceAbout": "Cosa sono i play practice?",
+      "practiceHint": "Play su mappe unranked fatte per allenarsi: nel nome della difficoltà c'è practice, training, warm-up, stamina, tapping o test.",
+      "topAbout": "Cos'è la Potential Top?",
+      "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
+    },
+    "summary": {
+      "lost": "pp persi"
+    }
   },
   "progress": {
     "fixed": "Recuperati",
-    "of": "su {{total}}",
-    "medals": "Medaglie",
+    "of": "su {{total}} play persi",
     "tabFixed": "Recuperati",
-    "earned": "Ottenuta il {{date}}",
-    "count": "{{have}} su {{need}} recuperati",
-    "pp": "{{have}}% dei pp recuperati, ne serve il {{need}}%",
-    "notYet": "Non ancora ottenuta",
     "colFixed": "Recuperato",
     "later": "Trovati in scansioni successive: {{count}}",
     "noneTitle": "Ancora niente di recuperato",
     "none": "Un play perso conta come recuperato quando un nuovo punteggio sulla sua mappa vale almeno altrettanti pp. I recuperi compaiono dopo la tua prossima scansione, e li cerchiamo anche su osu! ogni giorno.",
-    "names": {
-      "first": "Primo recupero",
-      "quarter": "Un quarto",
-      "half": "A metà strada",
-      "threeQuarters": "Tre quarti",
-      "all": "Tabula rasa",
-      "ppQuarter": "Un quarto dei pp",
-      "ppHalf": "Metà dei pp",
-      "ppThreeQuarters": "Tre quarti dei pp",
-      "biggest": "Il più grosso",
-      "five": "I cinque grandi",
-      "oldest": "Vecchie ferite",
-      "fc": "Niente miss stavolta",
-      "ss": "Rifatto alla perfezione",
-      "harder": "Più difficile stavolta"
-    },
-    "texts": {
-      "first": "Recupera uno dei tuoi play persi",
-      "quarter": "Recupera un quarto dei tuoi play persi",
-      "half": "Recupera metà dei tuoi play persi",
-      "threeQuarters": "Recupera tre quarti dei tuoi play persi",
-      "all": "Recupera tutti i tuoi play persi",
-      "ppQuarter": "Riconquista un quarto dei pp persi sulle tue mappe",
-      "ppHalf": "Riconquista metà dei pp persi sulle tue mappe",
-      "ppThreeQuarters": "Riconquista tre quarti dei pp persi sulle tue mappe",
-      "biggest": "Recupera il play che ti ha fatto perdere più pp",
-      "five": "Recupera le tue cinque perdite più grandi",
-      "oldest": "Recupera il tuo play perso più vecchio",
-      "fc": "Recupera un play perso con una full combo",
-      "ss": "Recupera un play perso con una SS",
-      "harder": "Recupera un play perso con mod più difficili di quelle originali"
-    }
+    "about": "Cosa vuol dire recuperato?",
+    "hint": "Un play perso è recuperato quando un nuovo punteggio sulla sua mappa vale almeno altrettanti pp."
   },
   "faq": {
     "title": "FAQ",
@@ -376,17 +449,47 @@
         ]
       },
       {
+        "id": "minus",
+        "question": "Cosa vuol dire −X pp accanto a un play?",
+        "answer": [
+          "Quanti pp hai perso su quella mappa: quanto vale il play perso meno quello che osu! conta lì. Il totale in cima al profilo è più piccolo della somma di questi numeri, perché osu! pesa ogni play in base alla sua posizione nella top."
+        ]
+      },
+      {
+        "id": "potential",
+        "question": "Cos'è la Potential Top?",
+        "answer": [
+          "La tua top 200 come se i play spuntati contassero. Ranked è ciò che osu! conta ora, Lost aggiunge i tuoi play persi, e Loved, Unranked e Practice aggiungono play su mappe che non danno pp."
+        ]
+      },
+      {
+        "id": "milestones",
+        "question": "Cosa sono i traguardi e i rework?",
+        "answer": [
+          "I traguardi sono i tuoi primi play da 100, 200, 300 pp e così via, i giorni in cui il totale ha raggiunto ogni 1.000 pp, e i primi pass, full combo e perfect per ogni stella. Ognuno mostra i pp con la formula di quel giorno e con quella di oggi.",
+          "Un rework è una modifica della formula dei pp. Account mostra cosa ha fatto ciascuno al tuo totale. ≈ segna le formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa.",
+          "Tre note spiegano i play insoliti. «Mappa sovrastimata» è una mappa che la formula del tempo pagava troppo, finché non è stata corretta. «Cancellato da osu!» è un play perso. «Dal tuo profilo osu!» è un play della tua top online il cui replay non è su questo computer."
+        ]
+      },
+      {
+        "id": "unranked",
+        "question": "Cos'è Unranked PP?",
+        "answer": [
+          "osu! non dà pp per le mappe Loved, unranked e practice. Unranked PP prende il tuo play migliore su ognuna, ne calcola i pp con la formula di oggi e mostra come sarebbe la tua top se contassero. Practice indica le mappe unranked fatte per allenarsi: nel nome della difficoltà c'è practice, training, warm-up, stamina, tapping o test."
+        ]
+      },
+      {
         "id": "safe",
         "question": "È sicuro per il mio account?",
         "answer": [
-          "Il programma non tocca il gioco. Legge i replay e le beatmap nella tua cartella di osu! e chiede all'API ufficiale di osu! informazioni sulle mappe e sul tuo profilo. Non modifica mai i file e non invia mai punteggi a osu!."
+          "Il programma non tocca il gioco. Legge i replay e le beatmap nella tua cartella di osu! e chiede all'API ufficiale di osu! informazioni sulle mappe e sul tuo profilo. Non modifica e non cancella mai quei file e non invia mai punteggi a osu!. L'unica cosa che può aggiungere sono i set di mappe che scegli tu in Restore maps."
         ]
       },
       {
         "id": "login",
         "question": "Perché accedere con osu!?",
         "answer": [
-          "Logged in, the program asks the Lost Scores server instead of osu!. The server shares one map cache and one queue to osu! between all players, so you need no keys of your own. It also publishes your scans on your profile and in the Hall of Copium.",
+          "Con l'accesso il programma chiede al server di Lost Scores invece che a osu!. Il server condivide una sola cache delle mappe e una sola coda verso osu! tra tutti i giocatori, quindi non ti servono chiavi tue. Inoltre pubblica le tue scansioni nel tuo profilo e nella Hall of Copium.",
           "Accedi sulla pagina di osu!, quindi il programma non vede mai la tua password. Al posto dell'accesso puoi usare le chiavi di una tua applicazione OAuth di osu!."
         ]
       },
@@ -394,7 +497,7 @@
         "id": "who",
         "question": "Chi vede le mie scansioni?",
         "answer": [
-          "When you log in, the program asks you to agree to the terms. After that every new scan goes up by itself: everyone sees it on your profile and in the <hall>Hall of Copium</hall>, with its pictures and the replays of the lost plays in your Potential Top. Scans made before you agreed stay private. You can unpublish or delete a scan on your profile page at any time."
+          "Quando accedi, il programma ti chiede di accettare i termini. Da quel momento ogni nuova scansione viene pubblicata da sola: tutti la vedono nel tuo profilo e nella <hall>Hall of Copium</hall>, con le sue immagini e i replay dei play persi della tua Potential Top. Le scansioni fatte prima restano private. Puoi annullare la pubblicazione di una scansione o eliminarla in qualsiasi momento dalla pagina del tuo profilo."
         ]
       },
       {
@@ -414,6 +517,13 @@
         ]
       },
       {
+        "id": "fixed",
+        "question": "Cosa vuol dire recuperato?",
+        "answer": [
+          "Un play perso è recuperato quando un nuovo punteggio sulla sua mappa vale almeno altrettanti pp. I recuperi compaiono dopo la tua prossima scansione, e il server li cerca anche su osu! ogni giorno. La barra nel profilo conta i play persi su mappe classificate."
+        ]
+      },
+      {
         "id": "replay",
         "question": "Come guardo un replay?",
         "answer": [
@@ -424,7 +534,7 @@
         "id": "lazer",
         "question": "Funziona con lazer o con altre modalità?",
         "answer": [
-          "No. Legge i replay di osu!stable dalla cartella di osu!, e solo i play di osu!standard."
+          "Non ancora. Legge i replay di osu!stable dalla cartella di osu!, e solo i play di osu!standard. Il supporto per lazer è il prossimo passo."
         ]
       },
       {
@@ -438,7 +548,7 @@
         "id": "delete",
         "question": "Come elimino i miei dati?",
         "answer": [
-          "Delete on your profile page removes a scan from the server. To remove everything the server keeps about your account, write to <mail/>. The <privacy>privacy page</privacy> lists what is kept."
+          "Elimina, nella pagina del tuo profilo, toglie una scansione dal server. Per rimuovere tutto ciò che il server conserva del tuo account, scrivi a <mail/>. La <privacy>pagina sulla privacy</privacy> elenca cosa viene conservato."
         ]
       },
       {
@@ -456,5 +566,29 @@
       "help": "Installazione e aiuto"
     },
     "topics": "Argomenti"
+  },
+  "pictures": {
+    "title": "Immagini di {{name}}",
+    "titleNoName": "Immagini",
+    "subtitle": "Condivise da osu! Lost Scores",
+    "kinds": {
+      "badge": "Badge",
+      "lost": "Punteggi persi",
+      "potential": "Potential Top",
+      "milestones": "Traguardi: play",
+      "account": "Traguardi: account",
+      "stars": "Traguardi: stelle"
+    },
+    "copy": "Copia link",
+    "copied": "Link copiato",
+    "copyFailed": "Copia non riuscita",
+    "download": "Scarica",
+    "empty": "Ancora nessuna immagine",
+    "emptyText": "Compaiono qui dopo la prossima scansione del giocatore in osu! Lost Scores.",
+    "missing": "Non è stato possibile caricare queste immagini",
+    "profile": "Profilo",
+    "remove": "Rimuovi le mie immagini",
+    "removeConfirm": "Clicca di nuovo per rimuoverle",
+    "removeFailed": "Non è stato possibile rimuovere le immagini. Accedi su questo sito e riprova."
   }
 }

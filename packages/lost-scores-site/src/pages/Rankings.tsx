@@ -133,7 +133,7 @@ function Find({ t }: { t: Text }) {
 
 const COLUMNS = "grid-cols-[2.5rem_1fr_auto] md:grid-cols-[3rem_1fr_7rem_11rem_5.5rem] lg:grid-cols-[3rem_1fr_8rem_12rem_6rem_5.5rem]";
 
-function PlayerRow({ row, mine, world }: { row: RankingRow; mine: boolean; world?: string }) {
+function PlayerRow({ row, mine, world, t }: { row: RankingRow; mine: boolean; world?: string; t: Text }) {
   const f = useFormat();
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
@@ -145,6 +145,7 @@ function PlayerRow({ row, mine, world }: { row: RankingRow; mine: boolean; world
     <li ref={ref}>
       <Link
         to={`/u/${row.user_id}`}
+        state={{ view: "lost" }}
         aria-current={mine ? "true" : undefined}
         className={`grid items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-btn sm:px-4 ${COLUMNS} ${mine ? "bg-row-hi ring-1 ring-acc/60" : "bg-row"}`}
       >
@@ -156,7 +157,10 @@ function PlayerRow({ row, mine, world }: { row: RankingRow; mine: boolean; world
             {world ? <span className="block text-sm text-meta">{world}</span> : row.scan_date && <span className="block text-sm text-meta">{f.ago(row.scan_date)}</span>}
           </span>
         </span>
-        <span className="text-right text-lg font-medium text-down md:text-left">{f.lostPp(row.total_pp_gain)}</span>
+        <span className="text-right text-lg font-medium leading-tight text-down md:text-left">
+          {f.lostPp(row.total_pp_gain)}
+          <span className="block text-xs font-normal text-meta md:hidden">{t("lostCaption")}</span>
+        </span>
         <span className="hidden text-ink md:block">
           {f.whole(row.current_pp)}
         </span>
@@ -240,7 +244,7 @@ function PlayersView({ t }: { t: Text }) {
           </div>
           <ol className="space-y-2 pt-3 sm:pt-1">
             {load.data.rows.map((row) => (
-              <PlayerRow key={row.user_id} row={row} mine={String(row.user_id) === me} />
+              <PlayerRow key={row.user_id} row={row} mine={String(row.user_id) === me} t={t} />
             ))}
           </ol>
           <Pages page={page} total={load.data.total} params={params} t={t} />
@@ -279,7 +283,7 @@ function KnownView({ t }: { t: Text }) {
       <p className="pt-4 text-sm text-muted">{t("knownIntro")}</p>
       <ol className="space-y-2 pt-3">
         {rows.map((row) => (
-          <PlayerRow key={row.user_id} row={row} mine={false} world={row.global_rank ? t("globalRank", { rank: f.whole(row.global_rank) }) : undefined} />
+          <PlayerRow key={row.user_id} row={row} mine={false} t={t} world={row.global_rank ? t("globalRank", { rank: f.whole(row.global_rank) }) : undefined} />
         ))}
       </ol>
     </>

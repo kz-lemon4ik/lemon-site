@@ -143,6 +143,7 @@
     background-color: rgb(var(--c-bg));
     color: rgb(var(--c-ink));
     -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
 
   body {

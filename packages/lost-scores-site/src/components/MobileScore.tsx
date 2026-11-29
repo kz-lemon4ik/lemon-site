@@ -1,13 +1,15 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Grade, Mods } from "@/components/Chips";
 
 interface Props {
   title: string;
   artist: string | null;
   by: string;
-  map: string | null;
+  link: ReactNode;
+  open?: (event: MouseEvent<HTMLElement>) => void;
   version: ReactNode;
   when: ReactNode;
+  mark?: ReactNode;
   grade: string | null;
   accuracy: string;
   extra?: ReactNode;
@@ -20,18 +22,14 @@ interface Props {
   menu: ReactNode;
 }
 
-export default function MobileScore({ title, artist, by, map, version, when, grade, accuracy, extra, sub, who, mods, status, pp, lost = false, menu }: Props) {
-  const name = <span className="block truncate text-[15px] font-medium leading-snug text-lbl">{title}</span>;
+export default function MobileScore({ title, artist, by, link, open, version, when, mark, grade, accuracy, extra, sub, who, mods, status, pp, lost = false, menu }: Props) {
   return (
-    <div className="sm:hidden">
+    <div className={`sm:hidden ${open ? "cursor-pointer" : ""}`} onClick={open}>
       <div className={`rounded-t-lg px-3 pb-2 pt-2.5 ${lost ? "bg-row-lost-hover" : "bg-row-hi"}`}>
-        {map ? (
-          <a href={map} target="_blank" rel="noreferrer" className="block decoration-lbl/40 underline-offset-2 hover:underline">
-            {name}
-          </a>
-        ) : (
-          name
-        )}
+        <p className="flex items-baseline gap-2">
+          <span className="min-w-0 flex-1 truncate text-[15px] font-medium leading-snug text-lbl">{title}</span>
+          {link}
+        </p>
         {artist && (
           <p className="truncate text-[13px] text-by">
             {by} {artist}
@@ -39,7 +37,10 @@ export default function MobileScore({ title, artist, by, map, version, when, gra
         )}
         {(version || when) && (
           <p className="mt-0.5 flex items-baseline gap-3 text-[13px]">
-            <span className="flex min-w-0 flex-1">{version}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              {version}
+              {mark}
+            </span>
             {when}
           </p>
         )}

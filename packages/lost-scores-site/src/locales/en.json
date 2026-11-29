@@ -97,7 +97,8 @@
       "graveyard": "Graveyard",
       "unknown": "Unknown status"
     },
-    "weightHint": "weighted {{percent}}% → {{pp}} pp"
+    "weightHint": "weighted {{percent}}% → {{pp}} pp",
+    "practice": "practice"
   },
   "chart": {
     "title": "pp across your scans",
@@ -181,15 +182,15 @@
     "steps": [
       {
         "title": "Point it at osu!",
-        "text": "The program finds your osu! folder and reads your local replays. Nothing in the folder changes."
+        "text": "The program finds your osu! folder and reads your replays. It never changes or deletes what is there."
       },
       {
         "title": "Scan",
-        "text": "Each replay gets its pp. Plays worth more than your profile shows are your lost scores."
+        "text": "Each replay gets its pp. Plays worth more than your profile shows are your lost scores, and your whole pp history becomes milestones."
       },
       {
         "title": "Share",
-        "text": "Get pictures for your friends, or publish your scan to the Hall of Copium."
+        "text": "Log in and agree to the terms, and every scan gets its page: lost plays, milestones, pictures and a place in the Hall of Copium."
       }
     ],
     "window": "The Lost Scores window with {{name}}'s own scan",
@@ -225,7 +226,7 @@
     "notYet": "Not available yet",
     "needTitle": "What you need",
     "need": [
-      "osu!stable with your replays. The program only reads the osu! folder and never changes it.",
+      "osu!stable with your replays. The program reads the osu! folder and never changes or deletes what is there. Lazer support is next.",
       "Your osu! account to log in, or the keys of your own osu! OAuth application."
     ],
     "firstTitle": "First launch",
@@ -268,7 +269,7 @@
     "empty": "Scan your replays in the program to be the first.",
     "get": "Get Lost Scores",
     "player": "Player",
-    "lost": "Lost",
+    "lost": "Lost pp",
     "profilePp": "Profile pp",
     "lostPlays": "On ranked maps",
     "check": "Check",
@@ -285,17 +286,16 @@
     "known": "Well-known",
     "knownIntro": "Players from the global top 50 and a few legends, once they publish a scan.",
     "noKnownTitle": "No well-known players yet",
-    "noKnown": "As soon as a top-50 player or a legend publishes a scan, they appear here."
+    "noKnown": "As soon as a top-50 player or a legend publishes a scan, they appear here.",
+    "lostCaption": "lost pp"
   },
   "profile": {
     "profilePp": "Profile pp",
     "lostPlays": "Lost plays",
-    "withLoved": "of {{total}} with loved and unranked",
     "globalRank": "Global rank",
     "scanned": "Scanned",
     "osuProfile": "Profile on osu!",
     "tabsLabel": "Profile",
-    "tabLost": "Lost scores",
     "tabScans": "Your scans",
     "private": "private",
     "checkFailed": "check failed",
@@ -308,7 +308,7 @@
     "confirmAgain": "Click again to confirm",
     "actionFailed": "That didn't work. Try again in a minute.",
     "noScansTitle": "No scans yet",
-    "noScans": "Log in with osu! in the program, and every scan will be saved here. Only you can see them.",
+    "noScans": "Log in with osu! in the program and agree to the terms: every new scan then appears here.",
     "scanOf": " of {{total}}",
     "topFailed": "The Potential Top did not load",
     "tryAgain": "Try again",
@@ -335,15 +335,6 @@
     "showMore": "Show more",
     "scanLost_one": "{{count}} lost play",
     "scanLost_other": "{{count}} lost plays",
-    "potentialRank": "Potential rank",
-    "potentialPp": "Potential pp",
-    "potentialAccuracy": "Potential accuracy",
-    "now": "now {{value}}",
-    "byLostPp": "by lost pp",
-    "onRanked": "On ranked maps",
-    "averageLost": "Average pp lost",
-    "biggestLoss": "Biggest loss",
-    "oldestLost": "Oldest lost play",
     "scannedOn": "Scanned {{date}}",
     "verifiedState": "Verified",
     "checkingState": "Waiting for the check",
@@ -403,7 +394,6 @@
       },
       "stars": {
         "lanes": "Milestones by star rating",
-        "picture": "Star milestones",
         "kinds": {
           "pass": "Pass",
           "full_combo": "Full combo",
@@ -426,10 +416,14 @@
       "approximate": "≈ This formula is rebuilt from what is known about it; no open code of it exists.",
       "earlierFormula": "Before the first play: the change is what this formula does to these plays, against the formula before it.",
       "estimatesLeftOut": "Formulas marked ≈ are estimates and left out.",
-      "earlier": "earlier: {{day}}"
+      "earlier": "earlier: {{day}}",
+      "reworksAbout": "What are reworks?",
+      "reworksHint": "A rework is a change of osu!'s pp formula. Each row shows how your total pp moved on that day and what all your plays are worth by that formula."
     },
     "unranked": {
-      "tab": "Unranked PP"
+      "tab": "Unranked PP",
+      "about": "What is Unranked PP?",
+      "hint": "Your best play on every Loved, unranked and practice map, with its pp by today's formula. Tick the kinds you want to see your top as if osu! counted them."
     },
     "tool": {
       "lostTab": "Lost Scores",
@@ -444,8 +438,12 @@
         "unranked": "Unranked",
         "practice": "Practice"
       },
-      "added": "new in the top",
-      "empty": "Pick at least one kind of plays."
+      "empty": "Pick at least one kind of plays.",
+      "count": "Count:",
+      "practiceAbout": "What are practice plays?",
+      "practiceHint": "Plays on unranked maps made for training: their difficulty names say practice, training, warm-up, stamina, tapping or test.",
+      "topAbout": "What is the Potential Top?",
+      "topHint": "Your top 200 as if the plays you tick counted. Like on osu!, each next play weighs 5% less."
     },
     "summary": {
       "lost": "lost pp"
@@ -453,49 +451,14 @@
   },
   "progress": {
     "fixed": "Fixed",
-    "of": "of {{total}}",
-    "medals": "Medals",
+    "of": "of {{total}} lost plays",
     "tabFixed": "Fixed",
-    "earned": "Earned {{date}}",
-    "count": "{{have}} of {{need}} fixed",
-    "pp": "{{have}}% of the pp back, {{need}}% needed",
-    "notYet": "Not earned yet",
     "colFixed": "Fixed",
     "later": "Found in later scans: {{count}}",
     "noneTitle": "Nothing fixed yet",
     "none": "A lost play counts as fixed once a new score on its map is worth at least as much pp. Fixes show up after your next scan, and we also check osu! for them every day.",
-    "names": {
-      "first": "First fix",
-      "quarter": "A quarter",
-      "half": "Halfway",
-      "threeQuarters": "Three quarters",
-      "all": "Clean slate",
-      "ppQuarter": "A quarter of the pp",
-      "ppHalf": "Half the pp",
-      "ppThreeQuarters": "Three quarters of the pp",
-      "biggest": "The big one",
-      "five": "Big five",
-      "oldest": "Old wounds",
-      "fc": "No misses this time",
-      "ss": "Perfect redo",
-      "harder": "Harder this time"
-    },
-    "texts": {
-      "first": "Fix one of your lost plays",
-      "quarter": "Fix a quarter of your lost plays",
-      "half": "Fix half of your lost plays",
-      "threeQuarters": "Fix three quarters of your lost plays",
-      "all": "Fix every one of your lost plays",
-      "ppQuarter": "Win back a quarter of the pp lost on your maps",
-      "ppHalf": "Win back half of the pp lost on your maps",
-      "ppThreeQuarters": "Win back three quarters of the pp lost on your maps",
-      "biggest": "Fix the play that lost you the most pp",
-      "five": "Fix your five biggest losses",
-      "oldest": "Fix your oldest lost play",
-      "fc": "Fix a lost play with a full combo",
-      "ss": "Fix a lost play with an SS",
-      "harder": "Fix a lost play with harder mods than it had"
-    }
+    "about": "What does Fixed mean?",
+    "hint": "A lost play is fixed once a new score on its map is worth at least as much pp."
   },
   "faq": {
     "title": "FAQ",
@@ -510,10 +473,40 @@
         ]
       },
       {
+        "id": "minus",
+        "question": "What does −X pp next to a play mean?",
+        "answer": [
+          "How much pp you lost on that map: what the lost play is worth minus what osu! counts there. The total at the top of a profile is smaller than the sum of these numbers, because osu! weights every play by its place in the top."
+        ]
+      },
+      {
+        "id": "potential",
+        "question": "What is the Potential Top?",
+        "answer": [
+          "Your top 200 as if the plays you tick counted. Ranked is what osu! counts now, Lost adds your lost plays, and Loved, Unranked and Practice add plays on maps that give no pp."
+        ]
+      },
+      {
+        "id": "milestones",
+        "question": "What are milestones and reworks?",
+        "answer": [
+          "Milestones are your first plays worth 100, 200, 300 pp and so on, the days your total reached every 1,000 pp, and your first passes, full combos and perfect plays at every star. Each one shows its pp by the formula of that day and by today's.",
+          "A rework is a change of the pp formula. Account shows what each one did to your total. ≈ marks the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them.",
+          "Three notes explain unusual plays. \"Overweighted map\" is a map a formula of its time paid too much for until it was fixed. \"Deleted by osu!\" is a lost play. \"From your osu! profile\" is a play in your online top whose replay is not on this computer."
+        ]
+      },
+      {
+        "id": "unranked",
+        "question": "What is Unranked PP?",
+        "answer": [
+          "osu! gives no pp for Loved, unranked and practice maps. Unranked PP takes your best play on each of them, works out its pp by today's formula and shows what your top would be if they counted. Practice means unranked maps made for training: their difficulty names say practice, training, warm-up, stamina, tapping or test."
+        ]
+      },
+      {
         "id": "safe",
         "question": "Is it safe for my account?",
         "answer": [
-          "The program does not touch the game. It reads the replays and beatmaps in your osu! folder and asks the official osu! API about maps and your profile. It never changes files and never sends scores to osu!."
+          "The program does not touch the game. It reads the replays and beatmaps in your osu! folder and asks the official osu! API about maps and your profile. It never changes or deletes files there and never sends scores to osu!. The only thing it can add are the beatmap sets you pick yourself in Restore maps."
         ]
       },
       {
@@ -548,6 +541,13 @@
         ]
       },
       {
+        "id": "fixed",
+        "question": "What does Fixed mean?",
+        "answer": [
+          "A lost play is fixed once a new score on its map is worth at least as much pp. Fixes show up after your next scan, and the server also checks osu! for them every day. The bar on a profile counts the lost plays on ranked maps."
+        ]
+      },
+      {
         "id": "replay",
         "question": "How do I watch a replay?",
         "answer": [
@@ -558,7 +558,7 @@
         "id": "lazer",
         "question": "Does it work with lazer or other modes?",
         "answer": [
-          "No. It reads osu!stable replays from the osu! folder, and only osu!standard plays."
+          "Not yet. It reads osu!stable replays from the osu! folder, and only osu!standard plays. Lazer support is next."
         ]
       },
       {
@@ -636,7 +636,7 @@
         "title": "Who can see your scans",
         "text": [
           "Scans you made before agreeing to publish them, and scans you unpublish, are private: other players and visitors cannot see them. You see them after logging in on this website or in the program. KZ_Lemon4ik, who runs the server, can access all data on it and looks at it only to run Lost Scores, review flagged scans and fix problems.",
-          "Anyone can see a published scan (the lost plays, the Potential Top, the summary, the pp history and the Unranked PP with its list of plays) on your profile page and in the Hall of Copium, with your osu! username, user id and avatar, your profile pp, global rank and accuracy, and when each play was set. Anyone can download the replays sent with it, and people who downloaded a replay keep their copy. If you publish a newer scan, the older one stays public through its link until you unpublish or delete it. While you have a published scan, your profile page also shows how many of your lost plays you have fixed, your medals and the fixes. You can unpublish or delete a scan at any time on your profile page on this website.",
+          "Anyone can see a published scan (the lost plays, the Potential Top, the summary, the pp history and the Unranked PP with its list of plays) on your profile page and in the Hall of Copium, with your osu! username, user id and avatar, your profile pp, global rank and accuracy, and when each play was set. Anyone can download the replays sent with it, and people who downloaded a replay keep their copy. If you publish a newer scan, the older one stays public through its link until you unpublish or delete it. While you have a published scan, your profile page also shows how many of your lost plays you have fixed and the fixes. You can unpublish or delete a scan at any time on your profile page on this website.",
           "Pictures you share from the program are public: the address of their page holds your osu! user id, so anyone can find and see them."
         ]
       },
@@ -685,6 +685,13 @@
           "When this policy changes, the date at the top changes. We announce important changes on the website before they apply."
         ]
       }
+    ],
+    "shortTitle": "In short",
+    "contents": "Contents",
+    "short": [
+      "The program reads your osu! folder, has no telemetry, and without a login keeps your scans on your computer.",
+      "After you agree to the terms at login, every new scan is public, with its pictures and the replays of its lost plays. You can unpublish or delete it on your profile page.",
+      "To get a copy of your data or have your account deleted, write to <mail/>."
     ]
   },
   "terms": {
@@ -762,6 +769,13 @@
           "These terms are governed by Italian law. If you use Lost Scores as a consumer, you keep the protection that the law of your country gives you."
         ]
       }
+    ],
+    "shortTitle": "In short",
+    "contents": "Contents",
+    "short": [
+      "Lost Scores is a free fan project and comes without guarantees.",
+      "By agreeing at login you have every new scan published, until you unpublish or delete it.",
+      "Send only your own scans, replays and pictures, and nothing you changed or made up."
     ]
   },
   "admin": {
@@ -821,10 +835,6 @@
       "sent": "Sent. It should be in Telegram now.",
       "failed": "It did not reach Telegram."
     },
-    "logWho": "Admin",
-    "logWhat": "Action",
-    "logWhen": "When",
-    "logScan": "Scan",
     "accounts": {
       "total": "accounts",
       "newDay": "new in 24 h",

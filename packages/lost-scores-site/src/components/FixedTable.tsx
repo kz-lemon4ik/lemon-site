@@ -1,6 +1,6 @@
 import { TrendingUp } from "lucide-react";
 import type { CSSProperties } from "react";
-import { Grade, MOD_WIDTH, Mods, StatusIcon } from "@/components/Chips";
+import { Grade, MOD_WIDTH, MapLink, Mods, StatusIcon } from "@/components/Chips";
 import MobileScore from "@/components/MobileScore";
 import { Message } from "@/components/States";
 import { mapUrl, type Fix } from "@/lib/api";
@@ -15,16 +15,7 @@ function FixRow({ fix, f, by, unknown }: { fix: Fix; f: Format; by: string; unkn
   const accuracy = fix.accuracy !== null ? f.accuracy(fix.accuracy) : "";
   const gain = fix.pp !== null ? fix.pp - fix.kept_pp : null;
   const at = fix.fixed_at * 1000;
-  const names = (
-    <>
-      <span className="min-w-0 truncate text-[15px] font-medium text-lbl decoration-lbl/40 underline-offset-2 group-hover/map:underline">{title}</span>
-      {fix.artist && (
-        <span className="min-w-[3rem] shrink-[2] truncate text-[13px] text-by decoration-by/40 underline-offset-2 group-hover/map:underline">
-          {by} {fix.artist}
-        </span>
-      )}
-    </>
-  );
+  const link = <MapLink map={map} />;
   const gained = gain !== null && gain > 0 && (
     <span className="flex items-center gap-1 font-medium text-up">
       <TrendingUp aria-hidden size={14} />+{f.tenths(gain)} pp
@@ -36,7 +27,7 @@ function FixRow({ fix, f, by, unknown }: { fix: Fix; f: Format; by: string; unkn
         title={title}
         artist={fix.artist}
         by={by}
-        map={map}
+        link={link}
         version={fix.version && <span className="min-w-0 truncate text-acc">{fix.version}</span>}
         when={
           <time dateTime={new Date(at).toISOString()} title={f.moment(at)} className="shrink-0 text-meta">
@@ -55,14 +46,14 @@ function FixRow({ fix, f, by, unknown }: { fix: Fix; f: Format; by: string; unkn
         <StatusIcon status={fix.status} />
         <Grade grade={fix.grade} />
         <div className="min-w-0 py-1.5">
-          <p className="flex min-w-0">
-            {map ? (
-              <a href={map} target="_blank" rel="noreferrer" className="group/map inline-flex min-w-0 max-w-full items-baseline gap-2">
-                {names}
-              </a>
-            ) : (
-              <span className="inline-flex min-w-0 max-w-full items-baseline gap-2">{names}</span>
+          <p className="flex min-w-0 items-baseline gap-2">
+            <span className="min-w-0 truncate text-[15px] font-medium text-lbl">{title}</span>
+            {fix.artist && (
+              <span className="min-w-[3rem] shrink-[2] truncate text-[13px] text-by">
+                {by} {fix.artist}
+              </span>
             )}
+            {link}
           </p>
           <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px]">
             {fix.version && <span className="min-w-0 truncate text-acc">{fix.version}</span>}
