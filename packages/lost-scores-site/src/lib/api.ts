@@ -80,6 +80,7 @@ export interface HistoryFirst {
   beatmapset_id: number;
   from_profile?: boolean;
   mods?: string;
+  earlier?: { time: number; pp: number; title: string; version: string };
 }
 
 export interface StarFirsts {

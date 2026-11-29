@@ -113,9 +113,9 @@
       "badge": "Badge",
       "lost": "Lost scores",
       "potential": "Potential top",
-      "milestones": "Milestones",
-      "account": "Account milestones",
-      "stars": "Star milestones"
+      "milestones": "Milestones: plays",
+      "account": "Milestones: account",
+      "stars": "Milestones: stars"
     },
     "copy": "Copy link",
     "copied": "Link copied",
@@ -366,7 +366,7 @@
       "fromReworks": "pp from reworks",
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
-      "fromProfile": "from the osu! profile",
+      "fromProfile": "from your osu! profile",
       "reworksTook": "Reworks took {{pp}} pp",
       "reworksGave": "Reworks gave {{pp}} pp",
       "movedMost": "Moved most",
@@ -397,7 +397,8 @@
         "minutesSooner_one": "{{count}} minute sooner",
         "minutesSooner_other": "{{count}} minutes sooner",
         "minutesLater_one": "{{count}} minute later",
-        "minutesLater_other": "{{count}} minutes later"
+        "minutesLater_other": "{{count}} minutes later",
+        "under": "Your total has not reached 1,000 pp yet"
       },
       "stars": {
         "lanes": "Milestones by star rating",
@@ -423,7 +424,8 @@
       "beforePlays": "Before the first play.",
       "approximate": "≈ This formula is rebuilt from what is known about it; no open code of it exists.",
       "earlierFormula": "Before the first play: the change is what this formula does to these plays, against the formula before it.",
-      "estimatesLeftOut": "Formulas marked ≈ are estimates and left out."
+      "estimatesLeftOut": "Formulas marked ≈ are estimates and left out.",
+      "earlier": "earlier: {{day}}"
     },
     "unranked": {
       "tab": "Unranked PP"

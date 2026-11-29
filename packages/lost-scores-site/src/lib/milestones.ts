@@ -229,6 +229,24 @@ export interface AccountRow {
   now: number | null;
 }
 
+export function approximateAt(systems: History["systems"], time: number): boolean {
+  let found = systems[0];
+  for (const system of systems) {
+    if (time >= system.start) {
+      found = system;
+    }
+  }
+  return found?.approximate === true;
+}
+
+export function reworksEstimated(history: History): boolean {
+  return history.reworks.some(
+    (rework) =>
+      Math.abs(rework.after - rework.before) >= 0.5 &&
+      history.systems[rework.system - 1]?.approximate === true
+  );
+}
+
 export function accountRows(history: History): AccountRow[] {
   return [...history.totals_then]
     .sort((a, b) => b.milestone - a.milestone)

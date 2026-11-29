@@ -6,6 +6,7 @@ import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 import {
   accountRows,
+  approximateAt,
   curveThrough,
   cutStars,
   gapOf,
@@ -13,6 +14,7 @@ import {
   lanesOf,
   marksOf,
   playsArea,
+  reworksEstimated,
   shownMonths,
   tickStep,
   type AccountRow,
@@ -225,7 +227,10 @@ function Legend({ stars = false }: { stars?: boolean }) {
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 text-[13px] text-meta sm:pl-[76px]">
       {rings.map((ring) => (
         <span key={ring} className="flex items-center gap-1.5">
-          <span aria-hidden className={`h-3.5 w-3.5 rounded-[4px] border-2 ${FRAMES[ring]}`} />
+          <span
+            aria-hidden
+            className={`h-4 w-[22px] rounded-[4px] border-2 bg-gradient-to-br from-[#8a78c8] via-[#4a3f6e] to-[#2c2640] ${FRAMES[ring]}`}
+          />
           {t(`milestones.ring.${ring}` as const)}
         </span>
       ))}
@@ -241,24 +246,31 @@ function Legend({ stars = false }: { stars?: boolean }) {
   );
 }
 
-function PlayCard({ card, stars }: { card: MilestoneCard; stars: boolean }) {
+function PlayCard({
+  card,
+  stars,
+  systems,
+}: {
+  card: MilestoneCard;
+  stars: boolean;
+  systems: History["systems"];
+}) {
   const t = useSection("profile");
   const f = useFormat();
   const { play, ring } = card;
   const below = stars ? cutStars(play.now) < play.milestone : play.now + 0.5 < play.milestone;
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
+  const estimated = approximateAt(systems, play.time) ? "≈" : "";
   const marks = [
     play.deleted && t("milestones.deleted"),
     play.overweighted && t("milestones.overweighted"),
     play.from_profile && t("milestones.fromProfile"),
+    play.earlier && t("milestones.earlier", { day: f.day(play.earlier.time * 1000) }),
   ]
     .filter(Boolean)
     .join(" · ");
   return (
-    <li
-      className="relative flex min-w-0 items-center gap-3 rounded-xl bg-row p-2.5"
-      title={marks || undefined}
-    >
+    <li className="relative flex min-w-0 items-center gap-3 rounded-xl bg-row p-2.5">
       <span
         className={`h-14 w-14 shrink-0 overflow-hidden rounded-[10px] border-2 ${FRAMES[ring]}`}
       >
@@ -292,12 +304,23 @@ function PlayCard({ card, stars }: { card: MilestoneCard; stars: boolean }) {
           <span className="pl-1 text-meta/70">{f.clock(play.time * 1000)}</span>
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold tabular-nums">
-          <span className="text-white">{show(play.then)}</span>
+          <span className="text-white">
+            {estimated}
+            {show(play.then)}
+          </span>
           <span aria-hidden className="text-xs font-normal text-meta">
             →
           </span>
           <span className={below ? "text-down" : "text-white"}>{show(play.now)}</span>
         </span>
+        {marks && (
+          <span
+            className="block truncate text-xs text-gold"
+            style={{ paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined }}
+          >
+            {marks}
+          </span>
+        )}
       </span>
       {play.mods && (
         <span className="absolute bottom-2 right-2.5">
@@ -314,6 +337,9 @@ function Stats({ history }: { history: History }) {
   const points = history.points;
   const net = history.reworks.reduce((total, rework) => total + rework.after - rework.before, 0);
   const plain = Math.abs(net) < 0.5;
+  const peak = points.reduce((best, point) => (point.kept > best.kept ? point : best), points[0]);
+  const peakMark = approximateAt(history.systems, peak.time) ? "≈" : "";
+  const netMark = !plain && reworksEstimated(history) ? "≈" : "";
   const stats = [
     {
       value: String(yearOf(history.first_play ?? points[0].time)),
@@ -326,12 +352,12 @@ function Stats({ history }: { history: History }) {
       tone: "text-white",
     },
     {
-      value: f.whole(Math.max(...points.map((point) => point.kept))),
+      value: `${peakMark}${f.whole(peak.kept)}`,
       label: t("milestones.peak"),
       tone: "text-up",
     },
     {
-      value: plain ? "0" : `${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
+      value: plain ? "0" : `${netMark}${net < 0 ? "−" : "+"}${f.whole(Math.abs(net))}`,
       label: t("milestones.fromReworks"),
       tone: plain ? "text-white" : net < 0 ? "text-down" : "text-up",
     },
@@ -358,6 +384,7 @@ function AccountView({ history }: { history: History }) {
   const at = (time: number) =>
     Math.min(Math.max((time - start) / Math.max(end - start, 1), 0), 1) * 100;
   const moment = (time: number) => `${f.day(time * 1000)} ${f.clock(time * 1000)}`;
+  const estimated = (time: number) => (approximateAt(history.systems, time) ? "≈" : "");
   const gap = (row: AccountRow) => {
     if (row.now === null) {
       return t("milestones.account.notReached");
@@ -412,6 +439,7 @@ function AccountView({ history }: { history: History }) {
               <span className="min-w-0 flex-1 leading-snug sm:w-[19rem] sm:flex-none">
                 <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-white">
                   <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-acc" />
+                  {estimated(row.then)}
                   {moment(row.then)}
                 </span>
                 <span className="flex items-center gap-2 text-xs tabular-nums text-meta">
@@ -463,10 +491,12 @@ function Lanes({
   lanes,
   label,
   stars,
+  systems,
 }: {
   lanes: MilestoneLane[];
   label: (milestone: number) => string;
   stars: boolean;
+  systems: History["systems"];
 }) {
   const t = useSection("profile");
   return (
@@ -482,6 +512,7 @@ function Lanes({
                 key={`${card.ring}-${card.play.time}-${card.play.beatmap_id}`}
                 card={card}
                 stars={stars}
+                systems={systems}
               />
             ))}
             {!lane.held && (
@@ -554,6 +585,7 @@ function StarsView({ history }: { history: History }) {
           lanes={lanesFrom(stars.then[kind], [], stars.now[kind])}
           label={(milestone) => `${milestone}★`}
           stars
+          systems={history.systems}
         />
       )}
       <Legend stars />
@@ -761,7 +793,8 @@ export default function Milestones({ history }: { history: History }) {
   const t = useSection("profile");
   const [view, setView] = useState<View>("plays");
   const lanes = lanesOf(history);
-  const hasAccount = history.totals_then.length > 0;
+  const hasTotals = history.totals_then.length > 0;
+  const hasAccount = hasTotals || history.reworks.length > 0;
   const starred = hasStars(history);
   const shown: View =
     (view === "account" && hasAccount) || (view === "stars" && starred) ? view : "plays";
@@ -781,28 +814,24 @@ export default function Milestones({ history }: { history: History }) {
           ]}
         />
       )}
-      {shown !== "stars" &&
-        history.points.length >= 2 &&
-        (shown === "account" ? (
-          <Chart
-            history={history}
-            firsts={history.totals_then}
-            firstName={(milestone) => `${milestone / 1000}k`}
-            again={[]}
-          />
-        ) : (
-          <Chart
-            history={history}
-            firsts={history.firsts_then}
-            firstName={String}
-            again={history.regains ?? []}
-          />
-        ))}
+      {shown === "plays" && history.points.length >= 2 && (
+        <Chart
+          history={history}
+          firsts={history.firsts_then}
+          firstName={String}
+          again={history.regains ?? []}
+        />
+      )}
       {shown !== "stars" && history.points.length >= 2 && <Stats history={history} />}
-      {shown === "account" && history.points.length >= 2 && <AccountView history={history} />}
+      {shown === "account" && history.points.length >= 2 && hasTotals && (
+        <AccountView history={history} />
+      )}
+      {shown === "account" && !hasTotals && (
+        <p className="text-sm text-meta">{t("milestones.account.under")}</p>
+      )}
       {shown === "plays" && lanes.length > 0 && (
         <section aria-label={t("milestones.lanes")}>
-          <Lanes lanes={lanes} label={String} stars={false} />
+          <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
           <Legend />
         </section>
       )}

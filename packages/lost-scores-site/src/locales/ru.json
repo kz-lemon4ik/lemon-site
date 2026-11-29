@@ -113,9 +113,9 @@
       "badge": "Значок",
       "lost": "Потерянные скоры",
       "potential": "Потенциальный топ",
-      "milestones": "Вехи",
-      "account": "Вехи аккаунта",
-      "stars": "Вехи по звёздам"
+      "milestones": "Вехи: игры",
+      "account": "Вехи: аккаунт",
+      "stars": "Вехи: звёзды"
     },
     "copy": "Копировать ссылку",
     "copied": "Ссылка скопирована",
@@ -370,7 +370,7 @@
       "fromReworks": "pp от реворков",
       "deleted": "удалён osu!",
       "overweighted": "переоценённая карта",
-      "fromProfile": "из профиля osu!",
+      "fromProfile": "из твоего профиля osu!",
       "reworksTook": "Реворки отняли {{pp}} pp",
       "reworksGave": "Реворки дали {{pp}} pp",
       "movedMost": "Сильнее всего сдвинулись",
@@ -413,7 +413,8 @@
         "minutesLater_one": "на {{count}} минуту позже",
         "minutesLater_few": "на {{count}} минуты позже",
         "minutesLater_many": "на {{count}} минут позже",
-        "minutesLater_other": "на {{count}} минуты позже"
+        "minutesLater_other": "на {{count}} минуты позже",
+        "under": "Общий pp ещё не дошёл до 1 000"
       },
       "stars": {
         "lanes": "Вехи по звёздам",
@@ -439,7 +440,8 @@
       "beforePlays": "До первой игры.",
       "approximate": "≈ Эта формула восстановлена по описаниям, открытого кода у неё нет.",
       "earlierFormula": "До первой игры: изменение — то, что эта формула делает с этими играми по сравнению с предыдущей.",
-      "estimatesLeftOut": "Формулы с ≈ — оценки, в сравнение они не входят."
+      "estimatesLeftOut": "Формулы с ≈ — оценки, в сравнение они не входят.",
+      "earlier": "раньше: {{day}}"
     },
     "unranked": {
       "tab": "Unranked PP"
