@@ -16,6 +16,8 @@ export interface MilestoneLane {
 export interface Mark {
   x: number;
   y: number;
+  time: number;
+  milestone: number;
   label: string;
   side: "above" | "below" | "left";
 }
@@ -175,6 +177,7 @@ export function marksOf(
     moments.add(play.time);
     const [x, y] = at(play.time);
     const text = name(play.milestone);
+    const mark = { x, y, time: play.time, milestone: play.milestone };
     const width = letter * text.length;
     const fits = (side: [number, number][]) =>
       side.every(([other, size]) => Math.abs(other - x) >= (size + width) / 2 + LABEL_GAP);
@@ -184,18 +187,40 @@ export function marksOf(
     );
     if (fits(taken.above)) {
       taken.above.push([x, width]);
-      marks.push({ x, y, label: text, side: "above" });
+      marks.push({ ...mark, label: text, side: "above" });
     } else if (y + LABEL_UNDER <= floor && fits(taken.below)) {
       taken.below.push([x, width]);
-      marks.push({ x, y, label: text, side: "below" });
+      marks.push({ ...mark, label: text, side: "below" });
     } else if (x - LABEL_ASIDE - width >= start && fitsAside) {
       taken.left.push([aside, width]);
-      marks.push({ x, y, label: text, side: "left" });
+      marks.push({ ...mark, label: text, side: "left" });
     } else {
-      marks.push({ x, y, label: "", side: "above" });
+      marks.push({ ...mark, label: "", side: "above" });
     }
   }
   return marks.sort((a, b) => a.x - b.x);
+}
+
+const YEAR_S = 365.25 * 86_400;
+const YEAR_ROOM = 44;
+
+export function yearTicks(start: number, end: number, room: number): number[] {
+  const first = new Date(start * 1000).getUTCFullYear() + 1;
+  const last = new Date(end * 1000).getUTCFullYear();
+  const each = (YEAR_S / Math.max(end - start, 1)) * room;
+  const step = Math.max(1, Math.ceil(YEAR_ROOM / Math.max(each, 1)));
+  const years: number[] = [];
+  for (let year = first; year <= last; year += step) {
+    years.push(year);
+  }
+  return years;
+}
+
+export function nearestPoint<T extends { time: number }>(points: T[], time: number): T {
+  return points.reduce(
+    (best, point) => (Math.abs(point.time - time) < Math.abs(best.time - time) ? point : best),
+    points[0]
+  );
 }
 
 const MONTH_S = 31 * 86_400;
