@@ -128,7 +128,6 @@
     "okPage": "Accesso effettuato",
     "welcome": "Ciao, {{name}}!",
     "desktop": "Hai effettuato l'accesso con osu!. Torna a Lost Scores: il programma ha il tuo accesso.",
-    "desktopNote": "Da ora ogni scansione viene salvata nel tuo profilo, dove la vedi solo tu finché non premi Share.",
     "privacy": "Privacy",
     "stayed": "Il browser ha lasciato aperta questa scheda. Puoi chiuderla tu.",
     "closing": "Questa scheda si chiude tra {{left}} s.",
@@ -223,7 +222,6 @@
     "cliTitle": "Riga di comando e codice sorgente",
     "cli": "La versione a riga di comando, <code>lost-scores</code>, è inclusa nell'archivio per Linux e come file separati per Windows e macOS nella <release>pagina della versione</release>. Il codice sorgente è su <github>GitHub</github> con licenza AGPL-3.0.",
     "nextTitle": "Dopo la prima scansione",
-    "next": "Accedi con osu! nel programma e ogni scansione viene salvata nel tuo profilo, dove la vedi solo tu. Premi Share su una scansione per pubblicarla nella Hall of Copium, con o senza replay.",
     "check": "Ogni versione ha un elenco di checksum firmato con <minisign>minisign</minisign>. Scarica <sums/> e <signature/> accanto al file, poi esegui:",
     "versionLine": "Versione <v>{{version}}</v>, pubblicata il {{day}}"
   },
@@ -239,7 +237,6 @@
     "failed": "Il server non ha risposto. Riprova tra un minuto.",
     "tryAgain": "Riprova",
     "emptyTitle": "Qui non c'è ancora nessuno",
-    "empty": "Scansiona i tuoi replay nel programma, poi premi Share per essere il primo.",
     "get": "Scarica Lost Scores",
     "player": "Giocatore",
     "lost": "Persi",
@@ -295,14 +292,12 @@
     "sortLabel": "Ordina per pp persi su ogni mappa",
     "byPp": "Per pp",
     "byGap": "Per pp persi",
-    "privateNote": "Questa scansione la vedi solo tu. Per pubblicarla, aprila nel programma e premi Share.",
     "backToPublished": "Torna a quella pubblicata",
     "loadFailedTitle": "Questo profilo non si è caricato",
     "loadFailed": "Il server non ha risposto. Riprova tra un minuto.",
     "goneTitle": "Questa scansione non c'è più",
     "nothingTitle": "Ancora niente di pubblicato",
     "gone": "È stata eliminata o sostituita da scansioni più recenti.",
-    "nothing": "Le tue scansioni sono salvate qui in privato. Premi Share nel programma per pubblicarne una nella Hall of Copium.",
     "noLostTitle": "Nessun play perso",
     "noLost": "Questa scansione non ha trovato play sostituiti da uno con un punteggio più alto.",
     "loading": "Caricamento…",
@@ -391,7 +386,7 @@
         "id": "login",
         "question": "Perché accedere con osu!?",
         "answer": [
-          "Dopo l'accesso il programma chiede al server di Lost Scores invece che a osu!. Il server condivide una cache delle mappe e una coda verso osu! tra tutti i giocatori, quindi non ti servono chiavi tue. Salva anche le tue scansioni nel profilo e ti permette di pubblicarle.",
+          "Logged in, the program asks the Lost Scores server instead of osu!. The server shares one map cache and one queue to osu! between all players, so you need no keys of your own. It also publishes your scans on your profile and in the Hall of Copium.",
           "Accedi sulla pagina di osu!, quindi il programma non vede mai la tua password. Al posto dell'accesso puoi usare le chiavi di una tua applicazione OAuth di osu!."
         ]
       },
@@ -399,7 +394,7 @@
         "id": "who",
         "question": "Chi vede le mie scansioni?",
         "answer": [
-          "Dopo l'accesso ogni scansione viene salvata nel tuo profilo, dove la vedi solo tu; vengono tenute le 20 più recenti. Share nel programma pubblica una scansione: allora tutti la vedono nel tuo profilo e nella <hall>Hall of Copium</hall>. I replay vengono condivisi solo se spunti la casella dei replay sulla scheda Share. Puoi ritirare o eliminare una scansione in qualsiasi momento."
+          "When you log in, the program asks you to agree to the terms. After that every new scan goes up by itself: everyone sees it on your profile and in the <hall>Hall of Copium</hall>, with its pictures and the replays of the lost plays in your Potential Top. Scans made before you agreed stay private. You can unpublish or delete a scan on your profile page at any time."
         ]
       },
       {
@@ -443,7 +438,7 @@
         "id": "delete",
         "question": "Come elimino i miei dati?",
         "answer": [
-          "Il pulsante del cestino accanto a Share elimina una scansione dal server. Per rimuovere tutto quello che il server tiene sul tuo account, scrivi a <mail/>. La <privacy>pagina della privacy</privacy> elenca cosa viene conservato."
+          "Delete on your profile page removes a scan from the server. To remove everything the server keeps about your account, write to <mail/>. The <privacy>privacy page</privacy> lists what is kept."
         ]
       },
       {

@@ -140,7 +140,6 @@
     "okPage": "Кірдіңіз",
     "welcome": "Қош келдіңіз, {{name}}!",
     "desktop": "Сіз osu! арқылы кірдіңіз. Lost Scores-қа оралыңыз: кіру бағдарламада сақталды.",
-    "desktopNote": "Енді әр скан профиліңізге сақталады, Share батырмасын баспайынша оны тек сіз көресіз.",
     "privacy": "Құпиялылық",
     "stayed": "Браузер бұл қойындыны ашық қалдырды. Оны өзіңіз жаба аласыз.",
     "closing": "Бұл қойынды {{left}} с кейін жабылады.",
@@ -235,7 +234,6 @@
     "cliTitle": "CLI және бастапқы код",
     "cli": "Командалық жол нұсқасы, <code>lost-scores</code>, Linux архивінің ішінде бар, ал Windows пен macOS үшін <release>шығарылым бетінде</release> бөлек файлдар ретінде жатыр. Бастапқы код AGPL-3.0 лицензиясымен <github>GitHub</github>-та.",
     "nextTitle": "Алғашқы сканнан кейін",
-    "next": "Бағдарламада osu! арқылы кіріңіз, сонда әр скан профиліңізге сақталады және оны тек сіз көресіз. Сканды Hall of Copium-да жариялау үшін Share батырмасын басыңыз, реплейлермен немесе оларсыз.",
     "check": "Әр шығарылымда <minisign>minisign</minisign> қолтаңбасы бар бақылау сомаларының тізімі бар. Файлдың жанына <sums/> және <signature/> жүктеп алып, мынаны орындаңыз:",
     "versionLine": "Нұсқа <v>{{version}}</v>, {{day}}"
   },
@@ -251,7 +249,6 @@
     "failed": "Сервер жауап бермеді. Бір минуттан кейін қайталап көріңіз.",
     "tryAgain": "Қайталау",
     "emptyTitle": "Мұнда әзірге ешкім жоқ",
-    "empty": "Реплейлеріңізді бағдарламада сканерлеп, бірінші болу үшін Share батырмасын басыңыз.",
     "get": "Lost Scores жүктеп алу",
     "player": "Ойыншы",
     "lost": "Жоғалды",
@@ -307,14 +304,12 @@
     "sortLabel": "Әр картада жоғалған pp бойынша сұрыптау",
     "byPp": "pp бойынша",
     "byGap": "Жоғалған pp бойынша",
-    "privateNote": "Бұл сканды тек сіз көресіз. Жариялау үшін оны бағдарламада ашып, Share батырмасын басыңыз.",
     "backToPublished": "Жарияланғанына оралу",
     "loadFailedTitle": "Бұл профиль жүктелмеді",
     "loadFailed": "Сервер жауап бермеді. Бір минуттан кейін қайталап көріңіз.",
     "goneTitle": "Бұл скан жоқ",
     "nothingTitle": "Әзірге ештеңе жарияланбаған",
     "gone": "Ол жойылды немесе жаңа скандармен ауыстырылды.",
-    "nothing": "Скандарыңыз осында жеке сақталады. Біреуін Hall of Copium-да жариялау үшін бағдарламада Share батырмасын басыңыз.",
     "noLostTitle": "Жоғалған скорлар жоқ",
     "noLost": "Бұл скан ұпайы көбірек скор ауыстырған скорларды таппады.",
     "loading": "Жүктелуде…",
@@ -403,7 +398,7 @@
         "id": "login",
         "question": "Неге osu! арқылы кіру керек?",
         "answer": [
-          "Кіргеннен кейін бағдарлама osu!-дың орнына Lost Scores серверінен сұрайды. Сервер барлық ойыншыларға ортақ бір карта кэшін және osu!-ға бір кезекті ұстайды, сондықтан өз кілттеріңіз қажет емес. Сондай-ақ ол скандарыңызды профиліңізге сақтап, оларды жариялауға мүмкіндік береді.",
+          "Logged in, the program asks the Lost Scores server instead of osu!. The server shares one map cache and one queue to osu! between all players, so you need no keys of your own. It also publishes your scans on your profile and in the Hall of Copium.",
           "Сіз osu!-дың өз бетінде кіресіз, сондықтан бағдарлама құпия сөзіңізді ешқашан көрмейді. Оның орнына өзіңіздің osu! OAuth қолданбаңыздың кілттерін пайдалана аласыз."
         ]
       },
@@ -411,7 +406,7 @@
         "id": "who",
         "question": "Скандарымды кім көреді?",
         "answer": [
-          "Кіргеннен кейін әр скан профиліңізге сақталады, оны тек сіз көресіз; ең жаңа 20 скан сақталады. Бағдарламадағы Share батырмасы сканды жариялайды: сонда оны бәрі профиліңізде және <hall>Hall of Copium</hall>-да көреді. Реплейлер Share карточкасында реплей құсбелгісін қойсаңыз ғана бөлісіледі. Сканды кез келген уақытта жариялаудан алуға немесе жоюға болады."
+          "When you log in, the program asks you to agree to the terms. After that every new scan goes up by itself: everyone sees it on your profile and in the <hall>Hall of Copium</hall>, with its pictures and the replays of the lost plays in your Potential Top. Scans made before you agreed stay private. You can unpublish or delete a scan on your profile page at any time."
         ]
       },
       {
@@ -455,7 +450,7 @@
         "id": "delete",
         "question": "Деректерімді қалай жоямын?",
         "answer": [
-          "Share жанындағы себет батырмасы сканды серверден жояды. Сервер аккаунтыңыз туралы сақтайтынның бәрін жою үшін <mail/> мекенжайына жазыңыз. Не сақталатыны <privacy>құпиялылық бетінде</privacy> жазылған."
+          "Delete on your profile page removes a scan from the server. To remove everything the server keeps about your account, write to <mail/>. The <privacy>privacy page</privacy> lists what is kept."
         ]
       },
       {

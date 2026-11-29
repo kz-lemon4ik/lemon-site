@@ -166,6 +166,15 @@ export default function Home() {
           <p className="mt-4 text-sm text-muted">
             <OtherPlatforms platform={platform} t={t} /> · {t("free")}
           </p>
+          <p className="mx-auto mt-8 max-w-xl border-t border-divider pt-4 text-sm text-meta">
+            {t.rich("notice", {
+              terms: (text) => (
+                <Link to="/terms" className="link">
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
         </div>
         <div className="absolute inset-x-0 bottom-6 flex justify-center">
           <a
