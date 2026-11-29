@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Mods } from "@/components/Chips";
+import FadeIn from "@/components/FadeIn";
 import Modes from "@/components/Modes";
 import type { History } from "@/lib/api";
 import { useFormat } from "@/lib/format";
@@ -814,29 +815,33 @@ export default function Milestones({ history }: { history: History }) {
           ]}
         />
       )}
-      {shown === "plays" && history.points.length >= 2 && (
-        <Chart
-          history={history}
-          firsts={history.firsts_then}
-          firstName={String}
-          again={history.regains ?? []}
-        />
-      )}
-      {shown !== "stars" && history.points.length >= 2 && <Stats history={history} />}
-      {shown === "account" && history.points.length >= 2 && hasTotals && (
-        <AccountView history={history} />
-      )}
-      {shown === "account" && !hasTotals && (
-        <p className="text-sm text-meta">{t("milestones.account.under")}</p>
-      )}
-      {shown === "plays" && lanes.length > 0 && (
-        <section aria-label={t("milestones.lanes")}>
-          <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
-          <Legend />
-        </section>
-      )}
-      {shown === "stars" && <StarsView history={history} />}
-      {shown === "account" && history.reworks.length > 0 && <Reworks history={history} />}
+      <FadeIn show={shown}>
+        <div className="space-y-5">
+          {shown === "plays" && history.points.length >= 2 && (
+            <Chart
+              history={history}
+              firsts={history.firsts_then}
+              firstName={String}
+              again={history.regains ?? []}
+            />
+          )}
+          {shown !== "stars" && history.points.length >= 2 && <Stats history={history} />}
+          {shown === "account" && history.points.length >= 2 && hasTotals && (
+            <AccountView history={history} />
+          )}
+          {shown === "account" && !hasTotals && (
+            <p className="text-sm text-meta">{t("milestones.account.under")}</p>
+          )}
+          {shown === "plays" && lanes.length > 0 && (
+            <section aria-label={t("milestones.lanes")}>
+              <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
+              <Legend />
+            </section>
+          )}
+          {shown === "stars" && <StarsView history={history} />}
+          {shown === "account" && history.reworks.length > 0 && <Reworks history={history} />}
+        </div>
+      </FadeIn>
     </div>
   );
 }

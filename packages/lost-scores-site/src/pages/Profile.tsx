@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import Avatar from "@/components/Avatar";
 import ConfirmButton from "@/components/ConfirmButton";
 import Consent from "@/components/Consent";
+import FadeIn from "@/components/FadeIn";
 import FixedTable from "@/components/FixedTable";
 import Milestones from "@/components/Milestones";
 import Modes from "@/components/Modes";
@@ -515,113 +516,115 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           <Tabs label={t("tabsLabel")} tabs={tabs} active={currentView} onChange={openView} />
         </div>
 
-        {currentView === "scans" &&
-          owner &&
-          (own ? (
-            <>
-              <ScansChart scans={own} />
-              {failed && <p className="pt-3 text-sm text-down">{t("actionFailed")}</p>}
-              <OwnScans id={id} scans={own} current={scan} act={act} t={t} />
-            </>
-          ) : (
-            <Rows count={3} />
-          ))}
-
-        {currentView === "lost" && lostModes.length > 1 && (
-          <div className="pt-4">
-            <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
-          </div>
-        )}
-
-        {currentView === "lost" &&
-          lostMode === "fixed" &&
-          (tracked ? (
-            <FixedTable fixes={fixes} total={tracked.fixes_total} more={moreFixes} busy={fixesBusy} />
-          ) : progress === "failed" ? (
-            <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>
-          ) : (
-            <Rows count={3} />
-          ))}
-
-        {currentView === "milestones" && history && <Milestones history={history} />}
-        {currentView === "lost" &&
-          lostMode === "top" &&
-          page &&
-          (top.status === "ready" && top.online.length > 0 ? (
-            <TopTool
-              online={top.online}
-              lost={lostPool}
-              extras={top.extras}
-              currentPp={page.summary_stats.current_pp}
-              initial={["ranked", "lost"]}
-            />
-          ) : (
-            <PotentialTop top={top} retry={loadTop} t={t} />
-          ))}
-        {currentView === "unranked" &&
-          extrasCount > 0 &&
-          page &&
-          (top.status === "ready" ? (
-            <UnrankedPp
-              extras={top.extras}
-              online={top.online.length > 0 ? top.online : null}
-              lost={lostPool}
-              currentPp={page.summary_stats.current_pp}
-              waiting={<PotentialTop top={top} retry={loadTop} t={t} />}
-            />
-          ) : (
-            <PotentialTop top={top} retry={loadTop} t={t} />
-          ))}
-
-        {currentView === "lost" && lostMode === "lost" && (
-          <>
-            {load.status === "loading" && <Rows />}
-            {load.status === "error" && <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>}
-            {load.status === "missing" && owner && (
-              <Message
-                title={scan ? t("goneTitle") : t("nothingTitle")}
-                action={
-                  <button type="button" className="btn-small" onClick={() => openView("scans")}>
-                    {t("tabScans")}
-                  </button>
-                }
-              >
-                {scan ? t("gone") : t("nothing")}
-              </Message>
-            )}
-            {load.status === "ready" && (
+        <FadeIn show={`${currentView}-${lostMode}`}>
+          {currentView === "scans" &&
+            owner &&
+            (own ? (
               <>
-                {load.rows.length === 0 ? (
-                  <Message title={t("noLostTitle")}>{t("noLost")}</Message>
-                ) : (
-                  <ScoreTable
-                    rows={load.rows}
-                    toolbar={
-                      <div className="flex justify-end pb-3">
-                        <ModeSwitch
-                          value={sort}
-                          label={t("sortLabel")}
-                          onChange={setSort}
-                          options={[
-                            { id: "pp", label: t("byPp") },
-                            { id: "gap", label: t("byGap") },
-                          ]}
-                        />
-                      </div>
-                    }
-                  />
-                )}
-                {load.rows.length < load.page.total_count && (
-                  <div className="mt-4 text-center">
-                    <button type="button" className="btn-small px-5 py-2" disabled={more === "loading"} onClick={showMore}>
-                      {more === "loading" ? t("loading") : more === "error" ? t("tryAgain") : t("showMore")}
-                    </button>
-                  </div>
-                )}
+                <ScansChart scans={own} />
+                {failed && <p className="pt-3 text-sm text-down">{t("actionFailed")}</p>}
+                <OwnScans id={id} scans={own} current={scan} act={act} t={t} />
               </>
-            )}
-          </>
-        )}
+            ) : (
+              <Rows count={3} />
+            ))}
+
+          {currentView === "lost" && lostModes.length > 1 && (
+            <div className="pt-4">
+              <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
+            </div>
+          )}
+
+          {currentView === "lost" &&
+            lostMode === "fixed" &&
+            (tracked ? (
+              <FixedTable fixes={fixes} total={tracked.fixes_total} more={moreFixes} busy={fixesBusy} />
+            ) : progress === "failed" ? (
+              <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>
+            ) : (
+              <Rows count={3} />
+            ))}
+
+          {currentView === "milestones" && history && <Milestones history={history} />}
+          {currentView === "lost" &&
+            lostMode === "top" &&
+            page &&
+            (top.status === "ready" && top.online.length > 0 ? (
+              <TopTool
+                online={top.online}
+                lost={lostPool}
+                extras={top.extras}
+                currentPp={page.summary_stats.current_pp}
+                initial={["ranked", "lost"]}
+              />
+            ) : (
+              <PotentialTop top={top} retry={loadTop} t={t} />
+            ))}
+          {currentView === "unranked" &&
+            extrasCount > 0 &&
+            page &&
+            (top.status === "ready" ? (
+              <UnrankedPp
+                extras={top.extras}
+                online={top.online.length > 0 ? top.online : null}
+                lost={lostPool}
+                currentPp={page.summary_stats.current_pp}
+                waiting={<PotentialTop top={top} retry={loadTop} t={t} />}
+              />
+            ) : (
+              <PotentialTop top={top} retry={loadTop} t={t} />
+            ))}
+
+          {currentView === "lost" && lostMode === "lost" && (
+            <>
+              {load.status === "loading" && <Rows />}
+              {load.status === "error" && <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>}
+              {load.status === "missing" && owner && (
+                <Message
+                  title={scan ? t("goneTitle") : t("nothingTitle")}
+                  action={
+                    <button type="button" className="btn-small" onClick={() => openView("scans")}>
+                      {t("tabScans")}
+                    </button>
+                  }
+                >
+                  {scan ? t("gone") : t("nothing")}
+                </Message>
+              )}
+              {load.status === "ready" && (
+                <>
+                  {load.rows.length === 0 ? (
+                    <Message title={t("noLostTitle")}>{t("noLost")}</Message>
+                  ) : (
+                    <ScoreTable
+                      rows={load.rows}
+                      toolbar={
+                        <div className="flex justify-end pb-3">
+                          <ModeSwitch
+                            value={sort}
+                            label={t("sortLabel")}
+                            onChange={setSort}
+                            options={[
+                              { id: "pp", label: t("byPp") },
+                              { id: "gap", label: t("byGap") },
+                            ]}
+                          />
+                        </div>
+                      }
+                    />
+                  )}
+                  {load.rows.length < load.page.total_count && (
+                    <div className="mt-4 text-center">
+                      <button type="button" className="btn-small px-5 py-2" disabled={more === "loading"} onClick={showMore}>
+                        {more === "loading" ? t("loading") : more === "error" ? t("tryAgain") : t("showMore")}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </FadeIn>
       </Sheet>
     </PageShell>
   );
