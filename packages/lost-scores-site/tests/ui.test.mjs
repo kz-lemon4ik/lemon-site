@@ -418,3 +418,22 @@ export const html = page(<ThemeContext.Provider value={{ theme: "light", setThem
   assert.match(light, /\/images\/program-light\.webp/);
   assert.match(textOf(dark), /never changes or deletes what is there/);
 });
+
+test("after a login from the program the page says where to go and nothing else", async () => {
+  const html = await render(`${providers}
+import LoginResult from "@/pages/LoginResult";
+export const html = pageAt("/oauth/success?source=desktop&username=Sample&user_id=2", <LoginResult />);`);
+  const text = textOf(html);
+  assert.match(text, /Go back to Lost Scores: the program has your login\./);
+  assert.doesNotMatch(text, /From now on/);
+  assert.match(html, /href="\/privacy"/);
+});
+
+test("the notice on the home page is one sentence with the terms in it", async () => {
+  const html = await render(`${providers}
+import Home from "@/pages/Home";
+export const html = page(<Home />);`);
+  assert.match(textOf(html), /New in 7\.27: new scans go up by themselves once you agree to the terms( |$)/);
+  assert.match(html, /<a[^>]*href="\/terms"[^>]*>terms<\/a>/);
+  assert.doesNotMatch(textOf(html), /stay private/);
+});

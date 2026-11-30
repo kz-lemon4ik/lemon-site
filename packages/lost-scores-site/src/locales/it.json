@@ -140,8 +140,7 @@
     "toBack": "Ti riporto alla pagina tra {{left}} s.",
     "alreadyTitle": "Hai già effettuato l'accesso",
     "already": "L'accesso su osu! non si è concluso, ma questo browser ha già effettuato l'accesso.",
-    "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>.",
-    "desktopNote": "Da ora ogni nuova scansione va da sola nel tuo profilo e nella Hall of Copium, con le sue immagini e i replay dei play persi."
+    "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>."
   },
   "home": {
     "tagline": "Scopri i <pp>pp</pp> che peppy non ti ha mai dato.",
@@ -173,7 +172,7 @@
     "window": "La finestra di Lost Scores con la scansione di {{name}}",
     "profileOf": "Profilo di {{name}}",
     "sampleCard": "Una scheda condivisa creata da Lost Scores",
-    "notice": "Novità della 7.27: quando accetti i termini all'accesso, ogni nuova scansione viene pubblicata da sola, con le sue immagini e i replay dei play persi. Le scansioni fatte prima restano private. <terms>Leggi i termini</terms>"
+    "notice": "Novità della 7.27: accettati i <terms>termini</terms>, le nuove scansioni si pubblicano da sole"
   },
   "download": {
     "title": "Download",

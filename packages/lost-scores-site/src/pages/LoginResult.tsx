@@ -135,7 +135,6 @@ export default function LoginResult() {
           <Welcome name={username} id={userId} t={t} />
           <p className="text-hero-dim">{t("desktop")}</p>
           <p className="text-sm text-muted">
-            {t("desktopNote")}{" "}
             <Link to="/privacy" className="link">
               {t("privacy")}
             </Link>

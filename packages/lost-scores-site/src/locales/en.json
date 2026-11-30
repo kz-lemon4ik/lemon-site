@@ -160,7 +160,6 @@
     "okPage": "Logged in",
     "welcome": "Welcome, {{name}}!",
     "desktop": "You are logged in with osu!. Go back to Lost Scores: the program has your login.",
-    "desktopNote": "From now on every new scan goes to your profile and the Hall of Copium by itself, with its pictures and the replays of its lost plays.",
     "privacy": "Privacy",
     "stayed": "Your browser kept this tab open. You can close it yourself.",
     "closing": "This tab closes in {{left}} s.",
@@ -202,7 +201,7 @@
     "window": "The Lost Scores window with {{name}}'s own scan",
     "profileOf": "{{name}}'s profile",
     "sampleCard": "A share card made by Lost Scores",
-    "notice": "New in 7.27: once you agree to the terms at login, every new scan goes up by itself, with its pictures and the replays of its lost plays. Scans made before stay private. <terms>Read the terms</terms>"
+    "notice": "New in 7.27: new scans go up by themselves once you agree to the <terms>terms</terms>"
   },
   "download": {
     "title": "Download",
