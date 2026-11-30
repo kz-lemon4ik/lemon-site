@@ -79,7 +79,9 @@
     "actions": "Score actions",
     "viewScore": "View score",
     "downloadReplay": "Download replay",
-    "openMap": "Open on osu!",
+    "openMap": "Open map",
+    "combo": "Combo",
+    "todayValue": "{{value}} today",
     "close": "Close",
     "miss": "Miss",
     "mappedBy": "mapped by {{name}}",
@@ -364,6 +366,8 @@
       "fromReworks": "pp from reworks",
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
+      "without": "without it: {{pp}}, {{day}}",
+      "lovedMap": "Loved map",
       "fromProfile": "from the osu! profile",
       "reworksTook": "Reworks took {{pp}} pp",
       "reworksGave": "Reworks gave {{pp}} pp",
@@ -402,6 +406,7 @@
       },
       "stars": {
         "lanes": "Milestones by star rating",
+        "withLoved": "With Loved",
         "kinds": {
           "pass": "Pass",
           "full_combo": "Full combo",

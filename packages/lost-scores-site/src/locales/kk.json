@@ -91,7 +91,9 @@
     "actions": "Скор әрекеттері",
     "viewScore": "Скорды көру",
     "downloadReplay": "Реплейді жүктеп алу",
-    "openMap": "osu!-да ашу",
+    "openMap": "Картаны ашу",
+    "combo": "Комбо",
+    "todayValue": "бүгін {{value}}",
     "close": "Жабу",
     "miss": "Мисстер",
     "mappedBy": "маппер {{name}}",
@@ -347,6 +349,8 @@
       "fromReworks": "реворктардан pp",
       "deleted": "osu! жойған",
       "overweighted": "артық бағаланған карта",
+      "without": "онсыз: {{pp}}, {{day}}",
+      "lovedMap": "Loved карта",
       "fromProfile": "osu! профилінен",
       "reworksTook": "Реворктар {{pp}} pp алып қойды",
       "reworksGave": "Реворктар {{pp}} pp берді",
@@ -385,6 +389,7 @@
       },
       "stars": {
         "lanes": "Жұлдыз саны бойынша межелер",
+        "withLoved": "Loved қоса",
         "kinds": {
           "pass": "Өту",
           "full_combo": "Фулл-комбо",

@@ -90,6 +90,20 @@ export interface HistoryFirst {
   from_profile?: boolean;
   mods?: string;
   earlier?: { time: number; pp: number; title: string; version: string };
+  details?: FirstDetails;
+}
+
+export interface FirstDetails {
+  artist: string;
+  creator: string;
+  accuracy: number;
+  hits: { n300: number; n100: number; n50: number; misses: number };
+  max_combo: number;
+  score: number;
+  grade: string;
+  score_page?: string;
+  loved?: boolean;
+  without?: HistoryFirst;
 }
 
 export interface StarFirsts {
@@ -107,7 +121,7 @@ export interface History {
   firsts_then: HistoryFirst[];
   firsts_now: HistoryFirst[];
   regains?: HistoryFirst[];
-  stars?: { then: StarFirsts; now: StarFirsts };
+  stars?: { then: StarFirsts; now: StarFirsts; then_loved?: StarFirsts; now_loved?: StarFirsts };
   totals_then: { milestone: number; time: number }[];
   totals_now: { milestone: number; time: number }[];
   formulas: number[];

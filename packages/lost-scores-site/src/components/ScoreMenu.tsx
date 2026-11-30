@@ -6,6 +6,7 @@ import { Grade, Mods, StatusLabel } from "@/components/Chips";
 import { countedNow, countedPp, lostGap, mapUrl, replayUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
 import { useDismiss } from "@/lib/dismiss";
 import { useFormat } from "@/lib/format";
+import { cutStars, type Sheet } from "@/lib/milestones";
 import { useSection } from "@/lib/i18n";
 
 type Row = LostScore | PotentialRow | PlayRow;
@@ -23,13 +24,14 @@ function Figure({ label, tint = "text-meta", children }: { label: string; tint?:
   );
 }
 
-function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; titleId: string; onClose: () => void }) {
+export function ScoreCard({ row, lost, sheet, titleId, onClose }: { row: Row; lost: boolean; sheet?: Sheet; titleId: string; onClose: () => void }) {
   const t = useSection("table");
   const f = useFormat();
   const play = "user_id" in row ? row : null;
   const map = mapUrl(row.beatmap_id);
   const gap = lostGap(row);
   const title = row.title ?? t("unknown");
+  const shown = (value: number) => (sheet?.stars ? cutStars(value).toFixed(2) : f.whole(value));
   return (
     <div tabIndex={-1} autoFocus className="result-pop p-5 outline-none sm:p-6">
       <div className="flex items-start gap-3">
@@ -75,15 +77,19 @@ function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; t
         </div>
         <div className="text-right">
           <p className="text-2xl font-semibold tabular-nums text-lbl">
-            {row.pp !== null ? Math.round(row.pp) : "–"}
-            <span className="ml-0.5 text-sm font-normal text-muted">pp</span>
+            {sheet ? shown(sheet.then) : row.pp !== null ? Math.round(row.pp) : "–"}
+            <span className="ml-0.5 text-sm font-normal text-muted">{sheet?.stars ? "★" : "pp"}</span>
           </p>
+          {sheet && (
+            <p className="text-sm tabular-nums text-meta">{t("todayValue", { value: sheet.stars ? `${shown(sheet.now)}★` : `${shown(sheet.now)} pp` })}</p>
+          )}
           {lost && gap !== null && gap > 0 && <p className="text-sm tabular-nums text-down">−{f.tenths(gap)} pp</p>}
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-4 gap-3 rounded-xl bg-row px-4 py-3">
+      <div className={`mt-5 grid gap-3 rounded-xl bg-row px-4 py-3 ${sheet ? "grid-cols-5" : "grid-cols-4"}`}>
         <Figure label={t("accuracy")}>{row.accuracy !== null ? f.accuracy(row.accuracy) : "–"}</Figure>
+        {sheet && <Figure label={t("combo")}>{f.whole(sheet.combo)}x</Figure>}
         <Figure label="100" tint="text-hit100">
           {row.count100 ?? 0}
         </Figure>
@@ -98,8 +104,16 @@ function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; t
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <Mods mods={row.mods} />
         {row.score_time && <span className="text-meta">{t("played", { date: f.day(row.score_time) })}</span>}
-        <StatusLabel status={row.status} />
+        {(!sheet || row.status) && <StatusLabel status={row.status} />}
       </div>
+
+      {sheet && sheet.notes.length > 0 && (
+        <div className="mt-4 space-y-1 rounded-xl bg-row-lost px-4 py-3 text-sm text-lbl">
+          {sheet.notes.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </div>
+      )}
 
       {lost && row.kept_score !== null && row.kept_pp !== null && (
         <p className="mt-4 rounded-xl bg-row-lost px-4 py-3 text-sm text-lbl">
@@ -108,12 +122,18 @@ function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; t
         </p>
       )}
 
-      {(row.replay || map) && (
+      {(row.replay || map || sheet?.page) && (
         <div className="mt-5 flex flex-wrap gap-2">
           {row.replay && (
             <a href={replayUrl(row.replay)} className="btn-small px-4 py-2">
               <Download aria-hidden size={16} />
               {t("downloadReplay")}
+            </a>
+          )}
+          {sheet?.page && (
+            <a href={`https://osu.ppy.sh/scores/${sheet.page}`} target="_blank" rel="noreferrer" className="btn-small px-4 py-2">
+              <ExternalLink aria-hidden size={16} />
+              {t("viewScore")}
             </a>
           )}
           {map && (
@@ -128,6 +148,28 @@ function ScoreCard({ row, lost, titleId, onClose }: { row: Row; lost: boolean; t
   );
 }
 
+export function ScoreDialog({ row, lost, sheet, onClosed }: { row: Row; lost: boolean; sheet?: Sheet; onClosed: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => dialog.current?.showModal(), []);
+  const hide = () => dialog.current?.close();
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      onClose={onClosed}
+      onClick={(event) => {
+        if (event.target === dialog.current) {
+          hide();
+        }
+      }}
+      className="w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-left shadow-2xl backdrop:bg-black/70"
+    >
+      <ScoreCard row={row} lost={lost} sheet={sheet} titleId={titleId} onClose={hide} />
+    </dialog>
+  );
+}
+
 export default function ScoreMenu({ row, lost, ref }: { row: Row; lost: boolean; ref?: Ref<MenuHandle> }) {
   const t = useSection("table");
   const [open, setOpen] = useState(false);
@@ -135,16 +177,9 @@ export default function ScoreMenu({ row, lost, ref }: { row: Row; lost: boolean;
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const titleId = useId();
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, close, box);
-  useEffect(() => {
-    if (shown) {
-      dialog.current?.showModal();
-    }
-  }, [shown]);
   useEffect(() => {
     if (open) {
       menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
@@ -174,7 +209,6 @@ export default function ScoreMenu({ row, lost, ref }: { row: Row; lost: boolean;
     [close],
   );
   useImperativeHandle(ref, () => ({ view }), [view]);
-  const hide = () => dialog.current?.close();
   return (
     <div ref={box} className="relative flex shrink-0">
       <button
@@ -214,22 +248,14 @@ export default function ScoreMenu({ row, lost, ref }: { row: Row; lost: boolean;
         </div>
       )}
       {shown && (
-        <dialog
-          ref={dialog}
-          aria-labelledby={titleId}
-          onClose={() => {
+        <ScoreDialog
+          row={row}
+          lost={lost}
+          onClosed={() => {
             setShown(false);
             (opener.current ?? trigger.current)?.focus();
           }}
-          onClick={(event) => {
-            if (event.target === dialog.current) {
-              hide();
-            }
-          }}
-          className="w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-left shadow-2xl backdrop:bg-black/70"
-        >
-          <ScoreCard row={row} lost={lost} titleId={titleId} onClose={hide} />
-        </dialog>
+        />
       )}
     </div>
   );

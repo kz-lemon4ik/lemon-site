@@ -79,7 +79,9 @@
     "actions": "Действия со скором",
     "viewScore": "Открыть скор",
     "downloadReplay": "Скачать реплей",
-    "openMap": "Открыть на osu!",
+    "openMap": "Открыть карту",
+    "combo": "Комбо",
+    "todayValue": "{{value}} сегодня",
     "close": "Закрыть",
     "miss": "Промахи",
     "mappedBy": "маппер {{name}}",
@@ -366,6 +368,8 @@
       "fromReworks": "pp от реворков",
       "deleted": "удалён osu!",
       "overweighted": "переоценённая карта",
+      "without": "без неё: {{pp}}, {{day}}",
+      "lovedMap": "Loved-карта",
       "fromProfile": "из профиля osu!",
       "reworksTook": "Реворки отняли {{pp}} pp",
       "reworksGave": "Реворки дали {{pp}} pp",
@@ -416,6 +420,7 @@
       },
       "stars": {
         "lanes": "Вехи по звёздам",
+        "withLoved": "Вместе с Loved",
         "kinds": {
           "pass": "Пасс",
           "full_combo": "Фулл комбо",

@@ -1,8 +1,10 @@
-import { Fragment, useState, type PointerEvent } from "react";
+import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
 import Hint from "@/components/Hint";
 import Modes from "@/components/Modes";
+import { ScoreDialog } from "@/components/ScoreMenu";
+import SourceTicks from "@/components/SourceTicks";
 import type { History, HistoryFirst } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
@@ -15,6 +17,7 @@ import {
   cutStars,
   firstEstimate,
   gapOf,
+  hasLovedStars,
   historyNumbers,
   isPartial,
   lanesFrom,
@@ -24,7 +27,9 @@ import {
   netOf,
   playsArea,
   roughChange,
+  sheetOf,
   shownMonths,
+  starsOf,
   tickStep,
   yearTicks,
   type AccountRow,
@@ -33,6 +38,7 @@ import {
   type MilestoneCard,
   type MilestoneLane,
   type Ring,
+  type Sheet,
 } from "@/lib/milestones";
 import { useWidth } from "@/lib/width";
 
@@ -79,6 +85,50 @@ function ChartKey({ kind, label }: { kind: "line" | "plays" | "first" | "again";
       {label}
     </span>
   );
+}
+
+type Open = (play: HistoryFirst) => (() => void) | null;
+
+const OpenScore = createContext<(sheet: Sheet) => void>(() => undefined);
+
+function sentence(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}
+
+function useNotes(systems: History["systems"]) {
+  const t = useSection("profile");
+  const f = useFormat();
+  return (play: HistoryFirst) => {
+    const fair = play.details?.without;
+    return {
+      marks: [
+        play.deleted && t("milestones.deleted"),
+        play.overweighted && t("milestones.overweighted"),
+        play.details?.loved && t("milestones.lovedMap"),
+        play.from_profile && t("milestones.fromProfile"),
+        play.earlier && t("milestones.earlier", { day: f.day(play.earlier.time * 1000) }),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      without: fair
+        ? t("milestones.without", {
+            pp: `${approximateAt(systems, fair.time) ? "≈" : ""}${f.whole(fair.then)} pp`,
+            day: f.day(fair.time * 1000),
+          })
+        : "",
+      fair: fair?.title ?? "",
+    };
+  };
+}
+
+function useOpen(systems: History["systems"], stars: boolean): Open {
+  const notesOf = useNotes(systems);
+  const show = useContext(OpenScore);
+  return (play) => {
+    const { marks, without, fair } = notesOf(play);
+    const sheet = sheetOf(play, stars, [marks, [without, fair].filter(Boolean).join(" · ")].filter(Boolean).map(sentence));
+    return sheet && (() => show(sheet));
+  };
 }
 
 interface Spot {
@@ -138,6 +188,7 @@ function Chart({
   const t = useSection("profile");
   const f = useFormat();
   const [box, width] = useWidth<HTMLDivElement>(960);
+  const open = useOpen(history.systems, false);
   const [hover, setHover] = useState<History["points"][number] | null>(null);
   const [spot, setSpot] = useState<Spot | null>(null);
   const points = history.points;
@@ -214,6 +265,30 @@ function Chart({
       </>
     );
     const enter = play ? () => setSpot({ x: mark.x, y: mark.y, play }) : undefined;
+    const show = play && open(play);
+    if (play && show) {
+      return (
+        <g
+          role="button"
+          tabIndex={0}
+          aria-label={`${mark.milestone} pp: ${play.title} [${play.version}], ${f.day(play.time * 1000)}`}
+          className="cursor-pointer"
+          onClick={show}
+          onKeyDown={(event: KeyboardEvent) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              show();
+            }
+          }}
+          onPointerEnter={enter}
+          onPointerLeave={() => setSpot(null)}
+          onFocus={enter}
+          onBlur={() => setSpot(null)}
+        >
+          {shown}
+        </g>
+      );
+    }
     return play && play.beatmap_id > 0 ? (
       <a
         href={`https://osu.ppy.sh/beatmaps/${play.beatmap_id}`}
@@ -411,22 +486,26 @@ function PlayCard({
   stars: boolean;
   systems: History["systems"];
 }) {
-  const t = useSection("profile");
   const f = useFormat();
   const { play, ring } = card;
   const below = stars ? cutStars(play.now) < play.milestone : play.now + 0.5 < play.milestone;
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
-  const marks = [
-    play.deleted && t("milestones.deleted"),
-    play.overweighted && t("milestones.overweighted"),
-    play.from_profile && t("milestones.fromProfile"),
-    play.earlier && t("milestones.earlier", { day: f.day(play.earlier.time * 1000) }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const { marks, without, fair } = useNotes(systems)(play);
+  const open = useOpen(systems, stars)(play);
+  const aside = { paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined };
   return (
-    <li className="relative flex min-w-0 items-center gap-3 rounded-xl bg-row p-2.5">
+    <li
+      className={`relative flex min-w-0 items-center gap-3 rounded-xl bg-row p-2.5 transition-colors ${open ? "hover:bg-row-hover" : ""}`}
+    >
+      {open && (
+        <button
+          type="button"
+          aria-label={`${play.title} [${play.version}]`}
+          onClick={open}
+          className="absolute inset-0 z-[1] cursor-pointer rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-acc"
+        />
+      )}
       <span
         className={`h-14 w-14 shrink-0 overflow-hidden rounded-[10px] border-2 ${FRAMES[ring]}`}
       >
@@ -442,7 +521,7 @@ function PlayCard({
         )}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        {play.beatmap_id > 0 ? (
+        {!open && play.beatmap_id > 0 ? (
           <a
             href={`https://osu.ppy.sh/beatmaps/${play.beatmap_id}`}
             target="_blank"
@@ -470,11 +549,16 @@ function PlayCard({
           <span className={below ? "text-down" : "text-hero"}>{show(play.now)}</span>
         </span>
         {marks && (
-          <span
-            className="block truncate text-xs text-gold"
-            style={{ paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined }}
-          >
+          <span className="block truncate text-xs text-gold" style={aside}>
             {marks}
+          </span>
+        )}
+        {without && (
+          <span className="block text-xs text-meta">
+            <span className="block truncate">{without}</span>{" "}
+            <span className="block truncate" style={aside}>
+              {fair}
+            </span>
           </span>
         )}
       </span>
@@ -694,10 +778,11 @@ function hasStars(history: History): boolean {
   );
 }
 
-function StarsView({ history }: { history: ShownHistory }) {
+export function StarsView({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const [picked, setPicked] = useState<(typeof STAR_KINDS)[number]>("pass");
-  const stars = history.stars;
+  const [loved, setLoved] = useState(false);
+  const stars = starsOf(history, loved);
   if (!stars) {
     return null;
   }
@@ -732,6 +817,13 @@ function StarsView({ history }: { history: ShownHistory }) {
             id: entry,
             label: t(`milestones.stars.kinds.${entry}` as const),
           }))}
+        />
+      )}
+      {hasLovedStars(history) && (
+        <SourceTicks
+          options={[{ id: "loved", label: t("milestones.stars.withLoved") }]}
+          on={new Set(loved ? ["loved"] : [])}
+          toggle={() => setLoved(!loved)}
         />
       )}
       {kind && (
@@ -962,58 +1054,79 @@ export default function Milestones({ history }: { history: ShownHistory }) {
   const hasTotals = history.totals_then.length > 0;
   const hasAccount = hasTotals || history.reworks.length > 0;
   const starred = hasStars(history);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const opener = useRef<Element | null>(null);
+  const openScore = useCallback((next: Sheet) => {
+    opener.current = document.activeElement;
+    setSheet(next);
+  }, []);
   const shown: View =
     (view === "account" && hasAccount) || (view === "stars" && starred) ? view : "plays";
   return (
-    <div className="space-y-5 pt-4">
-      {(hasAccount || starred) && (
-        <Modes
-          value={shown}
-          onChange={setView}
-          label={t("milestones.views.label")}
-          options={[
-            { id: "plays" as const, label: t("milestones.views.plays") },
-            ...(hasAccount
-              ? [{ id: "account" as const, label: t("milestones.views.account") }]
-              : []),
-            ...(starred ? [{ id: "stars" as const, label: t("milestones.views.stars") }] : []),
-          ]}
+    <OpenScore.Provider value={openScore}>
+      <div className="space-y-5 pt-4">
+        {(hasAccount || starred) && (
+          <Modes
+            value={shown}
+            onChange={setView}
+            label={t("milestones.views.label")}
+            options={[
+              { id: "plays" as const, label: t("milestones.views.plays") },
+              ...(hasAccount
+                ? [{ id: "account" as const, label: t("milestones.views.account") }]
+                : []),
+              ...(starred ? [{ id: "stars" as const, label: t("milestones.views.stars") }] : []),
+            ]}
+          />
+        )}
+        {partial && (
+          <p className="text-sm text-gold">
+            {history.coverage?.late && history.coverage.first !== null
+              ? t("milestones.startsLate", { month: f.month(history.coverage.first * 1000) })
+              : t("milestones.someMissing")}
+          </p>
+        )}
+        <FadeIn show={shown}>
+          <div className="space-y-5">
+            {shown === "plays" && history.points.length >= 2 && (
+              <Chart
+                history={history}
+                firsts={history.firsts_then}
+                firstName={String}
+                again={history.regains ?? []}
+              />
+            )}
+            {shown !== "stars" && history.points.length >= 2 && <Stats history={history} />}
+            {shown === "account" && history.points.length >= 2 && hasTotals && (
+              <AccountView history={history} />
+            )}
+            {shown === "account" && !hasTotals && (
+              <p className="text-sm text-meta">{t("milestones.account.under")}</p>
+            )}
+            {shown === "plays" && lanes.length > 0 && (
+              <section aria-label={t("milestones.lanes")}>
+                <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
+                <Legend partial={partial} />
+              </section>
+            )}
+            {shown === "stars" && <StarsView history={history} />}
+            {shown === "account" && history.reworks.length > 0 && <Reworks history={history} />}
+          </div>
+        </FadeIn>
+      </div>
+      {sheet && (
+        <ScoreDialog
+          row={sheet.row}
+          sheet={sheet}
+          lost={false}
+          onClosed={() => {
+            setSheet(null);
+            if (opener.current instanceof HTMLElement || opener.current instanceof SVGElement) {
+              opener.current.focus();
+            }
+          }}
         />
       )}
-      {partial && (
-        <p className="text-sm text-gold">
-          {history.coverage?.late && history.coverage.first !== null
-            ? t("milestones.startsLate", { month: f.month(history.coverage.first * 1000) })
-            : t("milestones.someMissing")}
-        </p>
-      )}
-      <FadeIn show={shown}>
-        <div className="space-y-5">
-          {shown === "plays" && history.points.length >= 2 && (
-            <Chart
-              history={history}
-              firsts={history.firsts_then}
-              firstName={String}
-              again={history.regains ?? []}
-            />
-          )}
-          {shown !== "stars" && history.points.length >= 2 && <Stats history={history} />}
-          {shown === "account" && history.points.length >= 2 && hasTotals && (
-            <AccountView history={history} />
-          )}
-          {shown === "account" && !hasTotals && (
-            <p className="text-sm text-meta">{t("milestones.account.under")}</p>
-          )}
-          {shown === "plays" && lanes.length > 0 && (
-            <section aria-label={t("milestones.lanes")}>
-              <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
-              <Legend partial={partial} />
-            </section>
-          )}
-          {shown === "stars" && <StarsView history={history} />}
-          {shown === "account" && history.reworks.length > 0 && <Reworks history={history} />}
-        </div>
-      </FadeIn>
-    </div>
+    </OpenScore.Provider>
   );
 }

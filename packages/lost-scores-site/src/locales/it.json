@@ -79,7 +79,9 @@
     "actions": "Azioni del punteggio",
     "viewScore": "Vedi punteggio",
     "downloadReplay": "Scarica replay",
-    "openMap": "Apri su osu!",
+    "openMap": "Apri la mappa",
+    "combo": "Combo",
+    "todayValue": "{{value}} oggi",
     "close": "Chiudi",
     "miss": "Miss",
     "mappedBy": "mappata da {{name}}",
@@ -335,6 +337,8 @@
       "fromReworks": "pp dai rework",
       "deleted": "cancellato da osu!",
       "overweighted": "mappa sovrastimata",
+      "without": "senza: {{pp}}, {{day}}",
+      "lovedMap": "mappa Loved",
       "fromProfile": "dal profilo osu!",
       "reworksTook": "I rework hanno tolto {{pp}} pp",
       "reworksGave": "I rework hanno dato {{pp}} pp",
@@ -373,6 +377,7 @@
       },
       "stars": {
         "lanes": "Traguardi per difficoltà in stelle",
+        "withLoved": "Con le Loved",
         "kinds": {
           "pass": "Pass",
           "full_combo": "Full combo",

@@ -136,7 +136,7 @@ export const html = lostHtml + "|||" + page(<ScoreTable kind="potential" rows={[
   assert.match(text, / 1 .*Granat.* 2 .*Sendan Life/);
   assert.doesNotMatch(text, /#1/);
   assert.match(lostTable, /title="View score"/);
-  assert.match(lostTable, /aria-label="Open on osu!"/);
+  assert.match(lostTable, /aria-label="Open map"/);
   assert.match(text, /−83\.2 pp/);
   assert.match(textOf(top), /practice/);
 });
@@ -186,6 +186,92 @@ export const html = page(<Milestones history={shownHistory(page_)!} />) + "|||" 
   assert.match(late, /≈8,479/);
   assert.match(late, /2015/);
   assert.match(holes, /Replays of some months are missing/);
+});
+
+const details = (extra = {}) => ({
+  artist: "Artist",
+  creator: "Mapper",
+  accuracy: 98.65,
+  hits: { n300: 500, n100: 5, n50: 2, misses: 1 },
+  max_combo: 1700,
+  score: 4_100_000,
+  grade: "S",
+  score_page: "osu/4973600436",
+  ...extra,
+});
+
+test("a milestone opens its score and names the first play without overweighted maps", async () => {
+  const without = play(500, 1_536_364_800, { then: 503, title: "Another Song" });
+  const known = {
+    ...history,
+    firsts_then: [play(500, 1_590_000_000, { overweighted: true, details: details({ without }) })],
+    firsts_now: [],
+    regains: [play(400, 1_700_000_000)],
+  };
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
+  assert.match(html, /<button[^>]*aria-label="Song 500 \[Expert\]"/);
+  assert.doesNotMatch(html, /href="https:\/\/osu\.ppy\.sh\/beatmaps\/500"/);
+  assert.match(html, /<a[^>]*href="https:\/\/osu\.ppy\.sh\/beatmaps\/400"[^>]*>Song 400<\/a>/);
+  assert.match(html, /<g role="button"[^>]*aria-label="500 pp: Song 500 \[Expert\]/);
+  assert.match(textOf(html), /without it: ≈503 pp, 8 Sept? 2018 Another Song/);
+});
+
+test("the score of a milestone shows its play with links to the score and the map", async () => {
+  const shown = play(500, 1_590_000_000, { mods: "HDDT", details: details({ loved: true }) });
+  const html = await render(`${providers}
+import { ScoreCard } from "@/components/ScoreMenu";
+import { sheetOf } from "@/lib/milestones";
+const play = ${JSON.stringify(shown)};
+const card = (sheet) => page(<ScoreCard row={sheet.row} sheet={sheet} lost={false} titleId="t" onClose={() => undefined} />);
+export const html = [
+  card(sheetOf(play, false, [])),
+  card(sheetOf({ ...play, then: 8.256, now: 8.6, beatmap_id: 0, details: { ...play.details, score_page: undefined, loved: false } }, true, ["overweighted map"])),
+  String(sheetOf({ ...play, details: undefined }, false, [])),
+].join("|||");`);
+  const [pp, stars, old] = html.split("|||");
+  const text = textOf(pp);
+  for (const words of ["Song 500", "by Artist · mapped by Mapper", "Expert", "4,100,000", "98.65%", "1,700x", "Loved", "200 pp today"]) {
+    assert.ok(text.includes(words), words);
+  }
+  assert.match(text, /527 pp/);
+  assert.match(pp, /href="https:\/\/osu\.ppy\.sh\/scores\/osu\/4973600436"[^>]*>.*View score/);
+  assert.match(pp, /href="https:\/\/osu\.ppy\.sh\/beatmaps\/500"[^>]*>.*Open map/);
+  assert.match(textOf(stars), /8\.25 ★/);
+  assert.match(textOf(stars), /8\.60★ today/);
+  assert.match(textOf(stars), /overweighted map/);
+  assert.doesNotMatch(stars, /osu\.ppy\.sh\/scores/);
+  assert.doesNotMatch(textOf(stars), /Loved|Unknown status/);
+  assert.equal(old, "null");
+});
+
+test("stars can count Loved plays only when the scan has them", async () => {
+  const star = (milestone, extra) => play(milestone, 1_590_000_000, { then: milestone + 0.2, now: milestone + 0.3, ...extra });
+  const side = (...pass) => ({ pass, full_combo: [], perfect: [] });
+  const plain = { ...history, stars: { then: side(star(7)), now: side(star(7)) } };
+  const loved = star(8, { details: details({ loved: true }) });
+  const both = { ...plain, stars: { ...plain.stars, then_loved: side(star(7), loved), now_loved: side(star(7), loved) } };
+  const html = await render(`${providers}
+import { StarsView } from "@/components/Milestones";
+import { starsOf } from "@/lib/milestones";
+const plain = ${JSON.stringify(plain)};
+const both = ${JSON.stringify(both)};
+const levels = (history, loved) => starsOf(history, loved).then.pass.map((play) => play.milestone).join(",");
+export const html = [page(<StarsView history={plain} />), page(<StarsView history={both} />), levels(plain, true), levels(both, false), levels(both, true)].join("|||");`);
+  const [without, withLoved, plainLevels, off, on] = html.split("|||");
+  assert.doesNotMatch(textOf(without), /With Loved/);
+  assert.match(textOf(withLoved), /With Loved/);
+  assert.match(withLoved, /role="checkbox" aria-checked="false"/);
+  assert.deepEqual([plainLevels, off, on], ["7", "7", "7,8"]);
+});
+
+test("a play on a Loved map says so on its card", async () => {
+  const known = { ...history, firsts_then: [play(500, 1_590_000_000, { details: details({ loved: true }) })], regains: [] };
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
+  assert.match(textOf(html), /Loved map/);
 });
 
 test("the home page shows the window of this version in both themes", async () => {

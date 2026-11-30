@@ -1,4 +1,4 @@
-import type { Coverage, History, HistoryFirst, ScanPage } from "@/lib/api";
+import type { Coverage, History, HistoryFirst, LostScore, ScanPage, StarFirsts } from "@/lib/api";
 
 export type Ring = "first" | "again" | "today";
 
@@ -82,6 +82,66 @@ export function lanesFrom(
     }
     return { milestone, cards, held: today !== undefined };
   });
+}
+
+export interface Sheet {
+  row: LostScore;
+  stars: boolean;
+  then: number;
+  now: number;
+  combo: number;
+  page: string | null;
+  notes: string[];
+}
+
+export function sheetOf(play: HistoryFirst, stars: boolean, notes: string[]): Sheet | null {
+  const details = play.details;
+  if (!details) {
+    return null;
+  }
+  return {
+    row: {
+      replay: null,
+      pp: play.then,
+      kept_pp: null,
+      score: details.score,
+      kept_score: null,
+      beatmap_id: play.beatmap_id || null,
+      beatmapset_id: play.beatmapset_id || null,
+      artist: details.artist,
+      title: play.title,
+      creator: details.creator,
+      version: play.version,
+      mods: play.mods?.match(/.{2}/g) ?? [],
+      accuracy: details.accuracy,
+      count100: details.hits.n100,
+      count50: details.hits.n50,
+      countMiss: details.hits.misses,
+      rank: details.grade,
+      status: details.loved ? "loved" : null,
+      score_time: new Date(play.time * 1000).toISOString(),
+    },
+    stars,
+    then: play.then,
+    now: play.now,
+    combo: details.max_combo,
+    page: details.score_page ?? null,
+    notes,
+  };
+}
+
+export function hasLovedStars(history: History): boolean {
+  return !!history.stars?.then_loved && !!history.stars.now_loved;
+}
+
+export function starsOf(history: History, loved: boolean): { then: StarFirsts; now: StarFirsts } | null {
+  const stars = history.stars;
+  if (!stars) {
+    return null;
+  }
+  return loved && stars.then_loved && stars.now_loved
+    ? { then: stars.then_loved, now: stars.now_loved }
+    : { then: stars.then, now: stars.now };
 }
 
 export function cutStars(value: number): number {
