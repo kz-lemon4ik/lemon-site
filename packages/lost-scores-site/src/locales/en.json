@@ -88,8 +88,6 @@
     "played": "Played {{date}}",
     "keptBy": "osu! kept a play with a score of {{score}} and {{pp}}",
     "status": {
-      "lost": "Lost play",
-      "lostLoved": "Lost play on a Loved map: osu! gives no pp there, so the loss counts as if it did",
       "ranked": "Ranked",
       "approved": "Approved",
       "qualified": "Qualified",
@@ -100,7 +98,8 @@
       "unknown": "Unknown status"
     },
     "weightHint": "weighted {{percent}}% → {{pp}} pp",
-    "practice": "practice"
+    "practice": "practice",
+    "lovedLoss": "osu! gives no pp on Loved maps, so the loss counts as if it did"
   },
   "chart": {
     "title": "pp across your scans",
@@ -334,6 +333,9 @@
     "nothingTitle": "Nothing published yet",
     "gone": "It was deleted or replaced by newer scans.",
     "nothing": "Scan in the program after logging in, and your scans appear here and in the Hall of Copium.",
+    "statuses": "Maps of lost plays",
+    "nothingTicked": "Nothing is ticked",
+    "nothingTickedText": "Tick a map status above to see its lost plays.",
     "noLostTitle": "No lost plays",
     "noLost": "This scan found no plays that a higher score replaced.",
     "loading": "Loading…",
@@ -453,10 +455,10 @@
         "practice": "Practice"
       },
       "empty": "Pick at least one kind of plays.",
-      "count": "Count:",
       "practiceAbout": "What are practice plays?",
       "practiceHint": "Plays on unranked maps made for training: their difficulty names say practice, training, warm-up, stamina, tapping or test.",
       "topAbout": "What is the Potential Top?",
+      "lostTopHint": "Your top 200 as if the lost plays counted. Like on osu!, each next play weighs 5% less.",
       "topHint": "Your top 200 as if the plays you tick counted. Like on osu!, each next play weighs 5% less."
     },
     "summary": {

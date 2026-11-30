@@ -6,15 +6,16 @@ export default function SourceTicks<T extends string>({
   options,
   on,
   toggle,
+  label,
 }: {
   options: { id: T; label: string }[];
   on: ReadonlySet<T>;
   toggle: (id: T) => void;
+  label?: string;
 }) {
   const t = useSection("profile");
   return (
-    <div role="group" aria-label={t("tool.sources")} className="flex flex-wrap items-center gap-x-1 gap-y-1 rounded-xl bg-row px-4 py-3 text-sm">
-      <span className="pr-1 text-meta">{t("tool.count")}</span>
+    <div role="group" aria-label={label ?? t("tool.sources")} className="flex flex-wrap items-center gap-x-1 gap-y-1 rounded-xl bg-row px-4 py-3 text-sm">
       {options.map((option) => (
         <span key={option.id} className="inline-flex items-center">
           <button

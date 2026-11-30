@@ -88,8 +88,6 @@
     "played": "Giocato il {{date}}",
     "keptBy": "osu! ha tenuto un play con un punteggio di {{score}} e {{pp}}",
     "status": {
-      "lost": "Play perso",
-      "lostLoved": "Play perso su una mappa Loved: osu! non dà pp lì, la perdita è calcolata come se li desse",
       "ranked": "Classificata",
       "approved": "Approvata",
       "qualified": "Qualificata",
@@ -100,7 +98,8 @@
       "unknown": "Stato sconosciuto"
     },
     "weightHint": "peso {{percent}}% → {{pp}} pp",
-    "practice": "practice"
+    "practice": "practice",
+    "lovedLoss": "osu! non dà pp sulle mappe Loved, la perdita è calcolata come se li desse"
   },
   "chart": {
     "title": "pp nelle tue scansioni",
@@ -303,6 +302,9 @@
     "goneTitle": "Questa scansione non c'è più",
     "nothingTitle": "Ancora niente di pubblicato",
     "gone": "È stata eliminata o sostituita da scansioni più recenti.",
+    "statuses": "Mappe dei punteggi persi",
+    "nothingTicked": "Niente di selezionato",
+    "nothingTickedText": "Seleziona sopra uno stato delle mappe per vederne i punteggi persi.",
     "noLostTitle": "Nessun play perso",
     "noLost": "Questa scansione non ha trovato play sostituiti da uno con un punteggio più alto.",
     "loading": "Caricamento…",
@@ -424,10 +426,10 @@
         "practice": "Practice"
       },
       "empty": "Scegli almeno un tipo di play.",
-      "count": "Conta:",
       "practiceAbout": "Cosa sono i play practice?",
       "practiceHint": "Play su mappe unranked fatte per allenarsi: nel nome della difficoltà c'è practice, training, warm-up, stamina, tapping o test.",
       "topAbout": "Cos'è la Potential Top?",
+      "lostTopHint": "La tua top 200 come se i punteggi persi contassero. Come su osu!, ogni punteggio successivo pesa il 5% in meno.",
       "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
     },
     "summary": {

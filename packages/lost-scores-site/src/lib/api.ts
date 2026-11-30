@@ -54,6 +54,7 @@ export interface ScanPage {
     biggest_gap?: number | null;
     oldest_played?: string | null;
     unranked_gain?: number | null;
+    lost_by_status?: Record<LostStatus, number>;
   };
   lost_scores: LostScore[];
   total_count: number;
@@ -202,7 +203,12 @@ export interface PageQuery {
   potential?: boolean;
   extras?: boolean;
   gap?: boolean;
+  statuses?: readonly LostStatus[];
 }
+
+export const LOST_STATUSES = ["ranked", "loved", "unranked"] as const;
+
+export type LostStatus = (typeof LOST_STATUSES)[number];
 
 export interface PotentialRow extends LostScore {
   place: number | null;
@@ -287,9 +293,9 @@ async function remove(path: string): Promise<void> {
   }
 }
 
-function page({ offset, limit, potential = false, extras = false, gap = false }: PageQuery): string {
+export function pageQuery({ offset, limit, potential = false, extras = false, gap = false, statuses = LOST_STATUSES }: PageQuery): string {
   const wanted = [potential ? "potential" : "", extras ? "extras" : ""].filter(Boolean).join(",");
-  return `offset=${offset}&limit=${limit}${wanted ? `&with=${wanted}` : ""}${gap ? "&sort=gap" : ""}`;
+  return `offset=${offset}&limit=${limit}${wanted ? `&with=${wanted}` : ""}${gap ? "&sort=gap" : ""}${statuses.length < LOST_STATUSES.length ? `&status=${LOST_STATUSES.filter((status) => statuses.includes(status)).join(",")}` : ""}`;
 }
 
 export interface AdminRow {
@@ -395,10 +401,10 @@ export const api = {
   notable: (signal?: AbortSignal) => shared<Hall>("/api/submissions/list?notable=1", signal),
   plays: (offset: number, limit: number, replay: boolean, signal?: AbortSignal) =>
     shared<Plays>(`/api/plays?offset=${offset}&limit=${limit}${replay ? "&replay=1" : ""}`, signal),
-  player: (id: string, query: PageQuery, signal?: AbortSignal) => get<ScanPage>(`/api/submissions/${encodeURIComponent(id)}?${page(query)}`, signal),
+  player: (id: string, query: PageQuery, signal?: AbortSignal) => get<ScanPage>(`/api/submissions/${encodeURIComponent(id)}?${pageQuery(query)}`, signal),
   progress: (osuId: number, offset: number, limit: number, signal?: AbortSignal) =>
     get<Progress>(`/api/v1/progress/${osuId}?offset=${offset}&limit=${limit}`, signal),
-  scan: (id: string, query: PageQuery, signal?: AbortSignal) => get<ScanPage>(`/api/submission/${encodeURIComponent(id)}?${page(query)}`, signal),
+  scan: (id: string, query: PageQuery, signal?: AbortSignal) => get<ScanPage>(`/api/submission/${encodeURIComponent(id)}?${pageQuery(query)}`, signal),
   me: (signal?: AbortSignal) => get<Me>("/api/user/me", signal),
   ownScans: (signal?: AbortSignal) => get<OwnScan[]>("/api/user/submissions", signal),
   unpublishOwn: (id: string) => post<{ id: string; visibility: string }>(`/api/user/submissions/${encodeURIComponent(id)}/unpublish`),

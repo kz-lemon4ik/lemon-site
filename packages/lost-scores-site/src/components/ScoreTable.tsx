@@ -41,10 +41,12 @@ function keptText(score: Pick<LostScore, "kept_pp" | "counted_pp">, t: Text, f: 
   return t(countedNow(score) ? "countedPp" : "keptPp", { pp: `${f.tenths(counted)} pp` });
 }
 
-function Gap({ score, t, f }: { score: LostScore; t: Text; f: Format }) {
+function Gap({ score, lost = false, hint, t, f }: { score: LostScore; lost?: boolean; hint?: string; t: Text; f: Format }) {
   const gap = lostGap(score);
+  const loved = score.status === "loved" ? t("lovedLoss") : "";
+  const about = [hint, keptText(score, t, f), loved].filter(Boolean).join(" · ");
   return (
-    <PpBox pp={score.pp} lost={false} hint={keptText(score, t, f) ?? undefined}>
+    <PpBox pp={score.pp} lost={lost} hint={about || undefined}>
       {gap !== null && gap > 0 && (
         <span title={t("lostOnMap", { pp: `${f.tenths(gap)} pp` })} className="flex items-center gap-1 text-xs font-medium tabular-nums text-down">
           <TrendingDown aria-hidden size={12} />−{f.tenths(gap)} pp
@@ -94,7 +96,6 @@ function Row({
   const top = kind === "potential" ? (score as PotentialRow) : null;
   const play = kind === "plays" ? (score as PlayRow) : null;
   const lost = top?.lost ?? false;
-  const lostStatus = lost || (kind !== "potential" && score.status === "loved");
   const accuracy = score.accuracy !== null ? f.accuracy(score.accuracy) : "";
   const map = mapUrl(score.beatmap_id);
   const title = score.title ?? t("unknown");
@@ -129,7 +130,7 @@ function Row({
   let sub: ReactNode = keptCaption;
   if (top) {
     extra = top.weighted !== null && <span className="font-semibold text-lbl">{Math.round(top.weighted)}pp</span>;
-    sub = top.weight !== null && t("weighted", { percent: Math.round(top.weight * 100) });
+    sub = lost && gap !== null && gap > 0 ? <Loss gap={gap} t={t} f={f} /> : top.weight !== null && t("weighted", { percent: Math.round(top.weight * 100) });
   }
   return (
     <motion.li layout={moving ? "position" : false} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="group">
@@ -155,7 +156,7 @@ function Row({
           )
         }
         mods={score.mods}
-        status={<StatusIcon status={score.status} lost={lostStatus} />}
+        status={<StatusIcon status={score.status} />}
         pp={score.pp}
         lost={lost}
         menu={<ScoreMenu ref={phone} row={score} lost={shownAsLost} />}
@@ -170,7 +171,7 @@ function Row({
           {(top || kind === "lost") && (
             <span className="text-right text-sm font-semibold tabular-nums text-muted">{top ? (top.place ?? "") : (place ?? "")}</span>
           )}
-          <StatusIcon status={score.status} lost={lostStatus} />
+          <StatusIcon status={score.status} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
             <p className="flex min-w-0 items-baseline gap-2">
@@ -199,7 +200,15 @@ function Row({
             <Mods mods={score.mods} />
           </span>
           <span className="text-right text-sm font-medium tabular-nums text-lbl">{accuracy}</span>
-          {top ? (
+          {top && lost ? (
+            <Gap
+              score={score}
+              lost
+              hint={top.weight !== null && top.weighted !== null ? t("weightHint", { percent: Math.round(top.weight * 100), pp: f.tenths(top.weighted) }) : undefined}
+              t={t}
+              f={f}
+            />
+          ) : top ? (
             <PpBox
               pp={score.pp}
               lost={lost}

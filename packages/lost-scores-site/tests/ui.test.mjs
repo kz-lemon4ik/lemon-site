@@ -274,6 +274,81 @@ export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
   assert.match(textOf(html), /Loved map/);
 });
 
+test("the mark of a play is always the status of its map and the loss stands under its pp", async () => {
+  const html = await render(`${providers}
+import ScoreTable from "@/components/ScoreTable";
+const row = ${JSON.stringify(lost("Granat"))};
+const top = { ...row, place: 1, weight: 1, weighted: 415, lost: true };
+export const html = [
+  page(<ScoreTable kind="lost" rows={[{ ...row, status: "loved" }]} />),
+  page(<ScoreTable kind="potential" rows={[top]} />),
+  page(<ScoreTable kind="potential" rows={[{ ...top, lost: false, kept_pp: null }]} />),
+].join("|||");`);
+  const [loved, lostTop, plain] = html.split("|||");
+  assert.match(loved, /aria-label="Loved"/);
+  assert.doesNotMatch(loved, /aria-label="Lost play/);
+  assert.match(loved, /osu! gives no pp on Loved maps, so the loss counts as if it did/);
+  assert.equal(lostTop.match(/aria-label="Ranked"/g)?.length, 2);
+  assert.doesNotMatch(lostTop, /aria-label="Lost play/);
+  assert.equal(textOf(lostTop).match(/−83\.2 pp/g)?.length, 2);
+  assert.doesNotMatch(textOf(plain), /−83\.2 pp/);
+});
+
+test("lost plays can be picked by status only when there is more than one", async () => {
+  const html = await render(`${providers}
+import StatusTicks from "@/components/StatusTicks";
+const all = new Set(["ranked", "loved", "unranked"]);
+const ticks = (counts, on = all) => page(<StatusTicks counts={counts} on={on} toggle={() => undefined} />);
+export const html = [
+  ticks({ ranked: 237, loved: 35, unranked: 65 }),
+  ticks({ ranked: 237, loved: 0, unranked: 65 }, new Set(["ranked"])),
+  ticks({ ranked: 237, loved: 0, unranked: 0 }),
+  ticks(undefined),
+].join("|||");`);
+  const [three, two, one, old] = html.split("|||");
+  assert.match(textOf(three), /Ranked · 237 .*Loved · 35 .*Unranked · 65/);
+  assert.equal(three.match(/aria-checked="true"/g)?.length, 3);
+  assert.doesNotMatch(textOf(two), /Loved/);
+  assert.equal(two.match(/aria-checked="false"/g)?.length, 1);
+  assert.equal(one, "");
+  assert.equal(old, "");
+});
+
+test("a page of lost plays asks for the ticked statuses only", async () => {
+  const html = await render(`
+import { pageQuery } from "@/lib/api";
+export const html = [
+  pageQuery({ offset: 0, limit: 50 }),
+  pageQuery({ offset: 0, limit: 50, statuses: ["loved", "ranked"], gap: true }),
+  pageQuery({ offset: 0, limit: 50, statuses: [] }),
+  pageQuery({ offset: 0, limit: 50, statuses: ["unranked", "ranked", "loved"] }),
+].join("|||");`);
+  assert.deepEqual(html.split("|||"), [
+    "offset=0&limit=50",
+    "offset=0&limit=50&sort=gap&status=ranked,loved",
+    "offset=0&limit=50&status=",
+    "offset=0&limit=50",
+  ]);
+});
+
+test("a player without lost plays has no fix bar", async () => {
+  const html = await render(`${providers}
+import { FixBar } from "@/components/Progress";
+export const html = page(<FixBar progress={{ total: 0, fixed: 0, later: 0, medals: [], fixes: [], fixes_total: 0 }} />);`);
+  assert.equal(html, "");
+});
+
+test("the Potential Top of Lost scores has no ticks and loads its plays as they were sent", async () => {
+  const html = await render(`${providers}
+import { LostTop } from "@/components/LostTop";
+const row = { ...${JSON.stringify(lost("Granat"))}, place: 1, weight: 1, weighted: 415, lost: true };
+export const html = page(<LostTop rows={[row, { ...row, title: "Second", place: 2, lost: false }]} />) + "|||" + page(<LostTop rows={[]} />);`);
+  const [full, empty] = html.split("|||");
+  assert.doesNotMatch(full, /role="checkbox"/);
+  assert.match(textOf(full), /Granat.*Second/);
+  assert.match(textOf(empty), /No Potential Top/);
+});
+
 test("the home page shows the window of this version in both themes", async () => {
   const dark = await render(`${providers}
 import Home from "@/pages/Home";

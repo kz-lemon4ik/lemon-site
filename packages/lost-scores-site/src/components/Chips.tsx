@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronsUp, ExternalLink, Heart, HelpCircle, Hourglass, TrendingDown } from "lucide-react";
+import { CheckCircle2, ChevronsUp, ExternalLink, Heart, HelpCircle, Hourglass } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useSection, type SectionKey } from "@/lib/i18n";
@@ -106,29 +106,23 @@ export function MapLink({ map }: { map: string | null }) {
 
 const STATUSES = new Set(["ranked", "approved", "qualified", "loved", "pending", "wip", "graveyard"]);
 
-function statusName(status: string | null, lost: boolean): string {
-  if (lost) {
-    return status === "loved" ? "lostLoved" : "lost";
-  }
+function statusName(status: string | null): string {
   return status && STATUSES.has(status) ? status : "unknown";
 }
 
 function StatusGlyph({ name }: { name: string }) {
-  if (name === "lost") {
-    return <TrendingDown aria-hidden size={19} strokeWidth={2.6} className="text-down" />;
-  }
   if (name === "ranked" || name === "approved") {
     return <ChevronsUp aria-hidden size={19} strokeWidth={2.6} className="text-ranked" />;
   }
-  if (name === "loved" || name === "lostLoved") {
+  if (name === "loved") {
     return <Heart aria-hidden size={16} fill="currentColor" className="text-loved" />;
   }
   return <HelpCircle aria-hidden size={17} className="text-meta" />;
 }
 
-export function StatusIcon({ status, lost = false }: { status: string | null; lost?: boolean }) {
+export function StatusIcon({ status }: { status: string | null }) {
   const t = useSection("table");
-  const name = statusName(status, lost);
+  const name = statusName(status);
   const label = t(`status.${name}` as SectionKey<"table">);
   return (
     <span role="img" aria-label={label} title={label} className="grid place-items-center">
@@ -139,7 +133,7 @@ export function StatusIcon({ status, lost = false }: { status: string | null; lo
 
 export function StatusLabel({ status }: { status: string | null }) {
   const t = useSection("table");
-  const name = statusName(status, false);
+  const name = statusName(status);
   return (
     <span className="inline-flex items-center gap-1.5 text-meta">
       <StatusGlyph name={name} />

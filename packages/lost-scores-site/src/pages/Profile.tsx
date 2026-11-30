@@ -9,16 +9,17 @@ import FixedTable from "@/components/FixedTable";
 import Hint from "@/components/Hint";
 import Milestones from "@/components/Milestones";
 import Modes from "@/components/Modes";
-import TopTool from "@/components/TopTool";
 import UnrankedPp from "@/components/UnrankedPp";
 import { Cover, PageShell, Sheet } from "@/components/Layout";
 import ScansChart from "@/components/ScansChart";
 import ModeSwitch from "@/components/ModeSwitch";
 import { FixBar } from "@/components/Progress";
+import { LostTop } from "@/components/LostTop";
 import ScoreTable from "@/components/ScoreTable";
+import StatusTicks from "@/components/StatusTicks";
 import { Message, Rows } from "@/components/States";
 import Tabs from "@/components/Tabs";
-import { ApiError, LOGIN_URL, api, type ExtraRow, type Fix, type LostScore, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
+import { api, ApiError, type ExtraRow, type Fix, LOGIN_URL, LOST_STATUSES, type LostScore, type LostStatus, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
 import { asLost } from "@/lib/combined";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
@@ -48,6 +49,10 @@ type Top = { status: "idle" } | { status: "loading" } | ({ status: "ready" } & F
 type View = "lost" | "milestones" | "unranked" | "scans";
 
 type LostMode = "lost" | "top" | "fixed";
+
+function statusesOf(picked: string): LostStatus[] {
+  return LOST_STATUSES.filter((status) => picked.split(",").includes(status));
+}
 
 function isOwner(me: Me | null, id: string): me is Me {
   return me !== null && (String(me.id) === id || me.username.toLowerCase() === id.toLowerCase());
@@ -213,6 +218,10 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   const pages = useRef(new Map<string, ScanPage>());
   const topRequest = useRef<Promise<Found> | null>(null);
   const gap = sort === "gap";
+  const [statuses, setStatuses] = useState<ReadonlySet<LostStatus>>(() => new Set(LOST_STATUSES));
+  const picked = LOST_STATUSES.filter((status) => statuses.has(status)).join(",");
+  const toggleStatus = (status: LostStatus) =>
+    setStatuses((current) => new Set(LOST_STATUSES.filter((each) => current.has(each) !== (each === status))));
 
   const fetchTop = useCallback(() => {
     if (!topRequest.current) {
@@ -232,7 +241,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   }, [id, scan]);
 
   useEffect(() => {
-    const keyOf = (sorted: boolean) => `${version}:${sorted ? "gap" : "pp"}`;
+    const keyOf = (sorted: boolean) => `${version}:${sorted ? "gap" : "pp"}:${picked}`;
     const show = (page: ScanPage) => {
       const apply = () => setLoad({ status: "ready", page, rows: page.lost_scores });
       if (shown.current) {
@@ -249,7 +258,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     }
     const controller = new AbortController();
     const ask = (sorted: boolean) => {
-      const query = { offset: 0, limit: PAGE, gap: sorted };
+      const query = { offset: 0, limit: PAGE, gap: sorted, statuses: statusesOf(picked) };
       return scan ? api.scan(scan, query, controller.signal) : api.player(id, query, controller.signal);
     };
     track(ask(gap)).then(
@@ -270,7 +279,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
       },
     );
     return () => controller.abort();
-  }, [id, scan, gap, version]);
+  }, [id, scan, gap, version, picked]);
 
   useEffect(() => {
     if (!owner) {
@@ -373,7 +382,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
       });
   };
   const tracked = latest && typeof progress === "object" ? progress : null;
-  const banded = latest && progress !== "failed";
+  const banded = latest && progress !== "failed" && tracked?.total !== 0;
 
   const showMore = async () => {
     if (load.status !== "ready") {
@@ -382,7 +391,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     setMore("loading");
     try {
       const offset = load.rows.length;
-      const query = { offset, limit: PAGE, gap };
+      const query = { offset, limit: PAGE, gap, statuses: statusesOf(picked) };
       const next = await track(scan ? api.scan(scan, query) : api.player(id, query));
       setLoad({ status: "ready", page: load.page, rows: [...load.rows, ...next.lost_scores] });
       setMore("idle");
@@ -403,10 +412,10 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   }
   tabs.push({ id: "lost", label: t("tool.lostTab") });
   const lostModes: { id: LostMode; label: string }[] = [
-    { id: "lost", label: page ? `${t("tool.lostPlays")} · ${f.whole(page.total_count)}` : t("tool.lostPlays") },
+    { id: "lost", label: page ? `${t("tool.lostPlays")} · ${f.whole(page.summary_stats.lost_scores_total)}` : t("tool.lostPlays") },
   ];
   if (page) {
-    lostModes.push({ id: "top", label: t("tool.top") });
+    lostModes.push({ id: "top", label: top.status === "ready" && top.rows.length > 0 ? `${t("tool.top")} · ${f.whole(top.rows.length)}` : t("tool.top") });
   }
   if (banded) {
     lostModes.push({ id: "fixed", label: tracked ? `${fixedText("tabFixed")} · ${f.whole(tracked.fixed)}` : fixedText("tabFixed") });
@@ -503,7 +512,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           <FadeIn show={currentView}>
             <div className="flex items-center gap-2 pt-4">
               <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
-              {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.topHint")} />}
+              {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.lostTopHint")} />}
             </div>
           </FadeIn>
         )}
@@ -535,17 +544,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           {currentView === "lost" &&
             lostMode === "top" &&
             page &&
-            (top.status === "ready" && top.online.length > 0 ? (
-              <TopTool
-                online={top.online}
-                lost={lostPool}
-                extras={top.extras}
-                currentPp={page.summary_stats.current_pp}
-                initial={["ranked", "lost"]}
-              />
-            ) : (
-              <PotentialTop top={top} retry={loadTop} t={t} />
-            ))}
+            (top.status === "ready" ? <LostTop rows={top.rows} /> : <PotentialTop top={top} retry={loadTop} t={t} />)}
           {currentView === "unranked" &&
             extrasCount > 0 &&
             page &&
@@ -579,7 +578,10 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
               )}
               {load.status === "ready" && (
                 <>
-                  {load.rows.length === 0 ? (
+                  <StatusTicks counts={load.page.summary_stats.lost_by_status} on={statuses} toggle={toggleStatus} />
+                  {load.rows.length === 0 && statuses.size < LOST_STATUSES.length ? (
+                    <Message title={t("nothingTicked")}>{t("nothingTickedText")}</Message>
+                  ) : load.rows.length === 0 ? (
                     <Message title={t("noLostTitle")}>{t("noLost")}</Message>
                   ) : (
                     <ScoreTable

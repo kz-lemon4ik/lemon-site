@@ -6,6 +6,9 @@ import { useSection } from "@/lib/i18n";
 export function FixBar({ progress }: { progress: Progress }) {
   const t = useSection("progress");
   const f = useFormat();
+  if (progress.total === 0) {
+    return null;
+  }
   const share = progress.total > 0 ? progress.fixed / progress.total : 0;
   const percent = progress.total > 0 ? Math.floor((progress.fixed * 100) / progress.total) : 0;
   return (
