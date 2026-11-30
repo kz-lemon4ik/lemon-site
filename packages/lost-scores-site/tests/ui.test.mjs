@@ -147,10 +147,9 @@ import ShareBadge from "@/components/ShareBadge";
 export const html = page(<ShareBadge page={${JSON.stringify(scanPage)}} />);`);
   const text = textOf(html);
   assert.match(text, /SamplePlayer/);
-  assert.match(text, /#18,114 · 8,479 pp/);
-  for (const words of ["lost pp 54.2", "pp from reworks ≈−600", "peak pp 8,479", "if Loved counted +221"]) {
-    assert.ok(text.includes(words), words);
-  }
+  assert.match(text, /#18,114 · 8,479 pp · peak 8,479/);
+  assert.match(text, /pp from reworks ≈−600 if Loved counted \+221 lost pp −54\.2/);
+  assert.doesNotMatch(text, /peak pp/);
   assert.doesNotMatch(text, /→/);
 });
 

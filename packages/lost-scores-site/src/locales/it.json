@@ -434,6 +434,7 @@
     },
     "summary": {
       "lost": "pp persi",
+      "peak": "massimo {{pp}}",
       "unranked": "se i Loved contassero"
     }
   },

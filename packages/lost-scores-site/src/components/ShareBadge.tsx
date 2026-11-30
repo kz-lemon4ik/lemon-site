@@ -34,7 +34,10 @@ export default function ShareBadge({ page }: { page: ScanPage }) {
               <span className="font-normal text-meta">·</span>
             </>
           )}
-          <span className="min-w-0 flex-1 truncate">{summary.pp} pp</span>
+          <span className="min-w-0 flex-1 truncate">
+            {summary.pp} pp
+            {summary.peak && <span className="text-meta"> · {t("summary.peak", { pp: summary.peak })}</span>}
+          </span>
           {date && <span className="text-[2.4cqw] font-normal text-meta">{date}</span>}
         </div>
         <dl className="mt-[1.6cqw] flex gap-[4.6cqw]">

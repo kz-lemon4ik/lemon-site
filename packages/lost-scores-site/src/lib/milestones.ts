@@ -438,8 +438,8 @@ export function gapOf(then: number, now: number): Gap {
 }
 
 export interface SummaryItem {
-  key: "lost" | "reworks" | "peak" | "unranked";
-  label: "summary.lost" | "milestones.fromReworks" | "milestones.peak" | "summary.unranked";
+  key: "lost" | "reworks" | "unranked";
+  label: "summary.lost" | "milestones.fromReworks" | "summary.unranked";
   value: string;
   tone: string;
 }
@@ -447,6 +447,7 @@ export interface SummaryItem {
 export interface Summary {
   rank: string | null;
   pp: string;
+  peak: string | null;
   items: SummaryItem[];
 }
 
@@ -458,19 +459,16 @@ interface Numbers {
 export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "coverage">, f: Numbers): Summary {
   const stats = page.summary_stats;
   const history = shownHistory(page);
-  const items: SummaryItem[] = [{ key: "lost", label: "summary.lost", value: f.tenths(Math.max(0, stats.delta_pp)), tone: "text-lost" }];
-  if (history) {
-    const numbers = historyNumbers(history);
+  const numbers = history && historyNumbers(history);
+  const items: SummaryItem[] = [];
+  if (numbers) {
     const plain = Math.abs(numbers.reworks) < 0.5;
-    items.push(
-      {
-        key: "reworks",
-        label: "milestones.fromReworks",
-        value: netOf(numbers, f.whole),
-        tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
-      },
-      { key: "peak", label: "milestones.peak", value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`, tone: "text-up" },
-    );
+    items.push({
+      key: "reworks",
+      label: "milestones.fromReworks",
+      value: netOf(numbers, f.whole),
+      tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
+    });
   }
   const loved = stats.unranked_gain;
   if (typeof loved === "number" && Number.isFinite(loved)) {
@@ -481,9 +479,16 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
       tone: "text-acc",
     });
   }
+  items.push({
+    key: "lost",
+    label: "summary.lost",
+    value: stats.delta_pp < 0.05 ? "0" : `−${f.tenths(stats.delta_pp)}`,
+    tone: "text-lost",
+  });
   return {
     rank: stats.current_global_rank > 0 ? `#${f.whole(stats.current_global_rank)}` : null,
     pp: f.whole(stats.current_pp),
+    peak: numbers && `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
     items,
   };
 }

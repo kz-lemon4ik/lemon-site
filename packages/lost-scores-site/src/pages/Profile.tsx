@@ -70,6 +70,12 @@ function Summary({ page, t }: { page: ScanPage; t: Text }) {
           </>
         )}
         {summary.pp} pp
+        {summary.peak && (
+          <span className="whitespace-nowrap text-meta">
+            {" "}
+            · {t("summary.peak", { pp: summary.peak })}
+          </span>
+        )}
       </p>
       <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
         {summary.items.map((item) => (
