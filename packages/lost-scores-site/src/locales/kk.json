@@ -350,7 +350,7 @@
       "fromReworks": "реворктардан pp",
       "deleted": "osu! жойған",
       "overweighted": "артық бағаланған карта",
-      "fair": "артық бағаланған карталарсыз бірінші",
+      "fair": "overweighted-сіз бірінші",
       "lovedMap": "Loved карта",
       "fromProfile": "osu! профилінен",
       "reworksTook": "Реворктар {{pp}} pp алып қойды",

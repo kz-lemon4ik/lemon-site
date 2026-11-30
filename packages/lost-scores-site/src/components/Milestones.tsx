@@ -1,4 +1,4 @@
-import { Heart, Weight } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
@@ -123,17 +123,22 @@ function useOpen(stars: boolean): Open {
 
 function CornerMarks({ play, open }: { play: HistoryFirst; open: (() => void) | null }) {
   const t = useSection("profile");
-  const marks = [
-    play.overweighted && { name: sentence(t("milestones.overweighted")), Icon: Weight, look: "fill-gold/30 text-gold" },
-    play.details?.loved && { name: t("milestones.lovedMap"), Icon: Heart, look: "fill-current text-loved" },
-  ].filter((mark) => !!mark);
+  const overweighted = play.overweighted && sentence(t("milestones.overweighted"));
+  const loved = play.details?.loved && t("milestones.lovedMap");
+  const mark = (name: string) => ({ role: "img", "aria-label": name, title: name, onClick: open ?? undefined });
   return (
-    <span className="absolute right-2.5 top-2 z-[2] flex gap-1">
-      {marks.map(({ name, Icon, look }) => (
-        <span key={name} role="img" aria-label={name} title={name} onClick={open ?? undefined} className={open ? "cursor-pointer" : undefined}>
-          <Icon aria-hidden size={15} className={look} />
+    <span className={`absolute right-2.5 top-2 z-[2] flex gap-1 ${open ? "cursor-pointer" : ""}`}>
+      {overweighted && (
+        <span
+          {...mark(overweighted)}
+          className="h-[15px] w-[15px] bg-gold [mask:url(/weight.svg)_center/contain_no-repeat]"
+        />
+      )}
+      {loved && (
+        <span {...mark(loved)} className="text-loved">
+          <Heart aria-hidden size={15} fill="currentColor" />
         </span>
-      ))}
+      )}
     </span>
   );
 }
@@ -560,7 +565,7 @@ function PlayCard({
           <span className={below ? "text-down" : "text-hero"}>{show(play.now)}</span>
         </span>
         {notes && (
-          <span className="block truncate text-xs text-gold" style={aside}>
+          <span className="block text-xs text-gold sm:truncate" style={aside}>
             {notes}
           </span>
         )}
