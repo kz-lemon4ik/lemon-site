@@ -19,11 +19,13 @@ export default function StatusTicks({
     return null;
   }
   return (
-    <SourceTicks
-      label={t("statuses")}
-      options={present.map((id) => ({ id, label: `${t(`tool.source.${id}`)} · ${f.whole(counts[id])}` }))}
-      on={on}
-      toggle={toggle}
-    />
+    <div className="pt-4">
+      <SourceTicks
+        label={t("statuses")}
+        options={present.map((id) => ({ id, label: `${t(`tool.source.${id}`)} · ${f.whole(counts[id])}` }))}
+        on={on}
+        toggle={toggle}
+      />
+    </div>
   );
 }

@@ -241,6 +241,7 @@ export const html = [
   assert.match(textOf(stars), /8\.25 ★/);
   assert.match(textOf(stars), /8\.60★ today/);
   assert.match(textOf(stars), /overweighted map/);
+  assert.doesNotMatch(stars, /bg-row-lost/);
   assert.doesNotMatch(stars, /osu\.ppy\.sh\/scores/);
   assert.doesNotMatch(textOf(stars), /Loved|Unknown status/);
   assert.equal(old, "null");
@@ -307,6 +308,7 @@ export const html = [
 ].join("|||");`);
   const [three, two, one, old] = html.split("|||");
   assert.match(textOf(three), /Ranked · 237 .*Loved · 35 .*Unranked · 65/);
+  assert.doesNotMatch(three.match(/<div role="group"[^>]*>/)[0], /bg-row/);
   assert.equal(three.match(/aria-checked="true"/g)?.length, 3);
   assert.doesNotMatch(textOf(two), /Loved/);
   assert.equal(two.match(/aria-checked="false"/g)?.length, 1);

@@ -108,7 +108,7 @@ export function ScoreCard({ row, lost, sheet, titleId, onClose }: { row: Row; lo
       </div>
 
       {sheet && sheet.notes.length > 0 && (
-        <div className="mt-4 space-y-1 rounded-xl bg-row-lost px-4 py-3 text-sm text-lbl">
+        <div className="mt-4 space-y-1 rounded-xl bg-row px-4 py-3 text-sm text-lbl">
           {sheet.notes.map((note) => (
             <p key={note}>{note}</p>
           ))}

@@ -15,7 +15,7 @@ export default function SourceTicks<T extends string>({
 }) {
   const t = useSection("profile");
   return (
-    <div role="group" aria-label={label ?? t("tool.sources")} className="flex flex-wrap items-center gap-x-1 gap-y-1 rounded-xl bg-row px-4 py-3 text-sm">
+    <div role="group" aria-label={label ?? t("tool.sources")} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       {options.map((option) => (
         <span key={option.id} className="inline-flex items-center">
           <button
@@ -23,7 +23,7 @@ export default function SourceTicks<T extends string>({
             role="checkbox"
             aria-checked={on.has(option.id)}
             onClick={() => toggle(option.id)}
-            className={`flex items-center gap-2 rounded-md px-2 py-1 transition-colors ${on.has(option.id) ? "text-lbl" : "text-meta hover:text-lbl"}`}
+            className={`flex items-center gap-2 rounded-md py-1 transition-colors ${on.has(option.id) ? "text-lbl" : "text-meta hover:text-lbl"}`}
           >
             <span
               aria-hidden
