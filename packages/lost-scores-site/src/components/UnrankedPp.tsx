@@ -5,6 +5,7 @@ import ScoreTable from "@/components/ScoreTable";
 import SourceTicks from "@/components/SourceTicks";
 import TopTool from "@/components/TopTool";
 import type { Extra, ExtraRow, PotentialRow } from "@/lib/api";
+import { STARTS_WITH, combined } from "@/lib/combined";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 
@@ -26,9 +27,10 @@ export default function UnrankedPp({
 }) {
   const t = useSection("profile");
   const f = useFormat();
-  const [mode, setMode] = useState<"top" | "plays">("top");
+  const [mode, setMode] = useState<"top" | "plays">("plays");
   const [kinds, setKinds] = useState<Set<Extra>>(() => new Set(KINDS));
   const [shown, setShown] = useState(SHOWN);
+  const topCount = useMemo(() => (online ? combined(online, lost, extras, new Set(STARTS_WITH), currentPp).rows.length : 0), [online, lost, extras, currentPp]);
   const present = KINDS.filter((kind) => extras.some((row) => row.extra === kind));
   const listed = useMemo(
     () => extras.filter((row) => row.extra !== null && kinds.has(row.extra)).map((row, index) => ({ ...row, place: index + 1, weight: null, weighted: null })),
@@ -52,15 +54,15 @@ export default function UnrankedPp({
           value={mode}
           onChange={setMode}
           options={[
-            { id: "top", label: t("tool.top") },
             { id: "plays", label: `${t("tool.plays")} · ${f.whole(extras.length)}` },
+            { id: "top", label: topCount > 0 ? `${t("tool.top")} · ${f.whole(topCount)}` : t("tool.top") },
           ]}
         />
         <Hint label={t("unranked.about")} text={t("unranked.hint")} />
       </div>
       {mode === "top" &&
         (online ? (
-          <TopTool online={online} lost={lost} extras={extras} currentPp={currentPp} initial={["ranked", "loved"]} />
+          <TopTool online={online} lost={lost} extras={extras} currentPp={currentPp} />
         ) : (
           waiting
         ))}

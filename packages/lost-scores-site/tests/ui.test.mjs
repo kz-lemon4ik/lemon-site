@@ -349,6 +349,59 @@ export const html = page(<LostTop rows={[row, { ...row, title: "Second", place: 
   assert.match(textOf(empty), /No Potential Top/);
 });
 
+const extra = (title, kind, pp, more = {}) => ({ ...lost(title), place: 1, weight: 1, weighted: pp, lost: false, kept_pp: null, extra: kind, pp, status: kind === "loved" ? "loved" : "graveyard", ...more });
+
+test("Unranked PP opens on all plays, then the Potential Top, both with their counts", async () => {
+  const html = await render(`${providers}
+import UnrankedPp from "@/components/UnrankedPp";
+const online = [{ ...${JSON.stringify(lost("Online"))}, pp: 400, beatmap_id: 9, place: 1, weight: 1, weighted: 400, lost: false }];
+const extras = ${JSON.stringify([extra("Loved", "loved", 500, { beatmap_id: 1, kept_pp: 450, lost: true }), extra("Grave", "unranked", 480, { beatmap_id: 2 }), extra("Train", "practice", 470, { beatmap_id: 3 })])};
+export const html = page(<UnrankedPp extras={extras} online={online} lost={[]} currentPp={500} waiting={null} />);`);
+  const text = textOf(html);
+  assert.match(text, /All plays · 3 .*Potential Top · 2/);
+  assert.match(text, /Loved · 1 .*Unranked · 1 .*Practice · 1/);
+  assert.match(text, /Loved.*Grave.*Train/);
+  assert.equal(html.match(/role="checkbox" aria-checked="true"/g)?.length, 3);
+  assert.doesNotMatch(text, /Ranked · |Count:|Best/);
+  assert.equal(text.match(/−50\.0 pp/g)?.length, 2);
+});
+
+test("the Potential Top of Unranked PP always counts the profile and starts with Loved only", async () => {
+  const html = await render(`${providers}
+import TopTool from "@/components/TopTool";
+const online = [{ ...${JSON.stringify(lost("Online"))}, pp: 400, beatmap_id: 9, place: 1, weight: 1, weighted: 400, lost: false }];
+const extras = ${JSON.stringify([extra("Loved", "loved", 500, { beatmap_id: 1 }), extra("Grave", "unranked", 480, { beatmap_id: 2 })])};
+const lostRows = [{ ...${JSON.stringify(lost("Lost one"))}, pp: 390, beatmap_id: 8, place: null, weight: null, weighted: null, lost: true }];
+export const html = page(<TopTool online={online} lost={lostRows} extras={extras} currentPp={500} />) + "|||" + page(<TopTool online={online} lost={[]} extras={extras} currentPp={500} />);`);
+  const [full, withoutLost] = html.split("|||");
+  const text = textOf(full);
+  assert.doesNotMatch(withoutLost, />Lost</);
+  assert.match(text, /Loved.*Online/);
+  assert.doesNotMatch(text, /Grave|Lost one/);
+  const labels = [...full.matchAll(/role="checkbox" aria-checked="(true|false)"[^>]*>(?:<span[^>]*>(?:<svg.*?<\/svg>)?<\/span>)?([^<]+)/g)].map((found) => `${found[2]}:${found[1]}`);
+  assert.deepEqual(labels, ["Loved:true", "Unranked:false", "Lost:false"]);
+});
+
+test("the combined top counts the profile under every choice of ticks", async () => {
+  const html = await render(`
+import { combined } from "@/lib/combined";
+const row = (id, pp, extra) => ({ beatmap_id: id, pp, accuracy: 98, extra, status: "ranked", lost: false });
+const online = [row(1, 400), row(2, 300)];
+const lost = [row(3, 350)];
+const extras = [row(4, 500, "loved"), row(5, 200, "unranked"), row(6, 100, "practice")];
+const kinds = ["loved", "unranked", "practice", "lost"];
+const gains = [];
+for (let mask = 0; mask < 16; mask += 1) {
+  gains.push(combined(online, lost, extras, new Set(kinds.filter((_, bit) => mask & (1 << bit))), 1000).pp - 1000);
+}
+const none = combined(online, lost, extras, new Set(), 1000);
+export const html = JSON.stringify({ gains, none: none.pp, rows: none.rows.length });`);
+  const { gains, none, rows } = JSON.parse(html);
+  assert.ok(gains.every((gain) => gain >= -1e-9), gains.join(" "));
+  assert.ok(Math.abs(none - 1000) < 1e-9);
+  assert.equal(rows, 2);
+});
+
 test("the home page shows the window of this version in both themes", async () => {
   const dark = await render(`${providers}
 import Home from "@/pages/Home";

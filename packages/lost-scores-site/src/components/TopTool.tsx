@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import ScoreTable from "@/components/ScoreTable";
 import SourceTicks from "@/components/SourceTicks";
 import type { ExtraRow, PotentialRow } from "@/lib/api";
-import { SOURCES, combined, type Source } from "@/lib/combined";
+import { SOURCES, STARTS_WITH, combined, type Source } from "@/lib/combined";
 import { useSection } from "@/lib/i18n";
 
 export default function TopTool({
@@ -10,18 +10,16 @@ export default function TopTool({
   lost,
   extras,
   currentPp,
-  initial,
 }: {
   online: PotentialRow[];
   lost: PotentialRow[];
   extras: ExtraRow[];
   currentPp: number;
-  initial: Source[];
 }) {
   const t = useSection("profile");
-  const [on, setOn] = useState<Set<Source>>(() => new Set(initial));
+  const [on, setOn] = useState<Set<Source>>(() => new Set(STARTS_WITH));
   const shown = SOURCES.filter((source) =>
-    source === "ranked" ? online.length > 0 : source === "lost" ? lost.length > 0 : extras.some((row) => row.extra === source),
+    source === "lost" ? lost.length > 0 : extras.some((row) => row.extra === source),
   );
   const result = useMemo(() => combined(online, lost, extras, on, currentPp), [online, lost, extras, on, currentPp]);
   const toggle = (source: Source) =>
