@@ -476,8 +476,7 @@
     },
     "summary": {
       "lost": "потерянных pp",
-      "peak": "пик {{pp}}",
-      "unranked": "если бы Loved считались"
+      "unranked": "Unranked PP"
     }
   },
   "progress": {

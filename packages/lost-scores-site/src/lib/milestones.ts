@@ -95,6 +95,26 @@ export function lanesFrom(
   });
 }
 
+export interface NoteWords {
+  overweighted: string;
+  deleted: string;
+  fromProfile: string;
+  fair: string;
+  earlier: (time: number) => string;
+}
+
+export function cardNotes(play: HistoryFirst, words: NoteWords, sheet: boolean, fair = false): string {
+  return [
+    play.deleted && words.deleted,
+    sheet && play.overweighted && words.overweighted,
+    play.from_profile && words.fromProfile,
+    play.earlier && words.earlier(play.earlier.time),
+    fair && words.fair,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export interface Sheet {
   row: LostScore;
   stars: boolean;
@@ -438,17 +458,10 @@ export function gapOf(then: number, now: number): Gap {
 }
 
 export interface SummaryItem {
-  key: "lost" | "reworks" | "unranked";
-  label: "summary.lost" | "milestones.fromReworks" | "summary.unranked";
+  key: "peak" | "unranked" | "lost" | "reworks";
+  label: "milestones.peak" | "summary.unranked" | "summary.lost" | "milestones.fromReworks";
   value: string;
   tone: string;
-}
-
-export interface Summary {
-  rank: string | null;
-  pp: string;
-  peak: string | null;
-  items: SummaryItem[];
 }
 
 interface Numbers {
@@ -456,21 +469,20 @@ interface Numbers {
   tenths: (value: number) => string;
 }
 
-export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "coverage">, f: Numbers): Summary {
+export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "coverage">, f: Numbers): SummaryItem[] {
   const stats = page.summary_stats;
   const history = shownHistory(page);
   const numbers = history && historyNumbers(history);
+  const loved = stats.unranked_gain;
   const items: SummaryItem[] = [];
   if (numbers) {
-    const plain = Math.abs(numbers.reworks) < 0.5;
     items.push({
-      key: "reworks",
-      label: "milestones.fromReworks",
-      value: netOf(numbers, f.whole),
-      tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
+      key: "peak",
+      label: "milestones.peak",
+      value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
+      tone: "text-up",
     });
   }
-  const loved = stats.unranked_gain;
   if (typeof loved === "number" && Number.isFinite(loved)) {
     items.push({
       key: "unranked",
@@ -482,13 +494,17 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
   items.push({
     key: "lost",
     label: "summary.lost",
-    value: stats.delta_pp < 0.05 ? "0" : `−${f.tenths(stats.delta_pp)}`,
+    value: stats.delta_pp < 0.05 ? "0" : `+${f.tenths(stats.delta_pp)}`,
     tone: "text-lost",
   });
-  return {
-    rank: stats.current_global_rank > 0 ? `#${f.whole(stats.current_global_rank)}` : null,
-    pp: f.whole(stats.current_pp),
-    peak: numbers && `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
-    items,
-  };
+  if (numbers) {
+    const plain = Math.abs(numbers.reworks) < 0.5;
+    items.push({
+      key: "reworks",
+      label: "milestones.fromReworks",
+      value: netOf(numbers, f.whole),
+      tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
+    });
+  }
+  return items;
 }

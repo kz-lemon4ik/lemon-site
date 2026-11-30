@@ -62,23 +62,9 @@ function Summary({ page, t }: { page: ScanPage; t: Text }) {
   const f = useFormat();
   const summary = summaryOf(page, f);
   return (
-    <div className="mt-5 space-y-3">
-      <p className="text-lg font-semibold tabular-nums text-hero">
-        {summary.rank && (
-          <>
-            {summary.rank} <span className="text-meta">·</span>{" "}
-          </>
-        )}
-        {summary.pp} pp
-        {summary.peak && (
-          <span className="whitespace-nowrap text-meta">
-            {" "}
-            · {t("summary.peak", { pp: summary.peak })}
-          </span>
-        )}
-      </p>
-      <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
-        {summary.items.map((item) => (
+    <div className="mt-5">
+      <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+        {summary.map((item) => (
           <div key={item.key} className="flex flex-col-reverse">
             <dt className="text-xs text-meta">{t(item.label)}</dt>
             <dd className={`text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</dd>

@@ -445,8 +445,7 @@
     },
     "summary": {
       "lost": "жоғалған pp",
-      "peak": "ең жоғарысы {{pp}}",
-      "unranked": "Loved есептелсе"
+      "unranked": "Unranked PP"
     }
   },
   "progress": {

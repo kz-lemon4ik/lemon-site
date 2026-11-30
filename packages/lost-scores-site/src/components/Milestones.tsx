@@ -1,3 +1,4 @@
+import { Heart, Weight } from "lucide-react";
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
@@ -12,6 +13,7 @@ import {
   accountRows,
   amountOf,
   approximateAt,
+  cardNotes,
   coverOf,
   curveThrough,
   cutStars,
@@ -35,6 +37,7 @@ import {
   type AccountRow,
   type ShownHistory,
   type Mark,
+  type NoteWords,
   type MilestoneCard,
   type MilestoneLane,
   type Ring,
@@ -98,27 +101,41 @@ function sentence(text: string): string {
 function useNotes() {
   const t = useSection("profile");
   const f = useFormat();
-  return (play: HistoryFirst, fair = false) =>
-    [
-      play.deleted && t("milestones.deleted"),
-      play.overweighted && t("milestones.overweighted"),
-      play.details?.loved && t("milestones.lovedMap"),
-      play.from_profile && t("milestones.fromProfile"),
-      play.earlier && t("milestones.earlier", { day: f.day(play.earlier.time * 1000) }),
-      fair && t("milestones.fair"),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  const words: NoteWords = {
+    overweighted: t("milestones.overweighted"),
+    deleted: t("milestones.deleted"),
+    fromProfile: t("milestones.fromProfile"),
+    fair: t("milestones.fair"),
+    earlier: (time) => t("milestones.earlier", { day: f.day(time * 1000) }),
+  };
+  return (play: HistoryFirst, sheet: boolean, fair = false) => cardNotes(play, words, sheet, fair);
 }
 
 function useOpen(stars: boolean): Open {
   const notesOf = useNotes();
   const show = useContext(OpenScore);
   return (play, fair) => {
-    const marks = notesOf(play, fair);
-    const sheet = sheetOf(play, stars, marks ? [sentence(marks)] : []);
+    const notes = notesOf(play, true, fair);
+    const sheet = sheetOf(play, stars, notes ? [sentence(notes)] : []);
     return sheet && (() => show(sheet));
   };
+}
+
+function CornerMarks({ play, open }: { play: HistoryFirst; open: (() => void) | null }) {
+  const t = useSection("profile");
+  const marks = [
+    play.overweighted && { name: sentence(t("milestones.overweighted")), Icon: Weight, look: "fill-gold/30 text-gold" },
+    play.details?.loved && { name: t("milestones.lovedMap"), Icon: Heart, look: "fill-current text-loved" },
+  ].filter((mark) => !!mark);
+  return (
+    <span className="absolute right-2.5 top-2 z-[2] flex gap-1">
+      {marks.map(({ name, Icon, look }) => (
+        <span key={name} role="img" aria-label={name} title={name} onClick={open ?? undefined} className={open ? "cursor-pointer" : undefined}>
+          <Icon aria-hidden size={15} className={look} />
+        </span>
+      ))}
+    </span>
+  );
 }
 
 interface Spot {
@@ -481,7 +498,8 @@ function PlayCard({
   const below = stars ? cutStars(play.now) < play.milestone : play.now + 0.5 < play.milestone;
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
-  const marks = useNotes()(play, card.fair);
+  const notes = useNotes()(play, false, card.fair);
+  const corner = { paddingRight: `${(Number(play.overweighted) + Number(!!play.details?.loved)) * 1.2}rem` };
   const open = useOpen(stars)(play, card.fair);
   const aside = { paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined };
   return (
@@ -517,11 +535,14 @@ function PlayCard({
             target="_blank"
             rel="noreferrer"
             className="block truncate text-sm font-semibold text-hero hover:underline"
+            style={corner}
           >
             {play.title}
           </a>
         ) : (
-          <span className="block truncate text-sm font-semibold text-hero">{play.title}</span>
+          <span className="block truncate text-sm font-semibold text-hero" style={corner}>
+            {play.title}
+          </span>
         )}
         <span className="block truncate text-xs text-muted">{play.version}</span>
         <span className="block text-xs tabular-nums text-meta">
@@ -538,12 +559,13 @@ function PlayCard({
           </span>
           <span className={below ? "text-down" : "text-hero"}>{show(play.now)}</span>
         </span>
-        {marks && (
+        {notes && (
           <span className="block truncate text-xs text-gold" style={aside}>
-            {marks}
+            {notes}
           </span>
         )}
       </span>
+      <CornerMarks play={play} open={open} />
       {play.mods && (
         <span className="absolute bottom-2 right-2.5">
           <Mods mods={play.mods.match(/.{2}/g) ?? []} small />

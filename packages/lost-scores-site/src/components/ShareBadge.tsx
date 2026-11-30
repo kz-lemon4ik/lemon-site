@@ -22,33 +22,21 @@ export default function ShareBadge({ page }: { page: ScanPage }) {
           <img src={`https://a.ppy.sh/${userId}`} alt="" onError={() => setAvatarFailed(true)} className="h-full w-full object-cover" />
         )}
       </div>
-      <div className="absolute left-[26.92cqw] top-[2.7cqw] flex h-[21.5cqw] w-[69.6cqw] flex-col justify-center leading-tight">
-        <div className="flex items-center gap-[1.54cqw]">
+      <div className="absolute left-[26.92cqw] top-[3.2cqw] flex w-[69.6cqw] flex-col gap-[1.6cqw] leading-tight">
+        <div className="flex items-center gap-[2.3cqw]">
           <span className="min-w-0 flex-1 truncate text-[5cqw] font-semibold text-hero">{page.metadata.user_identifier}</span>
-          <img src="/lemon.svg" alt="" className="h-[4.62cqw] w-[4.62cqw]" />
+          {date && <span className="text-[2.4cqw] text-meta">{date}</span>}
         </div>
-        <div className="flex items-center gap-[1.15cqw] text-[2.885cqw] font-semibold tabular-nums text-hero">
-          {summary.rank && (
-            <>
-              <span>{summary.rank}</span>
-              <span className="font-normal text-meta">·</span>
-            </>
-          )}
-          <span className="min-w-0 flex-1 truncate">
-            {summary.pp} pp
-            {summary.peak && <span className="text-meta"> · {t("summary.peak", { pp: summary.peak })}</span>}
-          </span>
-          {date && <span className="text-[2.4cqw] font-normal text-meta">{date}</span>}
-        </div>
-        <dl className="mt-[1.6cqw] flex gap-[4.6cqw]">
-          {summary.items.map((item) => (
+        <dl className={`flex ${summary.length > 3 ? "gap-[3cqw]" : "gap-[4.6cqw]"}`}>
+          {summary.map((item) => (
             <div key={item.key} className="flex flex-col-reverse">
               <dt className="text-[2.3cqw] text-meta">{t(item.label)}</dt>
-              <dd className={`text-[4.2cqw] font-semibold leading-none tabular-nums ${item.tone}`}>{item.value}</dd>
+              <dd className={`text-[4.4cqw] font-semibold leading-none tabular-nums ${item.tone}`}>{item.value}</dd>
             </div>
           ))}
         </dl>
       </div>
+      <img src="/lemon.svg" alt="" className="absolute bottom-[2.7cqw] right-[3.46cqw] h-[4.62cqw] w-[4.62cqw]" />
     </div>
   );
 }

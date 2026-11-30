@@ -462,8 +462,7 @@
     },
     "summary": {
       "lost": "lost pp",
-      "peak": "peak {{pp}}",
-      "unranked": "if Loved counted"
+      "unranked": "Unranked PP"
     }
   },
   "progress": {

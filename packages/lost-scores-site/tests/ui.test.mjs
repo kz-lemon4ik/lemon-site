@@ -147,9 +147,8 @@ import ShareBadge from "@/components/ShareBadge";
 export const html = page(<ShareBadge page={${JSON.stringify(scanPage)}} />);`);
   const text = textOf(html);
   assert.match(text, /SamplePlayer/);
-  assert.match(text, /#18,114 · 8,479 pp · peak 8,479/);
-  assert.match(text, /pp from reworks ≈−600 if Loved counted \+221 lost pp −54\.2/);
-  assert.doesNotMatch(text, /peak pp/);
+  assert.match(text, /peak pp 8,479 Unranked PP \+221 lost pp \+54\.2 pp from reworks ≈−600/);
+  assert.doesNotMatch(text, /#18,114|8,479 pp ·/);
   assert.doesNotMatch(text, /→/);
 });
 
@@ -166,7 +165,8 @@ export const html = page(<Milestones history={${JSON.stringify(history)}} />);`)
   }
   assert.match(html, /covers\/card\.jpg/);
   assert.doesNotMatch(html, /covers\/list\.jpg/);
-  assert.match(text, /overweighted map/);
+  assert.doesNotMatch(text, /overweighted map/);
+  assert.match(html, /aria-label="Overweighted map"/);
   assert.match(text, /no play worth it today/);
 });
 
@@ -216,6 +216,7 @@ export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
   assert.match(html, /<a[^>]*href="https:\/\/osu\.ppy\.sh\/beatmaps\/400"[^>]*>Song 400<\/a>/);
   assert.match(html, /<g role="button"[^>]*aria-label="500 pp: Song 500 \[Expert\]/);
   assert.match(textOf(html), /Another Song Expert 8 Sept? 2018 .* ≈503 → 492 first without overweighted/);
+  assert.equal((html.match(/aria-label="Overweighted map"/g) ?? []).length, 1);
   assert.doesNotMatch(textOf(html), /without it/);
 });
 
@@ -273,7 +274,8 @@ test("a play on a Loved map says so on its card", async () => {
   const html = await render(`${providers}
 import Milestones from "@/components/Milestones";
 export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
-  assert.match(textOf(html), /Loved map/);
+  assert.match(html, /aria-label="Loved map"/);
+  assert.doesNotMatch(textOf(html), /Loved map/);
 });
 
 test("the mark of a play is always the status of its map and the loss stands under its pp", async () => {
@@ -436,4 +438,23 @@ export const html = page(<Home />);`);
   assert.match(textOf(html), /New in 7\.27: new scans go up by themselves once you agree to the terms( |$)/);
   assert.match(html, /<a[^>]*href="\/terms"[^>]*>terms<\/a>/);
   assert.doesNotMatch(textOf(html), /stay private/);
+});
+
+test("Loved and overweighted stand in the corner of a milestone and in words in its score", async () => {
+  const both = play(500, 1_590_000_000, { overweighted: true, details: details({ loved: true }) });
+  const known = { ...history, firsts_then: [both], firsts_now: [], regains: [] };
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+import { cardNotes } from "@/lib/milestones";
+const words = { overweighted: "overweighted map", deleted: "d", fromProfile: "p", fair: "f", earlier: () => "e" };
+export const html = [
+  page(<Milestones history={${JSON.stringify(known)}} />),
+  cardNotes(${JSON.stringify(both)}, words, false),
+  cardNotes(${JSON.stringify(both)}, words, true),
+].join("|||");`);
+  const [shown, card, sheet] = html.split("|||");
+  assert.match(shown, /title="Overweighted map"[^>]*aria-label="Overweighted map"|aria-label="Overweighted map"[^>]*title="Overweighted map"/);
+  assert.match(shown, /aria-label="Loved map"/);
+  assert.equal(card, "");
+  assert.equal(sheet, "overweighted map");
 });
