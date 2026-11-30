@@ -185,6 +185,9 @@ export function marksOf(
     }
     moments.add(play.time);
     const [x, y] = at(play.time);
+    if (x < start) {
+      continue;
+    }
     const text = name(play.milestone);
     const mark = { x, y, time: play.time, milestone: play.milestone };
     const width = letter * text.length;

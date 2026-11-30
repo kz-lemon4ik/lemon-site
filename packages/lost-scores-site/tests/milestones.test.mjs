@@ -73,3 +73,9 @@ test("numbers that rest on estimated formulas are marked everywhere", () => {
   const systems = [{ approximate: true }, { approximate: true }, { approximate: false }, { approximate: false }];
   assert.deepEqual([1, 2, 3].map((index) => roughChange(systems, index)), [true, true, false]);
 });
+
+test("a milestone from before the chart starts gets no mark on it", () => {
+  const plays = [{ time: 2, milestone: 300 }, { time: 5, milestone: 400 }];
+  const marks = marksOf(plays, String, 9, (time) => [time * 10, 60], { above: [], below: [], left: [] }, 200, 40);
+  assert.deepEqual(marks.map((mark) => mark.milestone), [400]);
+});
