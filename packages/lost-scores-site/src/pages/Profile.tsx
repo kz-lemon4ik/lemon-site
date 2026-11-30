@@ -510,7 +510,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
 
         {currentView === "lost" && lostModes.length > 1 && (
           <FadeIn show={currentView}>
-            <div className="flex items-center gap-2 pt-4">
+            <div className="flex flex-wrap items-center gap-2 pt-4">
               <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
               {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.lostTopHint")} />}
             </div>
