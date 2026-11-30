@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { amountOf, coverOf, firstEstimate, marksOf, nearestPoint, netOf, roughChange, yearTicks } from "../src/lib/milestones.ts";
+import { amountOf, coverOf, firstEstimate, lanesFrom, marksOf, nearestPoint, netOf, roughChange, yearTicks } from "../src/lib/milestones.ts";
 
 const DAY = 86_400;
 const year = (value) => Date.UTC(value, 0, 1) / 1000;
@@ -78,4 +78,46 @@ test("a milestone from before the chart starts gets no mark on it", () => {
   const plays = [{ time: 2, milestone: 300 }, { time: 5, milestone: 400 }];
   const marks = marksOf(plays, String, 9, (time) => [time * 10, 60], { above: [], below: [], left: [] }, 200, 40);
   assert.deepEqual(marks.map((mark) => mark.milestone), [400]);
+});
+
+const played = (id, time, extra = {}) => ({
+  milestone: 500,
+  time,
+  then: 503,
+  now: 492,
+  deleted: false,
+  overweighted: false,
+  title: `Song ${id}`,
+  version: "Expert",
+  beatmap_id: id,
+  beatmapset_id: id,
+  ...extra,
+});
+
+const overweighted = (without) => played(1, 1, { overweighted: true, details: { without } });
+
+const shown = (first, again = [], now = []) =>
+  lanesFrom([first], again, now)[0].cards.map(({ play, ring, fair }) => [play.title, ring, !!fair]);
+
+test("the first play without overweighted maps stands in its place in time", () => {
+  assert.deepEqual(shown(overweighted(played(2, 10)), [played(4, 20), played(3, 5)], [played(5, 1)]), [
+    ["Song 1", "first", false],
+    ["Song 3", "again", false],
+    ["Song 2", "first", true],
+    ["Song 4", "again", false],
+    ["Song 5", "today", false],
+  ]);
+  assert.deepEqual(shown(played(1, 1)), [["Song 1", "first", false]]);
+});
+
+test("a first play without overweighted maps that is already there is only captioned", () => {
+  assert.deepEqual(shown(overweighted(played(2, 10)), [played(3, 5), played(2, 10)]), [
+    ["Song 1", "first", false],
+    ["Song 3", "again", false],
+    ["Song 2", "again", true],
+  ]);
+  assert.deepEqual(shown(overweighted(played(2, 10)), [], [played(2, 10)]), [
+    ["Song 1", "first", false],
+    ["Song 2", "today", true],
+  ]);
 });

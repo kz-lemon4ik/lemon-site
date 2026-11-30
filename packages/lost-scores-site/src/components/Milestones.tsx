@@ -87,7 +87,7 @@ function ChartKey({ kind, label }: { kind: "line" | "plays" | "first" | "again";
   );
 }
 
-type Open = (play: HistoryFirst) => (() => void) | null;
+type Open = (play: HistoryFirst, fair?: boolean) => (() => void) | null;
 
 const OpenScore = createContext<(sheet: Sheet) => void>(() => undefined);
 
@@ -95,38 +95,28 @@ function sentence(text: string): string {
   return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
 
-function useNotes(systems: History["systems"]) {
+function useNotes() {
   const t = useSection("profile");
   const f = useFormat();
-  return (play: HistoryFirst) => {
-    const fair = play.details?.without;
-    return {
-      marks: [
-        play.deleted && t("milestones.deleted"),
-        play.overweighted && t("milestones.overweighted"),
-        play.details?.loved && t("milestones.lovedMap"),
-        play.from_profile && t("milestones.fromProfile"),
-        play.earlier && t("milestones.earlier", { day: f.day(play.earlier.time * 1000) }),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      without: fair
-        ? t("milestones.without", {
-            pp: `${approximateAt(systems, fair.time) ? "≈" : ""}${f.whole(fair.then)} pp`,
-            day: f.day(fair.time * 1000),
-          })
-        : "",
-      fair: fair?.title ?? "",
-    };
-  };
+  return (play: HistoryFirst, fair = false) =>
+    [
+      play.deleted && t("milestones.deleted"),
+      play.overweighted && t("milestones.overweighted"),
+      play.details?.loved && t("milestones.lovedMap"),
+      play.from_profile && t("milestones.fromProfile"),
+      play.earlier && t("milestones.earlier", { day: f.day(play.earlier.time * 1000) }),
+      fair && t("milestones.fair"),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 }
 
-function useOpen(systems: History["systems"], stars: boolean): Open {
-  const notesOf = useNotes(systems);
+function useOpen(stars: boolean): Open {
+  const notesOf = useNotes();
   const show = useContext(OpenScore);
-  return (play) => {
-    const { marks, without, fair } = notesOf(play);
-    const sheet = sheetOf(play, stars, [marks, [without, fair].filter(Boolean).join(" · ")].filter(Boolean).map(sentence));
+  return (play, fair) => {
+    const marks = notesOf(play, fair);
+    const sheet = sheetOf(play, stars, marks ? [sentence(marks)] : []);
     return sheet && (() => show(sheet));
   };
 }
@@ -188,7 +178,7 @@ function Chart({
   const t = useSection("profile");
   const f = useFormat();
   const [box, width] = useWidth<HTMLDivElement>(960);
-  const open = useOpen(history.systems, false);
+  const open = useOpen(false);
   const [hover, setHover] = useState<History["points"][number] | null>(null);
   const [spot, setSpot] = useState<Spot | null>(null);
   const points = history.points;
@@ -491,8 +481,8 @@ function PlayCard({
   const below = stars ? cutStars(play.now) < play.milestone : play.now + 0.5 < play.milestone;
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
-  const { marks, without, fair } = useNotes(systems)(play);
-  const open = useOpen(systems, stars)(play);
+  const marks = useNotes()(play, card.fair);
+  const open = useOpen(stars)(play, card.fair);
   const aside = { paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined };
   return (
     <li
@@ -551,14 +541,6 @@ function PlayCard({
         {marks && (
           <span className="block truncate text-xs text-gold" style={aside}>
             {marks}
-          </span>
-        )}
-        {without && (
-          <span className="block text-xs text-meta">
-            <span className="block truncate">{without}</span>{" "}
-            <span className="block truncate" style={aside}>
-              {fair}
-            </span>
           </span>
         )}
       </span>

@@ -339,7 +339,7 @@
       "fromReworks": "pp dai rework",
       "deleted": "cancellato da osu!",
       "overweighted": "mappa sovrastimata",
-      "without": "senza: {{pp}}, {{day}}",
+      "fair": "prima senza mappe sovrastimate",
       "lovedMap": "mappa Loved",
       "fromProfile": "dal profilo osu!",
       "reworksTook": "I rework hanno tolto {{pp}} pp",

@@ -5,6 +5,7 @@ export type Ring = "first" | "again" | "today";
 export interface MilestoneCard {
   play: HistoryFirst;
   ring: Ring;
+  fair?: boolean;
 }
 
 export interface MilestoneLane {
@@ -71,6 +72,16 @@ export function lanesFrom(
       ...(first ? [{ play: first, ring: "first" as const }] : []),
       ...again.map((play) => ({ play, ring: "again" as const })),
     ];
+    const fair = first?.details?.without;
+    if (fair) {
+      const known = cards.findIndex((card) => samePlay(card.play, fair));
+      if (known >= 0) {
+        cards[known] = { ...cards[known], fair: true };
+      } else {
+        const later = cards.findIndex((card, index) => index > 0 && card.play.time > fair.time);
+        cards.splice(later > 0 ? later : cards.length, 0, { play: fair, ring: "first", fair: true });
+      }
+    }
     const today = firstsNow.find((play) => play.milestone === milestone);
     if (today) {
       const index = cards.map((card) => samePlay(card.play, today)).lastIndexOf(true);

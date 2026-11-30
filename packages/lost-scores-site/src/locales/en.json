@@ -368,7 +368,7 @@
       "fromReworks": "pp from reworks",
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
-      "without": "without it: {{pp}}, {{day}}",
+      "fair": "first without overweighted",
       "lovedMap": "Loved map",
       "fromProfile": "from the osu! profile",
       "reworksTook": "Reworks took {{pp}} pp",

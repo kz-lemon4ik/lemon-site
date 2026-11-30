@@ -200,11 +200,11 @@ const details = (extra = {}) => ({
   ...extra,
 });
 
-test("a milestone opens its score and names the first play without overweighted maps", async () => {
-  const without = play(500, 1_536_364_800, { then: 503, title: "Another Song" });
+test("the first play without overweighted maps has a card of its own that opens its score", async () => {
+  const without = play(500, 1_536_364_800, { then: 503, now: 492, title: "Another Song", beatmap_id: 12, details: details({}) });
   const known = {
     ...history,
-    firsts_then: [play(500, 1_590_000_000, { overweighted: true, details: details({ without }) })],
+    firsts_then: [play(500, 1_530_000_000, { overweighted: true, details: details({ without }) })],
     firsts_now: [],
     regains: [play(400, 1_700_000_000)],
   };
@@ -212,10 +212,12 @@ test("a milestone opens its score and names the first play without overweighted 
 import Milestones from "@/components/Milestones";
 export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
   assert.match(html, /<button[^>]*aria-label="Song 500 \[Expert\]"/);
+  assert.match(html, /<button[^>]*aria-label="Another Song \[Expert\]"/);
   assert.doesNotMatch(html, /href="https:\/\/osu\.ppy\.sh\/beatmaps\/500"/);
   assert.match(html, /<a[^>]*href="https:\/\/osu\.ppy\.sh\/beatmaps\/400"[^>]*>Song 400<\/a>/);
   assert.match(html, /<g role="button"[^>]*aria-label="500 pp: Song 500 \[Expert\]/);
-  assert.match(textOf(html), /without it: ≈503 pp, 8 Sept? 2018 Another Song/);
+  assert.match(textOf(html), /Another Song Expert 8 Sept? 2018 .* ≈503 → 492 first without overweighted/);
+  assert.doesNotMatch(textOf(html), /without it/);
 });
 
 test("the score of a milestone shows its play with links to the score and the map", async () => {
