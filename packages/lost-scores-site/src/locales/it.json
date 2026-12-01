@@ -115,7 +115,7 @@
   },
   "login": {
     "errors": {
-      "access_denied": "Hai scelto di non autorizzare Lost Scores su osu!. Non è stato salvato nulla.",
+      "access_denied": "Hai scelto di non autorizzare osu! Scans su osu!. Non è stato salvato nulla.",
       "login_expired": "L'accesso ha impiegato troppo tempo o è stato aperto due volte.",
       "osu_refused": "osu! non ha risposto come previsto.",
       "busy": "Troppe persone stanno accedendo in questo momento."
@@ -130,7 +130,7 @@
     "okTitle": "Accesso riuscito",
     "okPage": "Accesso effettuato",
     "welcome": "Ciao, {{name}}!",
-    "desktop": "Hai effettuato l'accesso con osu!. Torna a Lost Scores: il programma ha il tuo accesso.",
+    "desktop": "Hai effettuato l'accesso con osu!. Torna a osu! Scans: il programma ha il tuo accesso.",
     "privacy": "Privacy",
     "stayed": "Il browser ha lasciato aperta questa scheda. Puoi chiuderla tu.",
     "closing": "Questa scheda si chiude tra {{left}} s.",
@@ -144,7 +144,7 @@
   },
   "home": {
     "tagline": "Scopri i <pp>pp</pp> che peppy non ti ha mai dato.",
-    "intro": "Fino a ottobre 2024 osu! teneva il play con il punteggio più alto, anche quando un altro play valeva più pp. Lost Scores ritrova quei play nei tuoi replay.",
+    "intro": "Fino a ottobre 2024 osu! teneva il play con il punteggio più alto, anche quando un altro play valeva più pp. osu! Scans ritrova quei play nei tuoi replay.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",
     "version": "Versione {{version}} · {{size}}",
@@ -169,9 +169,9 @@
         "text": "Accedi e accetta i termini: ogni scansione avrà la sua pagina con play persi, traguardi, immagini e un posto nella Hall of Copium."
       }
     ],
-    "window": "La finestra di Lost Scores con la scansione di {{name}}",
+    "window": "La finestra di osu! Scans con la scansione di {{name}}",
     "profileOf": "Profilo di {{name}}",
-    "sampleCard": "Una scheda condivisa creata da Lost Scores",
+    "sampleCard": "Una scheda condivisa creata da osu! Scans",
     "notice": "Novità della 7.27: accettati i <terms>termini</terms>, le nuove scansioni si pubblicano da sole"
   },
   "download": {
@@ -184,11 +184,11 @@
       },
       "macos": {
         "needs": "macOS 11 o successivo su Apple Silicon",
-        "how": "Estrai l'archivio e sposta Lost Scores in Applicazioni. Su Mac osu! gira con Wine, quindi scegli la sua cartella di osu! con il pulsante della cartella."
+        "how": "Estrai l'archivio e sposta osu! Scans in Applicazioni. Su Mac osu! gira con Wine, quindi scegli la sua cartella di osu! con il pulsante della cartella."
       },
       "linux": {
         "needs": "64 bit, glibc 2.35 o successiva",
-        "how": "Estrai l'archivio e avvia ./lost-scores-gui, oppure ./install.sh per aggiungerlo al menu delle applicazioni."
+        "how": "Estrai l'archivio e avvia ./osu-scans-gui, oppure ./install.sh per aggiungerlo al menu delle applicazioni."
       }
     },
     "looking": "Cerco l'ultima versione…",
@@ -211,18 +211,18 @@
       },
       {
         "system": "macOS 15 e successivi:",
-        "text": "il sistema dice che non può verificare Lost Scores. Scegli Fine, apri Impostazioni di Sistema, Privacy e sicurezza, e scegli \"Apri comunque\" accanto a Lost Scores."
+        "text": "il sistema dice che non può verificare osu! Scans. Scegli Fine, apri Impostazioni di Sistema, Privacy e sicurezza, e scegli \"Apri comunque\" accanto a osu! Scans."
       },
       {
         "system": "macOS 14 e precedenti:",
-        "text": "fai Ctrl-clic su Lost Scores, scegli Apri, poi di nuovo Apri."
+        "text": "fai Ctrl-clic su osu! Scans, scegli Apri, poi di nuovo Apri."
       }
     ],
     "updatesTitle": "Aggiornamenti",
     "updates": "Una volta al giorno il programma cerca una nuova versione. La installa solo se la firma corrisponde, e la nuova versione parte al prossimo avvio del programma.",
     "checkTitle": "Verifica un download",
     "cliTitle": "Riga di comando e codice sorgente",
-    "cli": "La versione a riga di comando, <code>lost-scores</code>, è inclusa nell'archivio per Linux e come file separati per Windows e macOS nella <release>pagina della versione</release>. Il codice sorgente è su <github>GitHub</github> con licenza AGPL-3.0.",
+    "cli": "La versione a riga di comando, <code>osu-scans</code>, è inclusa nell'archivio per Linux e come file separati per Windows e macOS nella <release>pagina della versione</release>. Il codice sorgente è su <github>GitHub</github> con licenza AGPL-3.0.",
     "nextTitle": "Dopo la prima scansione",
     "check": "Ogni versione ha un elenco di checksum firmato con <minisign>minisign</minisign>. Scarica <sums/> e <signature/> accanto al file, poi esegui:",
     "versionLine": "Versione <v>{{version}}</v>, pubblicata il {{day}}",
@@ -240,7 +240,7 @@
     "failed": "Il server non ha risposto. Riprova tra un minuto.",
     "tryAgain": "Riprova",
     "emptyTitle": "Qui non c'è ancora nessuno",
-    "get": "Scarica Lost Scores",
+    "get": "Scarica osu! Scans",
     "player": "Giocatore",
     "lost": "pp persi",
     "profilePp": "pp del profilo",
@@ -463,7 +463,7 @@
         "question": "Cos'è un punteggio perso?",
         "answer": [
           "Fino a ottobre 2024 il server di osu!stable teneva un solo play per ogni beatmap e combinazione di mod: quello con il punteggio più alto. Un nuovo play con un punteggio più alto sostituiva il vecchio anche quando il vecchio valeva più pp, e un play con un punteggio più basso del record non veniva salvato affatto.",
-          "Quei pp sono spariti dal tuo profilo. I tuoi replay locali hanno ancora quei play, e Lost Scores li rilegge."
+          "Quei pp sono spariti dal tuo profilo. I tuoi replay locali hanno ancora quei play, e osu! Scans li rilegge."
         ]
       },
       {
@@ -507,7 +507,7 @@
         "id": "login",
         "question": "Perché accedere con osu!?",
         "answer": [
-          "Con l'accesso il programma chiede al server di Lost Scores invece che a osu!. Il server condivide una sola cache delle mappe e una sola coda verso osu! tra tutti i giocatori, quindi non ti servono chiavi tue. Inoltre pubblica le tue scansioni nel tuo profilo e nella Hall of Copium.",
+          "Con l'accesso il programma chiede al server di osu! Scans invece che a osu!. Il server condivide una sola cache delle mappe e una sola coda verso osu! tra tutti i giocatori, quindi non ti servono chiavi tue. Inoltre pubblica le tue scansioni nel tuo profilo e nella Hall of Copium.",
           "Accedi sulla pagina di osu!, quindi il programma non vede mai la tua password. Al posto dell'accesso puoi usare le chiavi di una tua applicazione OAuth di osu!."
         ]
       },
@@ -588,7 +588,7 @@
   "pictures": {
     "title": "Immagini di {{name}}",
     "titleNoName": "Immagini",
-    "subtitle": "Condivise da osu! Lost Scores",
+    "subtitle": "Condivise da osu! Scans",
     "kinds": {
       "badge": "Badge",
       "milestones": "Play",
@@ -602,7 +602,7 @@
     "copyFailed": "Copia non riuscita",
     "download": "Scarica",
     "empty": "Ancora nessuna immagine",
-    "emptyText": "Compaiono qui dopo la prossima scansione del giocatore in osu! Lost Scores.",
+    "emptyText": "Compaiono qui dopo la prossima scansione del giocatore in osu! Scans.",
     "missing": "Non è stato possibile caricare queste immagini",
     "profile": "Profilo",
     "remove": "Rimuovi le mie immagini",

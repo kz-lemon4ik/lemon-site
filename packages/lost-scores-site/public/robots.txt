@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /oauth/
 
-Sitemap: https://lost.lemon4ik.kz/sitemap.xml
+Sitemap: https://osu.scans.moe/sitemap.xml

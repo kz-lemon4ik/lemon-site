@@ -110,7 +110,7 @@
   "pictures": {
     "title": "Pictures of {{name}}",
     "titleNoName": "Pictures",
-    "subtitle": "Shared from osu! Lost Scores",
+    "subtitle": "Shared from osu! Scans",
     "kinds": {
       "badge": "Badge",
       "milestones": "Plays",
@@ -124,7 +124,7 @@
     "copyFailed": "Could not copy",
     "download": "Download",
     "empty": "No pictures yet",
-    "emptyText": "They appear here after the player's next scan in osu! Lost Scores.",
+    "emptyText": "They appear here after the player's next scan in osu! Scans.",
     "missing": "These pictures could not be loaded",
     "profile": "Profile",
     "remove": "Remove my pictures",
@@ -144,7 +144,7 @@
   },
   "login": {
     "errors": {
-      "access_denied": "You chose not to authorize Lost Scores on osu!. Nothing was saved.",
+      "access_denied": "You chose not to authorize osu! Scans on osu!. Nothing was saved.",
       "login_expired": "The login took too long or was opened twice.",
       "osu_refused": "osu! did not answer as expected.",
       "busy": "Too many people are logging in right now."
@@ -159,7 +159,7 @@
     "okTitle": "Login successful",
     "okPage": "Logged in",
     "welcome": "Welcome, {{name}}!",
-    "desktop": "You are logged in with osu!. Go back to Lost Scores: the program has your login.",
+    "desktop": "You are logged in with osu!. Go back to osu! Scans: the program has your login.",
     "privacy": "Privacy",
     "stayed": "Your browser kept this tab open. You can close it yourself.",
     "closing": "This tab closes in {{left}} s.",
@@ -173,7 +173,7 @@
   },
   "home": {
     "tagline": "See the <pp>pp</pp> peppy never gave you.",
-    "intro": "Until October 2024, osu! kept the play with the higher score, even when another play was worth more pp. Lost Scores finds those plays in your replays.",
+    "intro": "Until October 2024, osu! kept the play with the higher score, even when another play was worth more pp. osu! Scans finds those plays in your replays.",
     "downloadFor": "Download for {{system}}",
     "download": "Download",
     "version": "Version {{version}} · {{size}}",
@@ -198,9 +198,9 @@
         "text": "Log in and agree to the terms, and every scan gets its page: lost plays, milestones, pictures and a place in the Hall of Copium."
       }
     ],
-    "window": "The Lost Scores window with {{name}}'s own scan",
+    "window": "The osu! Scans window with {{name}}'s own scan",
     "profileOf": "{{name}}'s profile",
-    "sampleCard": "A share card made by Lost Scores",
+    "sampleCard": "A share card made by osu! Scans",
     "notice": "New in 7.27: new scans go up by themselves once you agree to the <terms>terms</terms>"
   },
   "download": {
@@ -213,11 +213,11 @@
       },
       "macos": {
         "needs": "macOS 11 or newer on Apple Silicon",
-        "how": "Unpack it and move Lost Scores to Applications. osu! runs on a Mac through Wine, so pick its osu! folder with the folder button."
+        "how": "Unpack it and move osu! Scans to Applications. osu! runs on a Mac through Wine, so pick its osu! folder with the folder button."
       },
       "linux": {
         "needs": "64-bit, glibc 2.35 or newer",
-        "how": "Unpack it and run ./lost-scores-gui, or ./install.sh to add it to your app menu."
+        "how": "Unpack it and run ./osu-scans-gui, or ./install.sh to add it to your app menu."
       }
     },
     "looking": "Looking for the latest version…",
@@ -240,18 +240,18 @@
       },
       {
         "system": "macOS 15 and newer:",
-        "text": "the system says it cannot verify Lost Scores. Choose Done, open System Settings, Privacy & Security, and choose \"Open Anyway\" next to Lost Scores."
+        "text": "the system says it cannot verify osu! Scans. Choose Done, open System Settings, Privacy & Security, and choose \"Open Anyway\" next to osu! Scans."
       },
       {
         "system": "macOS 14 and older:",
-        "text": "Control-click Lost Scores, choose Open, then Open again."
+        "text": "Control-click osu! Scans, choose Open, then Open again."
       }
     ],
     "updatesTitle": "Updates",
     "updates": "Once a day the program looks for a new version. It installs one only if the signature matches, and the new version runs the next time you open the program.",
     "checkTitle": "Check a download",
     "cliTitle": "CLI and source",
-    "cli": "The command line version, <code>lost-scores</code>, comes inside the Linux archive and as separate files for Windows and macOS on the <release>release page</release>. The source code is on <github>GitHub</github> under the AGPL-3.0 license.",
+    "cli": "The command line version, <code>osu-scans</code>, comes inside the Linux archive and as separate files for Windows and macOS on the <release>release page</release>. The source code is on <github>GitHub</github> under the AGPL-3.0 license.",
     "nextTitle": "After the first scan",
     "next": "Log in with osu! in the program and agree to the terms: every new scan then goes to your profile and the Hall of Copium by itself, with its pictures and the replays of the lost plays in your Potential Top.",
     "check": "Every release has a list of checksums signed with <minisign>minisign</minisign>. Download <sums/> and <signature/> next to the file, then run:",
@@ -270,7 +270,7 @@
     "tryAgain": "Try again",
     "emptyTitle": "Nobody is here yet",
     "empty": "Scan your replays in the program to be the first.",
-    "get": "Get Lost Scores",
+    "get": "Get osu! Scans",
     "player": "Player",
     "lost": "Lost pp",
     "profilePp": "Profile pp",
@@ -492,7 +492,7 @@
         "question": "What is a lost score?",
         "answer": [
           "Until October 2024 the osu!stable server kept one play per beatmap and mod combination: the one with the highest score. A new play with a higher score replaced the old one even when the old play was worth more pp, and a play that scored less than your record was not kept at all.",
-          "That pp disappeared from your profile. Your local replays still have those plays, and Lost Scores reads them back."
+          "That pp disappeared from your profile. Your local replays still have those plays, and osu! Scans reads them back."
         ]
       },
       {
@@ -536,7 +536,7 @@
         "id": "login",
         "question": "Why log in with osu!?",
         "answer": [
-          "Logged in, the program asks the Lost Scores server instead of osu!. The server shares one map cache and one queue to osu! between all players, so you need no keys of your own. It also publishes your scans on your profile and in the Hall of Copium.",
+          "Logged in, the program asks the osu! Scans server instead of osu!. The server shares one map cache and one queue to osu! between all players, so you need no keys of your own. It also publishes your scans on your profile and in the Hall of Copium.",
           "You log in on osu!'s own page, so the program never sees your password. You can use the keys of your own osu! OAuth application instead."
         ]
       },
@@ -619,9 +619,9 @@
     "subtitle": "Updated 29 November 2026",
     "sections": [
       {
-        "title": "Who runs Lost Scores",
+        "title": "Who runs osu! Scans",
         "text": [
-          "osu! Lost Scores is a fan project run by KZ_Lemon4ik, a private individual living in Italy. KZ_Lemon4ik decides how the data described here is used and is responsible for it (the \"controller\" under the EU General Data Protection Regulation). The project consists of the desktop program, this website at lost.lemon4ik.kz, the address replays.lemon4ik.kz from which shared replays and pictures are downloaded, and the server behind them. It is not made or endorsed by ppy Pty Ltd, and osu! is a trademark of ppy Pty Ltd.",
+          "osu! Scans is a fan project run by KZ_Lemon4ik, a private individual living in Italy. KZ_Lemon4ik decides how the data described here is used and is responsible for it (the \"controller\" under the EU General Data Protection Regulation). The project consists of the desktop program, this website at osu.scans.moe, the address replays.scans.moe from which shared replays and pictures are downloaded, and the server behind them. It is not made or endorsed by ppy Pty Ltd, and osu! is a trademark of ppy Pty Ltd.",
           "For questions about this policy or about your data, write to <mail/>."
         ]
       },
@@ -650,7 +650,7 @@
       {
         "title": "Why we may use the data",
         "text": [
-          "To give you the service you ask for: to log you in, find the maps of your scan, keep your scans in your profile, and show the scans and replays you publish. This is necessary to provide Lost Scores to you (Article 6(1)(b) GDPR).",
+          "To give you the service you ask for: to log you in, find the maps of your scan, keep your scans in your profile, and show the scans and replays you publish. This is necessary to provide osu! Scans to you (Article 6(1)(b) GDPR).",
           "For our legitimate interests, which we have weighed against your rights (Article 6(1)(f) GDPR): to protect the login and the shared queue from abuse; to check published scans against osu! so that the Hall of Copium stays fair; to keep your earlier osu! usernames, so that replays recorded under an old name still count as yours and your profile can be found by an old name; to answer your emails; and to keep track of donations.",
           "You can object to the uses based on legitimate interests at any time (section 9). We do not sell data, show advertising or use your data for marketing."
         ]
@@ -658,7 +658,7 @@
       {
         "title": "Who can see your scans",
         "text": [
-          "Scans you made before agreeing to publish them, and scans you unpublish, are private: other players and visitors cannot see them. You see them after logging in on this website or in the program. KZ_Lemon4ik, who runs the server, can access all data on it and looks at it only to run Lost Scores, review flagged scans and fix problems.",
+          "Scans you made before agreeing to publish them, and scans you unpublish, are private: other players and visitors cannot see them. You see them after logging in on this website or in the program. KZ_Lemon4ik, who runs the server, can access all data on it and looks at it only to run osu! Scans, review flagged scans and fix problems.",
           "Anyone can see a published scan (the lost plays, the Potential Top, the summary, the pp history and the Unranked PP with its list of plays) on your profile page and in the Hall of Copium, with your osu! username, user id and avatar, your profile pp, global rank and accuracy, and when each play was set. Anyone can download the replays sent with it, and people who downloaded a replay keep their copy. If you publish a newer scan, the older one stays public through its link until you unpublish or delete it. While you have a published scan, your profile page also shows how many of your lost plays you have fixed and the fixes. You can unpublish or delete a scan at any time on your profile page on this website.",
           "Pictures you share from the program are public: the address of their page holds your osu! user id, so anyone can find and see them."
         ]
@@ -724,14 +724,14 @@
       {
         "title": "What these terms cover",
         "text": [
-          "These terms apply to the website lost.lemon4ik.kz and to the server behind it, which the program uses when you log in with osu!. You agree to them when you log in with osu!, on this website or in the program. Without logging in you can read the website and use the program with your own osu! API keys. If you are under 18, read these terms with a parent or guardian.",
+          "These terms apply to the website osu.scans.moe and to the server behind it, which the program uses when you log in with osu!. You agree to them when you log in with osu!, on this website or in the program. Without logging in you can read the website and use the program with your own osu! API keys. If you are under 18, read these terms with a parent or guardian.",
           "The program itself is free software under the GNU Affero General Public License, version 3. These terms do not change that license. They only cover the use of our website and server."
         ]
       },
       {
         "title": "Who provides the service",
         "text": [
-          "Lost Scores is a free fan project by KZ_Lemon4ik, a private individual living in Italy. It is not made or endorsed by ppy Pty Ltd, and osu! is a trademark of ppy Pty Ltd. You can reach us at <mail/>."
+          "osu! Scans is a free fan project by KZ_Lemon4ik, a private individual living in Italy. It is not made or endorsed by ppy Pty Ltd, and osu! is a trademark of ppy Pty Ltd. You can reach us at <mail/>."
         ]
       },
       {
@@ -744,8 +744,8 @@
         "title": "Your scans, replays and pictures",
         "text": [
           "You may send only your own scans and replays. The server checks that each scan is for the osu! account you logged in with and that each replay was played under one of that account's names.",
-          "You keep any rights you have in your scans and replays. You allow us, free of charge and only to run Lost Scores, to store and copy them on our server and check them against osu!, for as long as they are on the server. By agreeing to these terms when you log in, you have every new scan you make in the program published: you allow us to show it on your profile page and in the Hall of Copium, including its lists of plays, and to let anyone download the replays of its lost plays in your Potential Top, until you unpublish or delete the scan. Scans you made before agreeing stay private. People who downloaded a replay keep their copy, and we cannot take it back.",
-          "You may share only the pictures the program drew for your own scans. You allow us, free of charge and only to run Lost Scores, to store them and show them to anyone, until you share new ones or remove them."
+          "You keep any rights you have in your scans and replays. You allow us, free of charge and only to run osu! Scans, to store and copy them on our server and check them against osu!, for as long as they are on the server. By agreeing to these terms when you log in, you have every new scan you make in the program published: you allow us to show it on your profile page and in the Hall of Copium, including its lists of plays, and to let anyone download the replays of its lost plays in your Potential Top, until you unpublish or delete the scan. Scans you made before agreeing stay private. People who downloaded a replay keep their copy, and we cannot take it back.",
+          "You may share only the pictures the program drew for your own scans. You allow us, free of charge and only to run osu! Scans, to store them and show them to anyone, until you share new ones or remove them."
         ]
       },
       {
@@ -764,14 +764,14 @@
       {
         "title": "A free service without guarantees",
         "text": [
-          "Lost Scores is free and run by one person in their spare time. We do not promise that it is always available or free of errors, and data on the server can be lost, for example after a failure. We may change features, for example to keep the service secure, to follow osu!'s rules or the law, or to improve it. We may pause the service without notice when security requires it or when osu! stops answering. If we plan to shut the server down, we will announce it on the website at least 30 days before.",
-          "The program keeps your scans on your computer, so you always have your own copy. You can stop using Lost Scores at any time and ask us to delete your account."
+          "osu! Scans is free and run by one person in their spare time. We do not promise that it is always available or free of errors, and data on the server can be lost, for example after a failure. We may change features, for example to keep the service secure, to follow osu!'s rules or the law, or to improve it. We may pause the service without notice when security requires it or when osu! stops answering. If we plan to shut the server down, we will announce it on the website at least 30 days before.",
+          "The program keeps your scans on your computer, so you always have your own copy. You can stop using osu! Scans at any time and ask us to delete your account."
         ]
       },
       {
         "title": "Liability",
         "text": [
-          "We are fully liable for damage we cause on purpose or through gross negligence, and for any harm to life, body or health. Otherwise, because Lost Scores is free, we are not liable for damage caused by slight negligence, including data lost on the server. Consumer protection rules that cannot be changed by contract still apply."
+          "We are fully liable for damage we cause on purpose or through gross negligence, and for any harm to life, body or health. Otherwise, because osu! Scans is free, we are not liable for damage caused by slight negligence, including data lost on the server. Consumer protection rules that cannot be changed by contract still apply."
         ]
       },
       {
@@ -783,20 +783,20 @@
       {
         "title": "Changes to these terms",
         "text": [
-          "We may change these terms when the service, osu!'s rules or the law change. The date at the top shows the current version. We announce changes that take away rights or add duties on the website at least 30 days before they apply. If you do not agree, you can stop using Lost Scores and ask us to delete your account. If you keep logging in after that date, the new terms apply."
+          "We may change these terms when the service, osu!'s rules or the law change. The date at the top shows the current version. We announce changes that take away rights or add duties on the website at least 30 days before they apply. If you do not agree, you can stop using osu! Scans and ask us to delete your account. If you keep logging in after that date, the new terms apply."
         ]
       },
       {
         "title": "Applicable law",
         "text": [
-          "These terms are governed by Italian law. If you use Lost Scores as a consumer, you keep the protection that the law of your country gives you."
+          "These terms are governed by Italian law. If you use osu! Scans as a consumer, you keep the protection that the law of your country gives you."
         ]
       }
     ],
     "shortTitle": "In short",
     "contents": "Contents",
     "short": [
-      "Lost Scores is a free fan project and comes without guarantees.",
+      "osu! Scans is a free fan project and comes without guarantees.",
       "By agreeing at login you have every new scan published, until you unpublish or delete it.",
       "Send only your own scans, replays and pictures, and nothing you changed or made up."
     ]

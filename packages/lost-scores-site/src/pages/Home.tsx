@@ -150,7 +150,7 @@ export default function Home() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-bg/0 via-bg/30 to-bg" />
         <div className="page-enter mx-auto w-full max-w-3xl px-4 py-28 text-center">
           <h1 className="text-[clamp(2rem,9.4vw,2.6rem)] leading-[1.05] text-hero sm:text-6xl">
-            <span className="text-osu">osu!</span> Lost Scores
+            <span className="text-osu">osu!</span> Scans
             <img src="/lemon.svg" alt="" width={56} height={56} className="ml-2 inline-block h-[0.95em] w-[0.95em] align-[-0.12em]" />
           </h1>
           <p className="mt-5 text-xl font-medium text-lbl sm:text-2xl">

@@ -429,7 +429,7 @@ test("after a login from the program the page says where to go and nothing else"
 import LoginResult from "@/pages/LoginResult";
 export const html = pageAt("/oauth/success?source=desktop&username=Sample&user_id=2", <LoginResult />);`);
   const text = textOf(html);
-  assert.match(text, /Go back to Lost Scores: the program has your login\./);
+  assert.match(text, /Go back to osu! Scans: the program has your login\./);
   assert.doesNotMatch(text, /From now on/);
   assert.match(html, /href="\/privacy"/);
 });

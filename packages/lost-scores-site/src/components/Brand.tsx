@@ -10,7 +10,7 @@ export default function Brand({ large = false, label }: { large?: boolean; label
         height={36}
         className={`transition-[width,height] duration-300 ${large ? "h-[30px] w-[30px] lg:h-9 lg:w-9" : "h-[30px] w-[30px]"}`}
       />
-      Lost Scores
+      osu! Scans
     </NavLink>
   );
 }

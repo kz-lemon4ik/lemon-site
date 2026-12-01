@@ -1,8 +1,8 @@
 {
   "name": "lost-scores-site",
   "private": true,
-  "version": "0.7.27",
-  "homepage": "https://lost.lemon4ik.kz/",
+  "version": "7.27.0",
+  "homepage": "https://osu.scans.moe/",
   "type": "module",
   "scripts": {
     "dev": "vite",

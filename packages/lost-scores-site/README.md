@@ -1,6 +1,6 @@
-# osu! Lost Scores site
+# osu! Scans site
 
-The site of [osu! Lost Scores](https://github.com/kz-lemon4ik/osu-lost-scores) at [lost.lemon4ik.kz](https://lost.lemon4ik.kz): what the program does, downloads, the Hall of Copium and player profiles.
+The site of [osu! Scans](https://github.com/kz-lemon4ik/osu-scans) at [osu.scans.moe](https://osu.scans.moe): what the program does, downloads, the Hall of Copium and player profiles.
 
 ## Pages
 
@@ -29,7 +29,7 @@ The site is read-only: publishing, unpublishing and deleting scans happen in the
 
 ## Look and assets
 
-- Colours come from the program's theme (`crates/lost-scores-gui/ui/theme.slint`), the font is Fredoka, the brand is the Twemoji lemon.
+- Colours come from the program's theme (`crates/osu-scans-gui/ui/theme.slint`), the font is Fredoka, the brand is the Twemoji lemon.
 - `public/art/` holds the background art already blurred and darkened, so the page does not blur it while scrolling.
 - `public/_headers` sets the security headers and long caching for Cloudflare Pages.
 
