@@ -130,6 +130,12 @@ export interface History {
     now_loved?: StarFirsts;
     then_unranked?: StarFirsts;
     now_unranked?: StarFirsts;
+    then_strict?: StarFirsts;
+    now_strict?: StarFirsts;
+    then_loved_strict?: StarFirsts;
+    now_loved_strict?: StarFirsts;
+    then_unranked_strict?: StarFirsts;
+    now_unranked_strict?: StarFirsts;
   };
   totals_then: { milestone: number; time: number }[];
   totals_now: { milestone: number; time: number }[];

@@ -20,6 +20,7 @@ import {
   firstEstimate,
   gapOf,
   hasLovedStars,
+  hasStrictStars,
   hasUnrankedStars,
   historyNumbers,
   isPartial,
@@ -806,7 +807,7 @@ function hasStars(history: History): boolean {
 export function StarsView({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const [picked, setPicked] = useState<(typeof STAR_KINDS)[number]>("pass");
-  const [sources, setSources] = useState<StarSources>({ loved: false, unranked: false });
+  const [sources, setSources] = useState<StarSources>({ strict: false, loved: false, unranked: false });
   const stars = starsOf(history, sources);
   if (!stars) {
     return null;
@@ -816,6 +817,7 @@ export function StarsView({ history }: { history: ShownHistory }) {
   );
   const kind = kinds.includes(picked) ? picked : kinds[0];
   const options = [
+    { id: "strict" as const, label: t("milestones.stars.strict"), shown: hasStrictStars(history) },
     { id: "loved" as const, label: t("milestones.stars.withLoved"), shown: hasLovedStars(history) },
     { id: "unranked" as const, label: t("milestones.stars.withUnranked"), shown: hasUnrankedStars(history) },
   ].filter((option) => option.shown);

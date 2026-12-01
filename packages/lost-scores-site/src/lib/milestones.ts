@@ -169,9 +169,21 @@ export function hasUnrankedStars(history: History): boolean {
   return !!history.stars?.then_unranked && !!history.stars.now_unranked;
 }
 
+export function hasStrictStars(history: History): boolean {
+  return [history.stars?.then_strict, history.stars?.now_strict].some(
+    (side) => !!side && side.pass.length + side.full_combo.length + side.perfect.length > 0
+  );
+}
+
 export interface StarSources {
+  strict: boolean;
   loved: boolean;
   unranked: boolean;
+}
+
+interface StarSides {
+  then: StarFirsts;
+  now: StarFirsts;
 }
 
 function earliest(base: HistoryFirst[], joining: HistoryFirst[]): HistoryFirst[] {
@@ -192,17 +204,26 @@ function joined(base: StarFirsts, joining: StarFirsts): StarFirsts {
   };
 }
 
-export function starsOf(history: History, { loved, unranked }: StarSources): { then: StarFirsts; now: StarFirsts } | null {
+function sidesOf(then?: StarFirsts, now?: StarFirsts): StarSides | null {
+  return then && now ? { then, now } : null;
+}
+
+export function starsOf(history: History, sources: StarSources): StarSides | null {
   const stars = history.stars;
   if (!stars) {
     return null;
   }
-  const base =
-    loved && stars.then_loved && stars.now_loved
-      ? { then: stars.then_loved, now: stars.now_loved }
-      : { then: stars.then, now: stars.now };
-  return unranked && stars.then_unranked && stars.now_unranked
-    ? { then: joined(base.then, stars.then_unranked), now: joined(base.now, stars.now_unranked) }
+  const strict = sources.strict && hasStrictStars(history);
+  const plain = (strict && sidesOf(stars.then_strict, stars.now_strict)) || stars;
+  const loved = strict
+    ? sidesOf(stars.then_loved_strict, stars.now_loved_strict)
+    : sidesOf(stars.then_loved, stars.now_loved);
+  const unranked = strict
+    ? sidesOf(stars.then_unranked_strict, stars.now_unranked_strict)
+    : sidesOf(stars.then_unranked, stars.now_unranked);
+  const base = (sources.loved && loved) || { then: plain.then, now: plain.now };
+  return sources.unranked && unranked
+    ? { then: joined(base.then, unranked.then), now: joined(base.now, unranked.now) }
     : base;
 }
 

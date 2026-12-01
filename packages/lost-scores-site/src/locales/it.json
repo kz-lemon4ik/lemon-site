@@ -379,6 +379,7 @@
       },
       "stars": {
         "lanes": "Traguardi per difficoltà in stelle",
+        "strict": "Senza EZ, HT e SO",
         "withLoved": "Con le Loved",
         "withUnranked": "Con le Unranked",
         "kinds": {

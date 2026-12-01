@@ -408,6 +408,7 @@
       },
       "stars": {
         "lanes": "Milestones by star rating",
+        "strict": "Without EZ, HT and SO",
         "withLoved": "With Loved",
         "withUnranked": "With Unranked",
         "kinds": {

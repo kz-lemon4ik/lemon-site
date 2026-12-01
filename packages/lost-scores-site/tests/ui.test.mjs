@@ -263,7 +263,7 @@ import { StarsView } from "@/components/Milestones";
 import { starsOf } from "@/lib/milestones";
 const plain = ${JSON.stringify(plain)};
 const both = ${JSON.stringify(both)};
-const levels = (history, loved) => starsOf(history, { loved, unranked: false }).then.pass.map((play) => play.milestone).join(",");
+const levels = (history, loved) => starsOf(history, { strict: false, loved, unranked: false }).then.pass.map((play) => play.milestone).join(",");
 export const html = [page(<StarsView history={plain} />), page(<StarsView history={both} />), levels(plain, true), levels(both, false), levels(both, true)].join("|||");`);
   const [without, withLoved, plainLevels, off, on] = html.split("|||");
   assert.doesNotMatch(textOf(without), /With Loved/);
@@ -501,14 +501,14 @@ const titles = (history, choice) => {
 export const html = [
   page(<StarsView history={plain} />),
   page(<StarsView history={full} />),
-  titles(full, { loved: false, unranked: false }),
-  titles(full, { loved: false, unranked: true }),
-  titles(full, { loved: true, unranked: true }),
-  titles(full, { loved: true, unranked: false }),
-  titles(plain, { loved: true, unranked: true }),
+  titles(full, { strict: false, loved: false, unranked: false }),
+  titles(full, { strict: false, loved: false, unranked: true }),
+  titles(full, { strict: false, loved: true, unranked: true }),
+  titles(full, { strict: false, loved: true, unranked: false }),
+  titles(plain, { strict: false, loved: true, unranked: true }),
   String(hasUnrankedStars(plain)),
-  titles(${JSON.stringify(jump(late))}, { loved: false, unranked: true }),
-  titles(${JSON.stringify(jump(soon))}, { loved: false, unranked: true }),
+  titles(${JSON.stringify(jump(late))}, { strict: false, loved: false, unranked: true }),
+  titles(${JSON.stringify(jump(soon))}, { strict: false, loved: false, unranked: true }),
 ].join("|||");`);
   const [without, withTick, base, graves, both, lovedOnly, missing, has, afterJump, beforeJump] = html.split("|||");
   assert.deepEqual([afterJump, beforeJump], ["Song 6", "Grave 1,Song 6"]);
@@ -520,4 +520,57 @@ export const html = [
   assert.equal(lovedOnly, "Song 6,Song 7,Loved 8,Song 9");
   assert.equal(missing, base);
   assert.equal(has, "false");
+});
+
+test("stars can leave out EZ, HT and SO, alone and with the other ticks", async () => {
+  const star = (milestone, title, time, more = {}) => play(milestone, time, { then: milestone + 0.2, now: milestone + 0.3, title, details: details(more) });
+  const side = (...pass) => ({ pass, full_combo: [], perfect: [] });
+  const empty = side();
+  const plain = { ...history, stars: { then: side(star(7, "Any 7", 1_600_000_000)), now: side(star(7, "Any 7", 1_600_000_000)) } };
+  const strict = {
+    ...plain,
+    stars: {
+      ...plain.stars,
+      then_strict: side(star(6, "Strict 6", 1_610_000_000)),
+      now_strict: side(star(6, "Strict 6", 1_610_000_000)),
+      then_loved: side(star(7, "Any 7", 1_600_000_000)),
+      now_loved: side(star(7, "Any 7", 1_600_000_000)),
+      then_loved_strict: side(star(6, "Loved 6", 1_605_000_000, { loved: true })),
+      now_loved_strict: side(star(6, "Loved 6", 1_605_000_000, { loved: true })),
+      then_unranked: side(star(9, "Grave 9", 1_640_000_000, { unranked: true })),
+      now_unranked: side(star(9, "Grave 9", 1_640_000_000, { unranked: true })),
+      then_unranked_strict: side(star(8, "Grave 8", 1_640_000_000, { unranked: true })),
+      now_unranked_strict: side(star(8, "Grave 8", 1_640_000_000, { unranked: true })),
+    },
+  };
+  const none = { ...plain, stars: { ...plain.stars, then_strict: empty, now_strict: empty } };
+  const html = await render(`${providers}
+import { StarsView } from "@/components/Milestones";
+import { hasStrictStars, starsOf } from "@/lib/milestones";
+const strict = ${JSON.stringify(strict)};
+const plain = ${JSON.stringify(plain)};
+const none = ${JSON.stringify(none)};
+const titles = (history, strict, loved, unranked) => {
+  const { then, now } = starsOf(history, { strict, loved, unranked });
+  return [...new Set([then, now].map((side) => side.pass.map((play) => play.title).join(",")))].join(" / ");
+};
+export const html = [
+  page(<StarsView history={plain} />),
+  page(<StarsView history={none} />),
+  page(<StarsView history={strict} />),
+  titles(strict, true, false, false),
+  titles(strict, true, true, false),
+  titles(strict, true, false, true),
+  titles(strict, true, true, true),
+  titles(strict, false, false, true),
+  titles(plain, true, true, true),
+  titles(none, true, false, false),
+  [plain, none, strict].map(hasStrictStars).join(),
+].join("|||");`);
+  const [without, empties, withTick, alone, loved, grave, all, any, older, noStrict, has] = html.split("|||");
+  assert.doesNotMatch(textOf(without), /Without EZ/);
+  assert.doesNotMatch(textOf(empties), /Without EZ/);
+  assert.match(textOf(withTick), /Without EZ, HT and SO With Loved With Unranked/);
+  assert.deepEqual([alone, loved, grave, all, any], ["Strict 6", "Loved 6", "Strict 6,Grave 8", "Loved 6,Grave 8", "Any 7,Grave 9"]);
+  assert.deepEqual([older, noStrict, has], ["Any 7", "Any 7", "false,false,true"]);
 });

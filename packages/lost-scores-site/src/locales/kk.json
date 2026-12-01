@@ -391,6 +391,7 @@
       },
       "stars": {
         "lanes": "Жұлдыз саны бойынша межелер",
+        "strict": "EZ, HT және SO-сыз",
         "withLoved": "Loved қоса",
         "withUnranked": "Unranked қоса",
         "kinds": {

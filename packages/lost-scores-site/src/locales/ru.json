@@ -422,6 +422,7 @@
       },
       "stars": {
         "lanes": "Вехи по звёздам",
+        "strict": "Без EZ, HT и SO",
         "withLoved": "Вместе с Loved",
         "withUnranked": "Вместе с Unranked",
         "kinds": {
