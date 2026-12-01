@@ -109,7 +109,7 @@ export function cardNotes(play: HistoryFirst, words: NoteWords, sheet: boolean, 
     sheet && play.overweighted && words.overweighted,
     play.from_profile && words.fromProfile,
     play.earlier && words.earlier(play.earlier.time),
-    fair && words.fair,
+    sheet && fair && words.fair,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -165,14 +165,45 @@ export function hasLovedStars(history: History): boolean {
   return !!history.stars?.then_loved && !!history.stars.now_loved;
 }
 
-export function starsOf(history: History, loved: boolean): { then: StarFirsts; now: StarFirsts } | null {
+export function hasUnrankedStars(history: History): boolean {
+  return !!history.stars?.then_unranked && !!history.stars.now_unranked;
+}
+
+export interface StarSources {
+  loved: boolean;
+  unranked: boolean;
+}
+
+function earliest(base: HistoryFirst[], joining: HistoryFirst[]): HistoryFirst[] {
+  const reached = (first: HistoryFirst) =>
+    base.some((known) => known.milestone >= first.milestone && known.time <= first.time);
+  const found = new Map(base.map((first) => [first.milestone, first]));
+  for (const first of joining.filter((first) => !reached(first))) {
+    found.set(first.milestone, first);
+  }
+  return [...found.values()].sort((a, b) => a.milestone - b.milestone);
+}
+
+function joined(base: StarFirsts, joining: StarFirsts): StarFirsts {
+  return {
+    pass: earliest(base.pass, joining.pass),
+    full_combo: earliest(base.full_combo, joining.full_combo),
+    perfect: earliest(base.perfect, joining.perfect),
+  };
+}
+
+export function starsOf(history: History, { loved, unranked }: StarSources): { then: StarFirsts; now: StarFirsts } | null {
   const stars = history.stars;
   if (!stars) {
     return null;
   }
-  return loved && stars.then_loved && stars.now_loved
-    ? { then: stars.then_loved, now: stars.now_loved }
-    : { then: stars.then, now: stars.now };
+  const base =
+    loved && stars.then_loved && stars.now_loved
+      ? { then: stars.then_loved, now: stars.now_loved }
+      : { then: stars.then, now: stars.now };
+  return unranked && stars.then_unranked && stars.now_unranked
+    ? { then: joined(base.then, stars.then_unranked), now: joined(base.now, stars.now_unranked) }
+    : base;
 }
 
 export function cutStars(value: number): number {
@@ -459,7 +490,7 @@ export function gapOf(then: number, now: number): Gap {
 
 export interface SummaryItem {
   key: "peak" | "unranked" | "lost" | "reworks";
-  label: "milestones.peak" | "summary.unranked" | "summary.lost" | "milestones.fromReworks";
+  label: "summary.peak" | "summary.unranked" | "summary.lost" | "summary.reworks";
   value: string;
   tone: string;
 }
@@ -478,7 +509,7 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
   if (numbers) {
     items.push({
       key: "peak",
-      label: "milestones.peak",
+      label: "summary.peak",
       value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
       tone: "text-up",
     });
@@ -501,7 +532,7 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
     const plain = Math.abs(numbers.reworks) < 0.5;
     items.push({
       key: "reworks",
-      label: "milestones.fromReworks",
+      label: "summary.reworks",
       value: netOf(numbers, f.whole),
       tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
     });

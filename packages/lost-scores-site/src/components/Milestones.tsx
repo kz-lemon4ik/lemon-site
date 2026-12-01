@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Heart, HelpCircle } from "lucide-react";
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
@@ -20,6 +20,7 @@ import {
   firstEstimate,
   gapOf,
   hasLovedStars,
+  hasUnrankedStars,
   historyNumbers,
   isPartial,
   lanesFrom,
@@ -42,6 +43,7 @@ import {
   type MilestoneLane,
   type Ring,
   type Sheet,
+  type StarSources,
 } from "@/lib/milestones";
 import { useWidth } from "@/lib/width";
 
@@ -121,10 +123,12 @@ function useOpen(stars: boolean): Open {
   };
 }
 
-function CornerMarks({ play, open }: { play: HistoryFirst; open: (() => void) | null }) {
+function CornerMarks({ play, fair, open }: { play: HistoryFirst; fair: boolean; open: (() => void) | null }) {
   const t = useSection("profile");
   const overweighted = play.overweighted && sentence(t("milestones.overweighted"));
-  const loved = play.details?.loved && t("milestones.lovedMap");
+  const first = fair && sentence(t("milestones.fair"));
+  const loved = play.details?.loved && sentence(t("milestones.lovedMap"));
+  const unranked = play.details?.unranked && sentence(t("milestones.unrankedMap"));
   const mark = (name: string) => ({ role: "img", "aria-label": name, title: name, onClick: open ?? undefined });
   return (
     <span className={`absolute right-2.5 top-2 z-[2] flex gap-1 ${open ? "cursor-pointer" : ""}`}>
@@ -133,6 +137,17 @@ function CornerMarks({ play, open }: { play: HistoryFirst; open: (() => void) | 
           {...mark(overweighted)}
           className="h-[15px] w-[15px] bg-gold [mask:url(/weight.svg)_center/contain_no-repeat]"
         />
+      )}
+      {first && (
+        <span
+          {...mark(first)}
+          className="h-[15px] w-[15px] bg-hero [mask:url(/feather.svg)_center/contain_no-repeat]"
+        />
+      )}
+      {unranked && (
+        <span {...mark(unranked)} className="text-meta">
+          <HelpCircle aria-hidden size={15} strokeWidth={2.5} />
+        </span>
       )}
       {loved && (
         <span {...mark(loved)} className="text-loved">
@@ -504,7 +519,8 @@ function PlayCard({
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
   const notes = useNotes()(play, false, card.fair);
-  const corner = { paddingRight: `${(Number(play.overweighted) + Number(!!play.details?.loved)) * 1.2}rem` };
+  const marks = [play.overweighted, card.fair, play.details?.unranked, play.details?.loved].filter(Boolean).length;
+  const corner = { paddingRight: `${marks * 1.2}rem` };
   const open = useOpen(stars)(play, card.fair);
   const aside = { paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined };
   return (
@@ -570,7 +586,7 @@ function PlayCard({
           </span>
         )}
       </span>
-      <CornerMarks play={play} open={open} />
+      <CornerMarks play={play} fair={!!card.fair} open={open} />
       {play.mods && (
         <span className="absolute bottom-2 right-2.5">
           <Mods mods={play.mods.match(/.{2}/g) ?? []} small />
@@ -790,8 +806,8 @@ function hasStars(history: History): boolean {
 export function StarsView({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const [picked, setPicked] = useState<(typeof STAR_KINDS)[number]>("pass");
-  const [loved, setLoved] = useState(false);
-  const stars = starsOf(history, loved);
+  const [sources, setSources] = useState<StarSources>({ loved: false, unranked: false });
+  const stars = starsOf(history, sources);
   if (!stars) {
     return null;
   }
@@ -799,6 +815,10 @@ export function StarsView({ history }: { history: ShownHistory }) {
     (kind) => stars.then[kind].length > 0 || stars.now[kind].length > 0
   );
   const kind = kinds.includes(picked) ? picked : kinds[0];
+  const options = [
+    { id: "loved" as const, label: t("milestones.stars.withLoved"), shown: hasLovedStars(history) },
+    { id: "unranked" as const, label: t("milestones.stars.withUnranked"), shown: hasUnrankedStars(history) },
+  ].filter((option) => option.shown);
   const best = STAR_KINDS.map((entry) => ({
     kind: entry,
     value: Math.max(0, ...stars.then[entry].map((first) => first.then)),
@@ -828,11 +848,11 @@ export function StarsView({ history }: { history: ShownHistory }) {
           }))}
         />
       )}
-      {hasLovedStars(history) && (
+      {options.length > 0 && (
         <SourceTicks
-          options={[{ id: "loved", label: t("milestones.stars.withLoved") }]}
-          on={new Set(loved ? ["loved"] : [])}
-          toggle={() => setLoved(!loved)}
+          options={options}
+          on={new Set(options.map((option) => option.id).filter((id) => sources[id]))}
+          toggle={(id) => setSources({ ...sources, [id]: !sources[id] })}
         />
       )}
       {kind && (

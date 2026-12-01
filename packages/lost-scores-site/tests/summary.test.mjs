@@ -48,6 +48,7 @@ test("a scan with Loved plays adds what they would give between the peak and los
   const items = summaryOf(withLoved, format);
   assert.deepEqual(items.map((item) => item.key), ["peak", "unranked", "lost", "reworks"]);
   assert.deepEqual([items[1].value, items[1].label, items[1].tone], ["+221", "summary.unranked", "text-acc"]);
+  assert.deepEqual(items.map((item) => item.label), ["summary.peak", "summary.unranked", "summary.lost", "summary.reworks"]);
   const without = page(history);
   without.summary_stats = { ...without.summary_stats, unranked_gain: null };
   assert.equal(summaryOf(without, format).length, 3);
@@ -71,4 +72,10 @@ test("a player who lost nothing has no plus before the zero", () => {
     return summaryOf(shown, format).find((item) => item.key === "lost").value;
   };
   assert.deepEqual([lost(0), lost(0.04), lost(-3), lost(0.1)], ["0", "0", "0", "+0.1"]);
+});
+
+test("every number of the player is named in one word", async () => {
+  const { default: en } = await import("../src/locales/en.json", { with: { type: "json" } });
+  assert.deepEqual(en.profile.summary, { peak: "peak", unranked: "unranked", lost: "lost", reworks: "reworks" });
+  assert.deepEqual([en.profile.milestones.peak, en.profile.milestones.fromReworks], ["peak pp", "pp from reworks"]);
 });

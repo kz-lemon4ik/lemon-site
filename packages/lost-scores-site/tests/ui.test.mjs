@@ -147,7 +147,7 @@ import ShareBadge from "@/components/ShareBadge";
 export const html = page(<ShareBadge page={${JSON.stringify(scanPage)}} />);`);
   const text = textOf(html);
   assert.match(text, /SamplePlayer/);
-  assert.match(text, /peak pp 8,479 Unranked PP \+221 lost pp \+54\.2 pp from reworks ≈−600/);
+  assert.match(text, /peak 8,479 unranked \+221 lost \+54\.2 reworks ≈−600/);
   assert.doesNotMatch(text, /#18,114|8,479 pp ·/);
   assert.doesNotMatch(text, /→/);
 });
@@ -215,7 +215,10 @@ export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
   assert.doesNotMatch(html, /href="https:\/\/osu\.ppy\.sh\/beatmaps\/500"/);
   assert.match(html, /<a[^>]*href="https:\/\/osu\.ppy\.sh\/beatmaps\/400"[^>]*>Song 400<\/a>/);
   assert.match(html, /<g role="button"[^>]*aria-label="500 pp: Song 500 \[Expert\]/);
-  assert.match(textOf(html), /Another Song Expert 8 Sept? 2018 .* ≈503 → 492 first without overweighted/);
+  assert.match(textOf(html), /Another Song Expert 8 Sept? 2018 .* ≈503 → 492/);
+  assert.doesNotMatch(textOf(html), /first without overweighted/);
+  assert.equal((html.match(/aria-label="First without overweighted"/g) ?? []).length, 1);
+  assert.match(html, /title="First without overweighted"/);
   assert.equal((html.match(/aria-label="Overweighted map"/g) ?? []).length, 1);
   assert.doesNotMatch(textOf(html), /without it/);
 });
@@ -260,7 +263,7 @@ import { StarsView } from "@/components/Milestones";
 import { starsOf } from "@/lib/milestones";
 const plain = ${JSON.stringify(plain)};
 const both = ${JSON.stringify(both)};
-const levels = (history, loved) => starsOf(history, loved).then.pass.map((play) => play.milestone).join(",");
+const levels = (history, loved) => starsOf(history, { loved, unranked: false }).then.pass.map((play) => play.milestone).join(",");
 export const html = [page(<StarsView history={plain} />), page(<StarsView history={both} />), levels(plain, true), levels(both, false), levels(both, true)].join("|||");`);
   const [without, withLoved, plainLevels, off, on] = html.split("|||");
   assert.doesNotMatch(textOf(without), /With Loved/);
@@ -451,10 +454,70 @@ export const html = [
   page(<Milestones history={${JSON.stringify(known)}} />),
   cardNotes(${JSON.stringify(both)}, words, false),
   cardNotes(${JSON.stringify(both)}, words, true),
+  cardNotes(${JSON.stringify(both)}, words, false, true),
+  cardNotes(${JSON.stringify(both)}, words, true, true),
 ].join("|||");`);
-  const [shown, card, sheet] = html.split("|||");
+  const [shown, card, sheet, fairCard, fairSheet] = html.split("|||");
+  assert.equal(fairCard, "");
+  assert.equal(fairSheet, "overweighted map · f");
   assert.match(shown, /title="Overweighted map"[^>]*aria-label="Overweighted map"|aria-label="Overweighted map"[^>]*title="Overweighted map"/);
   assert.match(shown, /aria-label="Loved map"/);
   assert.equal(card, "");
   assert.equal(sheet, "overweighted map");
+});
+
+test("an Unranked map has its mark in the corner of a milestone", async () => {
+  const known = { ...history, firsts_then: [play(500, 1_590_000_000, { details: details({ unranked: true }) })], firsts_now: [], regains: [] };
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+export const html = page(<Milestones history={${JSON.stringify(known)}} />);`);
+  assert.match(html, /aria-label="Unranked map"/);
+  assert.match(html, /title="Unranked map"/);
+});
+
+test("stars can count Unranked plays, and the ranked ones stay", async () => {
+  const star = (milestone, time, extra) => play(milestone, time, { then: milestone + 0.2, now: milestone + 0.3, ...extra });
+  const unranked = (milestone, time) => star(milestone, time, { title: `Grave ${milestone}`, details: details({ unranked: true }) });
+  const side = (...pass) => ({ pass, full_combo: pass, perfect: pass });
+  const ranked = side(star(6, 1_590_000_000), star(7, 1_600_000_000), star(9, 1_700_000_000));
+  const loved = side(star(6, 1_590_000_000), star(7, 1_600_000_000), star(8, 1_650_000_000, { title: "Loved 8" }), star(9, 1_700_000_000));
+  const grave = side(unranked(6, 1_500_000_000), unranked(7, 1_650_000_000), unranked(8, 1_640_000_000), unranked(30, 1_620_000_000));
+  const plain = { ...history, stars: { then: ranked, now: ranked } };
+  const top = side(star(6, 1_600_000_000));
+  const late = side(unranked(1, 1_650_000_000), unranked(5, 1_600_000_000));
+  const soon = side(unranked(1, 1_590_000_000));
+  const jump = (joining) => ({ ...history, stars: { then: top, now: top, then_unranked: joining, now_unranked: joining } });
+  const full = { ...history, stars: { then: ranked, now: ranked, then_loved: loved, now_loved: loved, then_unranked: grave, now_unranked: grave } };
+  const html = await render(`${providers}
+import { StarsView } from "@/components/Milestones";
+import { hasUnrankedStars, starsOf } from "@/lib/milestones";
+const plain = ${JSON.stringify(plain)};
+const full = ${JSON.stringify(full)};
+const titles = (history, choice) => {
+  const { then, now } = starsOf(history, choice);
+  const lists = [then, now].flatMap((side) => [side.pass, side.full_combo, side.perfect]).map((list) => list.map((play) => play.title).join(","));
+  return [...new Set(lists)].join(" / ");
+};
+export const html = [
+  page(<StarsView history={plain} />),
+  page(<StarsView history={full} />),
+  titles(full, { loved: false, unranked: false }),
+  titles(full, { loved: false, unranked: true }),
+  titles(full, { loved: true, unranked: true }),
+  titles(full, { loved: true, unranked: false }),
+  titles(plain, { loved: true, unranked: true }),
+  String(hasUnrankedStars(plain)),
+  titles(${JSON.stringify(jump(late))}, { loved: false, unranked: true }),
+  titles(${JSON.stringify(jump(soon))}, { loved: false, unranked: true }),
+].join("|||");`);
+  const [without, withTick, base, graves, both, lovedOnly, missing, has, afterJump, beforeJump] = html.split("|||");
+  assert.deepEqual([afterJump, beforeJump], ["Song 6", "Grave 1,Song 6"]);
+  assert.doesNotMatch(textOf(without), /With Unranked/);
+  assert.match(textOf(withTick), /With Loved With Unranked/);
+  assert.equal(base, "Song 6,Song 7,Song 9");
+  assert.equal(graves, "Grave 6,Song 7,Grave 8,Song 9,Grave 30");
+  assert.equal(both, "Grave 6,Song 7,Grave 8,Song 9,Grave 30");
+  assert.equal(lovedOnly, "Song 6,Song 7,Loved 8,Song 9");
+  assert.equal(missing, base);
+  assert.equal(has, "false");
 });

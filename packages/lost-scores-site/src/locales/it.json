@@ -340,6 +340,7 @@
       "overweighted": "mappa sovrastimata",
       "fair": "prima senza sovrastimate",
       "lovedMap": "mappa Loved",
+      "unrankedMap": "mappa Unranked",
       "fromProfile": "dal profilo osu!",
       "reworksTook": "I rework hanno tolto {{pp}} pp",
       "reworksGave": "I rework hanno dato {{pp}} pp",
@@ -379,6 +380,7 @@
       "stars": {
         "lanes": "Traguardi per difficoltà in stelle",
         "withLoved": "Con le Loved",
+        "withUnranked": "Con le Unranked",
         "kinds": {
           "pass": "Pass",
           "full_combo": "Full combo",
@@ -426,14 +428,16 @@
       },
       "empty": "Scegli almeno un tipo di play.",
       "practiceAbout": "Cosa sono i play practice?",
-      "practiceHint": "Play su mappe unranked fatte per allenarsi: nel nome della difficoltà c'è practice, training, warm-up, stamina, tapping o test.",
+      "practiceHint": "Play su mappe che non sono su osu!, per esempio un pezzo di mappa salvato come difficoltà a sé.",
       "topAbout": "Cos'è la Potential Top?",
       "lostTopHint": "La tua top 200 come se i punteggi persi contassero. Come su osu!, ogni punteggio successivo pesa il 5% in meno.",
       "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
     },
     "summary": {
-      "lost": "pp persi",
-      "unranked": "Unranked PP"
+      "peak": "massimo",
+      "unranked": "unranked",
+      "lost": "persi",
+      "reworks": "rework"
     }
   },
   "progress": {
@@ -486,7 +490,7 @@
         "id": "unranked",
         "question": "Cos'è Unranked PP?",
         "answer": [
-          "osu! non dà pp per le mappe Loved, unranked e practice. Unranked PP prende il tuo play migliore su ognuna, ne calcola i pp con la formula di oggi e mostra come sarebbe la tua top se contassero. Practice indica le mappe unranked fatte per allenarsi: nel nome della difficoltà c'è practice, training, warm-up, stamina, tapping o test."
+          "osu! non dà pp per le mappe Loved, unranked e practice. Unranked PP prende il tuo play migliore su ognuna, ne calcola i pp con la formula di oggi e mostra come sarebbe la tua top se contassero. Practice indica le mappe che non sono su osu!, per esempio un pezzo di mappa salvato come difficoltà a sé."
         ]
       },
       {

@@ -352,6 +352,7 @@
       "overweighted": "артық бағаланған карта",
       "fair": "overweighted-сіз бірінші",
       "lovedMap": "Loved карта",
+      "unrankedMap": "Unranked карта",
       "fromProfile": "osu! профилінен",
       "reworksTook": "Реворктар {{pp}} pp алып қойды",
       "reworksGave": "Реворктар {{pp}} pp берді",
@@ -391,6 +392,7 @@
       "stars": {
         "lanes": "Жұлдыз саны бойынша межелер",
         "withLoved": "Loved қоса",
+        "withUnranked": "Unranked қоса",
         "kinds": {
           "pass": "Өту",
           "full_combo": "Фулл-комбо",
@@ -438,14 +440,16 @@
       },
       "empty": "Кемінде бір түрін таңдаңыз.",
       "practiceAbout": "Practice деген не?",
-      "practiceHint": "Жаттығуға арналған unranked карталардағы скорлар: қиындық атауында practice, training, warm-up, stamina, tapping немесе test сөзі бар.",
+      "practiceHint": "osu!-да жоқ карталардағы скорлар: мысалы, бөлек қиындық болып сақталған карта бөлігі.",
       "topAbout": "Potential Top деген не?",
       "lostTopHint": "Жоғалған ойындар есептелгендегі топ-200. osu!-дағыдай, әр келесі ойынның салмағы 5%-ға аз.",
       "topHint": "Белгіленген скорлар есептелгендегі топ-200. osu!-дағыдай әр келесі скордың салмағы 5%-ға кем."
     },
     "summary": {
-      "lost": "жоғалған pp",
-      "unranked": "Unranked PP"
+      "peak": "ең жоғары",
+      "unranked": "unranked",
+      "lost": "жоғалған",
+      "reworks": "реворктар"
     }
   },
   "progress": {
@@ -498,7 +502,7 @@
         "id": "unranked",
         "question": "Unranked PP деген не?",
         "answer": [
-          "osu! Loved, unranked және practice карталарға pp бермейді. Unranked PP олардың әрқайсысындағы ең жақсы скорыңызды алып, pp-ін бүгінгі формуламен есептейді және олар есептелсе топ қандай болатынын көрсетеді. Practice — жаттығуға арналған unranked карталар: қиындық атауында practice, training, warm-up, stamina, tapping немесе test сөзі бар."
+          "osu! Loved, unranked және practice карталарға pp бермейді. Unranked PP олардың әрқайсысындағы ең жақсы скорыңызды алып, pp-ін бүгінгі формуламен есептейді және олар есептелсе топ қандай болатынын көрсетеді. Practice — osu!-да жоқ карталар: мысалы, бөлек қиындық болып сақталған карта бөлігі."
         ]
       },
       {

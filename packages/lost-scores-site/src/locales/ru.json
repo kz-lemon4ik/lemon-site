@@ -371,6 +371,7 @@
       "overweighted": "переоценённая карта",
       "fair": "первая без переоценённых",
       "lovedMap": "Loved-карта",
+      "unrankedMap": "Unranked-карта",
       "fromProfile": "из профиля osu!",
       "reworksTook": "Реворки отняли {{pp}} pp",
       "reworksGave": "Реворки дали {{pp}} pp",
@@ -422,6 +423,7 @@
       "stars": {
         "lanes": "Вехи по звёздам",
         "withLoved": "Вместе с Loved",
+        "withUnranked": "Вместе с Unranked",
         "kinds": {
           "pass": "Пасс",
           "full_combo": "Фулл комбо",
@@ -469,14 +471,16 @@
       },
       "empty": "Выберите хотя бы один вид игр.",
       "practiceAbout": "Что такое practice?",
-      "practiceHint": "Игры на unranked-картах для тренировки: в названии сложности есть practice, training, warm-up, stamina, tapping или test.",
+      "practiceHint": "Игры на картах, которых нет на osu!: например, кусок карты, сохранённый отдельной сложностью.",
       "topAbout": "Что такое Potential Top?",
       "lostTopHint": "Ваш топ-200, если бы лосты считались. Как и на osu!, каждая следующая игра весит на 5% меньше.",
       "topHint": "Ваш топ-200, если бы отмеченные игры засчитывались. Как в osu!, каждая следующая игра весит на 5% меньше."
     },
     "summary": {
-      "lost": "потерянных pp",
-      "unranked": "Unranked PP"
+      "peak": "пик",
+      "unranked": "unranked",
+      "lost": "лосты",
+      "reworks": "реворки"
     }
   },
   "progress": {
@@ -529,7 +533,7 @@
         "id": "unranked",
         "question": "Что такое Unranked PP?",
         "answer": [
-          "За loved-, unranked- и practice-карты osu! не даёт pp. Unranked PP берёт вашу лучшую игру на каждой такой карте, считает её pp по сегодняшней формуле и показывает, каким был бы топ, если бы они засчитывались. Practice — это unranked-карты для тренировки: в названии сложности есть practice, training, warm-up, stamina, tapping или test."
+          "За loved-, unranked- и practice-карты osu! не даёт pp. Unranked PP берёт вашу лучшую игру на каждой такой карте, считает её pp по сегодняшней формуле и показывает, каким был бы топ, если бы они засчитывались. Practice — это карты, которых нет на osu!: например, кусок карты, сохранённый отдельной сложностью."
         ]
       },
       {

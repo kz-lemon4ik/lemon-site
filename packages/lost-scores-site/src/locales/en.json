@@ -369,6 +369,7 @@
       "overweighted": "overweighted map",
       "fair": "first without overweighted",
       "lovedMap": "Loved map",
+      "unrankedMap": "Unranked map",
       "fromProfile": "from the osu! profile",
       "reworksTook": "Reworks took {{pp}} pp",
       "reworksGave": "Reworks gave {{pp}} pp",
@@ -408,6 +409,7 @@
       "stars": {
         "lanes": "Milestones by star rating",
         "withLoved": "With Loved",
+        "withUnranked": "With Unranked",
         "kinds": {
           "pass": "Pass",
           "full_combo": "Full combo",
@@ -455,14 +457,16 @@
       },
       "empty": "Pick at least one kind of plays.",
       "practiceAbout": "What are practice plays?",
-      "practiceHint": "Plays on unranked maps made for training: their difficulty names say practice, training, warm-up, stamina, tapping or test.",
+      "practiceHint": "Plays on maps that are not on osu!, like a part of a map saved as a difficulty of its own.",
       "topAbout": "What is the Potential Top?",
       "lostTopHint": "Your top 200 as if the lost plays counted. Like on osu!, each next play weighs 5% less.",
       "topHint": "Your top 200 as if the plays you tick counted. Like on osu!, each next play weighs 5% less."
     },
     "summary": {
-      "lost": "lost pp",
-      "unranked": "Unranked PP"
+      "peak": "peak",
+      "unranked": "unranked",
+      "lost": "lost",
+      "reworks": "reworks"
     }
   },
   "progress": {
@@ -515,7 +519,7 @@
         "id": "unranked",
         "question": "What is Unranked PP?",
         "answer": [
-          "osu! gives no pp for Loved, unranked and practice maps. Unranked PP takes your best play on each of them, works out its pp by today's formula and shows what your top would be if they counted. Practice means unranked maps made for training: their difficulty names say practice, training, warm-up, stamina, tapping or test."
+          "osu! gives no pp for Loved, unranked and practice maps. Unranked PP takes your best play on each of them, works out its pp by today's formula and shows what your top would be if they counted. Practice means maps that are not on osu! at all, like a part of a map saved as a difficulty of its own."
         ]
       },
       {

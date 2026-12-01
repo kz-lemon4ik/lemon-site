@@ -110,7 +110,7 @@ test("the first play without overweighted maps stands in its place in time", () 
   assert.deepEqual(shown(played(1, 1)), [["Song 1", "first", false]]);
 });
 
-test("a first play without overweighted maps that is already there is only captioned", () => {
+test("a first play without overweighted maps that is already there is only marked", () => {
   assert.deepEqual(shown(overweighted(played(2, 10)), [played(3, 5), played(2, 10)]), [
     ["Song 1", "first", false],
     ["Song 3", "again", false],

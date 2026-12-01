@@ -104,6 +104,7 @@ export interface FirstDetails {
   grade: string;
   score_page?: string;
   loved?: boolean;
+  unranked?: boolean;
   without?: HistoryFirst;
 }
 
@@ -122,7 +123,14 @@ export interface History {
   firsts_then: HistoryFirst[];
   firsts_now: HistoryFirst[];
   regains?: HistoryFirst[];
-  stars?: { then: StarFirsts; now: StarFirsts; then_loved?: StarFirsts; now_loved?: StarFirsts };
+  stars?: {
+    then: StarFirsts;
+    now: StarFirsts;
+    then_loved?: StarFirsts;
+    now_loved?: StarFirsts;
+    then_unranked?: StarFirsts;
+    now_unranked?: StarFirsts;
+  };
   totals_then: { milestone: number; time: number }[];
   totals_now: { milestone: number; time: number }[];
   formulas: number[];
