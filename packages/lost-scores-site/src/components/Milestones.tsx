@@ -611,25 +611,31 @@ function Stats({ history }: { history: ShownHistory }) {
       tone: "text-hero",
     },
     {
-      value: f.whole(numbers.now),
-      label: t("milestones.ppNow"),
+      value: `${peakMark}${f.whole(numbers.peak)}`,
+      label: t("milestones.peak"),
       tone: "text-hero",
     },
     {
-      value: `${peakMark}${f.whole(numbers.peak)}`,
-      label: t("milestones.peak"),
+      value: `${numbers.earnedEstimated ? "≈" : ""}${f.whole(numbers.earned)}`,
+      label: t("milestones.earned"),
       tone: "text-up",
+      hint: t("summary.earnedHint"),
     },
     {
       value: netOf(numbers, f.whole),
       label: t("milestones.fromReworks"),
       tone: plain ? "text-hero" : net < 0 ? "text-down" : "text-up",
     },
+    {
+      value: f.whole(numbers.now),
+      label: t("milestones.ppNow"),
+      tone: "text-hero",
+    },
   ];
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12">
       {stats.map((stat) => (
-        <div key={stat.label} className="flex flex-col-reverse">
+        <div key={stat.label} title={stat.hint} className="flex flex-col-reverse">
           <dt className="text-xs text-meta">{stat.label}</dt>
           <dd className={`text-2xl font-semibold tabular-nums ${stat.tone}`}>{stat.value}</dd>
         </div>

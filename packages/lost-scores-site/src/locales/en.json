@@ -364,6 +364,7 @@
       "since": "playing since",
       "ppNow": "pp now",
       "peak": "peak pp",
+      "earned": "pp earned",
       "fromReworks": "pp from reworks",
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
@@ -464,10 +465,11 @@
       "topHint": "Your top 200 as if the plays you tick counted. Like on osu!, each next play weighs 5% less."
     },
     "summary": {
-      "peak": "peak",
+      "earned": "earned",
+      "earnedHint": "What your plays brought, by the formulas of their day. Earned plus reworks is your pp now.",
+      "reworks": "reworks",
       "unranked": "unranked",
-      "lost": "lost",
-      "reworks": "reworks"
+      "lost": "lost"
     }
   },
   "progress": {

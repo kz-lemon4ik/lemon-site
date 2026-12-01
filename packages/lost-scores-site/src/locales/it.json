@@ -335,6 +335,7 @@
       "since": "gioca dal",
       "ppNow": "pp ora",
       "peak": "massimo di pp",
+      "earned": "pp guadagnati",
       "fromReworks": "pp dai rework",
       "deleted": "cancellato da osu!",
       "overweighted": "mappa sovrastimata",
@@ -435,10 +436,11 @@
       "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
     },
     "summary": {
-      "peak": "massimo",
+      "earned": "guadagnati",
+      "earnedHint": "Quanto hanno portato i tuoi play con le formule del loro tempo. Guadagnati più rework fanno i tuoi pp di ora.",
+      "reworks": "rework",
       "unranked": "unranked",
-      "lost": "persi",
-      "reworks": "rework"
+      "lost": "persi"
     }
   },
   "progress": {

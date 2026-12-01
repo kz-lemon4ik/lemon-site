@@ -58,14 +58,20 @@ function isOwner(me: Me | null, id: string): me is Me {
   return me !== null && (String(me.id) === id || me.username.toLowerCase() === id.toLowerCase());
 }
 
-function Summary({ page, t }: { page: ScanPage; t: Text }) {
+export function Summary({ page }: { page: Pick<ScanPage, "summary_stats" | "history" | "coverage"> }) {
+  const t = useSection("profile");
   const f = useFormat();
   const summary = summaryOf(page, f);
   return (
     <div className="mt-5">
       <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
         {summary.map((item) => (
-          <div key={item.key} className="flex flex-col-reverse">
+          <div
+            key={item.key}
+            title={item.hint && t(item.hint)}
+            data-apart={item.apart || undefined}
+            className="flex flex-col-reverse sm:data-[apart]:border-l sm:data-[apart]:border-meta/40 sm:data-[apart]:pl-12"
+          >
             <dt className="text-xs text-meta">{t(item.label)}</dt>
             <dd className={`text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</dd>
           </div>
@@ -493,7 +499,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           </p>
         )}
 
-        {page && <Summary page={page} t={t} />}
+        {page && <Summary page={page} />}
         {banded && <Band progress={tracked ?? "loading"} />}
 
         <div className="mt-2">

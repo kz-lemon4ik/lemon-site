@@ -434,6 +434,8 @@ export interface HistoryNumbers {
   peakEstimated: boolean;
   reworks: number;
   reworksEstimated: boolean;
+  earned: number;
+  earnedEstimated: boolean;
 }
 
 export type ShownHistory = History & { coverage?: Coverage | null };
@@ -452,13 +454,17 @@ export function historyNumbers(history: ShownHistory): HistoryNumbers {
   const points = history.points;
   const peak = points.reduce((best, point) => (point.kept > best.kept ? point : best), points[0]);
   const reworks = history.reworks.reduce((total, rework) => total + rework.after - rework.before, 0);
+  const estimated = partial || reworksEstimated(history);
+  const now = points[points.length - 1].kept;
   return {
     since: new Date(((partial ? history.playcounts?.[0]?.time : null) ?? history.first_play ?? points[0].time) * 1000).getUTCFullYear(),
-    now: points[points.length - 1].kept,
+    now,
     peak: peak.kept,
     peakEstimated: partial || approximateAt(history.systems, peak.time),
     reworks,
-    reworksEstimated: Math.abs(reworks) >= 0.5 && (partial || reworksEstimated(history)),
+    reworksEstimated: Math.abs(reworks) >= 0.5 && estimated,
+    earned: Math.round(now) - Math.sign(reworks) * Math.round(Math.abs(reworks)),
+    earnedEstimated: estimated,
   };
 }
 
@@ -510,10 +516,12 @@ export function gapOf(then: number, now: number): Gap {
 }
 
 export interface SummaryItem {
-  key: "peak" | "unranked" | "lost" | "reworks";
-  label: "summary.peak" | "summary.unranked" | "summary.lost" | "summary.reworks";
+  key: "earned" | "reworks" | "unranked" | "lost";
+  label: "summary.earned" | "summary.reworks" | "summary.unranked" | "summary.lost";
   value: string;
   tone: string;
+  apart: boolean;
+  hint?: "summary.earnedHint";
 }
 
 interface Numbers {
@@ -528,35 +536,40 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
   const loved = stats.unranked_gain;
   const items: SummaryItem[] = [];
   if (numbers) {
-    items.push({
-      key: "peak",
-      label: "summary.peak",
-      value: `${numbers.peakEstimated ? "≈" : ""}${f.whole(numbers.peak)}`,
-      tone: "text-up",
-    });
+    const plain = Math.abs(numbers.reworks) < 0.5;
+    items.push(
+      {
+        key: "earned",
+        label: "summary.earned",
+        value: `${numbers.earnedEstimated ? "≈" : ""}${f.whole(numbers.earned)}`,
+        tone: "text-up",
+        apart: false,
+        hint: "summary.earnedHint",
+      },
+      {
+        key: "reworks",
+        label: "summary.reworks",
+        value: netOf(numbers, f.whole),
+        tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
+        apart: false,
+      }
+    );
   }
   if (typeof loved === "number" && Number.isFinite(loved)) {
     items.push({
       key: "unranked",
       label: "summary.unranked",
-      value: `${loved < 0 ? "−" : "+"}${f.whole(Math.abs(loved))}`,
+      value: `${loved < 0 ? "−" : ""}${f.whole(Math.abs(loved))}`,
       tone: "text-acc",
+      apart: !!numbers,
     });
   }
   items.push({
     key: "lost",
     label: "summary.lost",
-    value: stats.delta_pp < 0.05 ? "0" : `+${f.tenths(stats.delta_pp)}`,
-    tone: "text-lost",
+    value: stats.delta_pp < 0.05 ? "0" : f.tenths(stats.delta_pp),
+    tone: "text-acc",
+    apart: !!numbers && items[items.length - 1].key !== "unranked",
   });
-  if (numbers) {
-    const plain = Math.abs(numbers.reworks) < 0.5;
-    items.push({
-      key: "reworks",
-      label: "summary.reworks",
-      value: netOf(numbers, f.whole),
-      tone: plain ? "text-hero" : numbers.reworks < 0 ? "text-down" : "text-up",
-    });
-  }
   return items;
 }

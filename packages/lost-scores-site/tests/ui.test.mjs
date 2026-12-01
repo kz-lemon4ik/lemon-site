@@ -147,7 +147,7 @@ import ShareBadge from "@/components/ShareBadge";
 export const html = page(<ShareBadge page={${JSON.stringify(scanPage)}} />);`);
   const text = textOf(html);
   assert.match(text, /SamplePlayer/);
-  assert.match(text, /peak 8,479 unranked \+221 lost \+54\.2 reworks ≈−600/);
+  assert.match(text, /earned ≈9,079 reworks ≈−600 unranked 221 lost 54\.2/);
   assert.doesNotMatch(text, /#18,114|8,479 pp ·/);
   assert.doesNotMatch(text, /→/);
 });
@@ -573,4 +573,27 @@ export const html = [
   assert.match(textOf(withTick), /Without EZ, HT and SO With Loved With Unranked/);
   assert.deepEqual([alone, loved, grave, all, any], ["Strict 6", "Loved 6", "Strict 6,Grave 8", "Loved 6,Grave 8", "Any 7,Grave 9"]);
   assert.deepEqual([older, noStrict, has], ["Any 7", "Any 7", "false,false,true"]);
+});
+
+test("the profile sets apart what osu! does not count and explains the earned pp", async () => {
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+import ShareBadge from "@/components/ShareBadge";
+import { Summary } from "@/pages/Profile";
+const scan = { metadata: { user_id: 1, user_identifier: "SamplePlayer" }, summary_stats: { current_pp: 8479, delta_pp: 54.2, unranked_gain: 12 }, history: ${JSON.stringify(history)}, coverage: null };
+export const html = [
+  page(<Summary page={scan} />),
+  page(<Summary page={{ ...scan, history: null }} />),
+  page(<ShareBadge page={scan} />),
+  page(<Milestones history={scan.history} />),
+].join("|||");`);
+  const [profile, bare, badge, milestones] = html.split("|||");
+  assert.match(textOf(profile), /earned ≈9,079 reworks ≈−600 unranked 12 lost 54\.2/);
+  assert.match(profile, /<div[^>]*title="What your plays brought[^"]*"[^>]*>\s*<dt[^>]*>earned/);
+  assert.equal((profile.match(/data-apart/g) ?? []).length, 1);
+  assert.match(profile, /data-apart[^>]*>\s*<dt[^>]*>unranked/);
+  assert.equal((bare.match(/data-apart/g) ?? []).length, 0);
+  assert.equal((badge.match(/data-apart/g) ?? []).length, 1);
+  assert.match(textOf(milestones), /playing since \d+ peak pp [≈\d,]+ pp earned ≈9,079 pp from reworks ≈−600 pp now 8,479/);
+  assert.match(milestones, /title="What your plays brought/);
 });

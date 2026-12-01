@@ -29,7 +29,7 @@ export default function ShareBadge({ page }: { page: ScanPage }) {
         </div>
         <dl className={`flex ${summary.length > 3 ? "gap-[3cqw]" : "gap-[4.6cqw]"}`}>
           {summary.map((item) => (
-            <div key={item.key} className="flex flex-col-reverse">
+            <div key={item.key} data-apart={item.apart || undefined} className={`flex flex-col-reverse data-[apart]:border-l data-[apart]:border-meta/40 ${summary.length > 3 ? "data-[apart]:pl-[3cqw]" : "data-[apart]:pl-[4.6cqw]"}`}>
               <dt className="text-[2.3cqw] text-meta">{t(item.label)}</dt>
               <dd className={`text-[4.4cqw] font-semibold leading-none tabular-nums ${item.tone}`}>{item.value}</dd>
             </div>

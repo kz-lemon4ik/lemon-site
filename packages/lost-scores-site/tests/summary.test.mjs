@@ -25,30 +25,34 @@ const history = {
   reworks: [{ system: 1, time: 1_600_000_000, before: 9083, after: 8479, moved: [] }],
 };
 
-test("the summary tells the peak, what could be and the reworks", () => {
+test("the summary tells what was earned, the reworks and what osu! does not count", () => {
   const shown = summaryOf(page(history), format);
   assert.deepEqual(
     shown.map((item) => [item.key, item.value, item.tone]),
     [
-      ["peak", "≈8,629", "text-up"],
-      ["lost", "+54.2", "text-lost"],
+      ["earned", "≈9,083", "text-up"],
       ["reworks", "≈−604", "text-down"],
+      ["lost", "54.2", "text-acc"],
     ],
   );
+  assert.deepEqual(shown.map((item) => item.apart), [false, false, true]);
 });
 
 test("without a pp history only lost pp is told", () => {
+  assert.deepEqual(summaryOf(page(null), format).map((item) => item.apart), [false]);
   assert.deepEqual(summaryOf(page(null), format).map((item) => item.key), ["lost"]);
   assert.equal(summaryOf(page({ ...history, points: history.points.slice(0, 1) }), format).length, 1);
 });
 
-test("a scan with Loved plays adds what they would give between the peak and lost pp", () => {
+test("a scan with Loved plays adds what they would give before lost pp", () => {
   const withLoved = page(history);
   withLoved.summary_stats = { ...withLoved.summary_stats, unranked_gain: 220.5 };
   const items = summaryOf(withLoved, format);
-  assert.deepEqual(items.map((item) => item.key), ["peak", "unranked", "lost", "reworks"]);
-  assert.deepEqual([items[1].value, items[1].label, items[1].tone], ["+221", "summary.unranked", "text-acc"]);
-  assert.deepEqual(items.map((item) => item.label), ["summary.peak", "summary.unranked", "summary.lost", "summary.reworks"]);
+  assert.deepEqual(items.map((item) => item.key), ["earned", "reworks", "unranked", "lost"]);
+  assert.deepEqual([items[2].value, items[2].label, items[2].tone], ["221", "summary.unranked", "text-acc"]);
+  assert.deepEqual(items.map((item) => item.apart), [false, false, true, false]);
+  assert.deepEqual(items.map((item) => item.hint ?? null), ["summary.earnedHint", null, null, null]);
+  assert.deepEqual(items.map((item) => item.label), ["summary.earned", "summary.reworks", "summary.unranked", "summary.lost"]);
   const without = page(history);
   without.summary_stats = { ...without.summary_stats, unranked_gain: null };
   assert.equal(summaryOf(without, format).length, 3);
@@ -58,24 +62,43 @@ test("numbers of a part of the replays are estimates", () => {
   const exact = { ...history, systems: [{ start: 0, name: "New", approximate: false }, { start: 1_600_000_000, name: "Newer", approximate: false }] };
   const values = (coverage) => {
     const shown = summaryOf({ ...page(exact), coverage }, format);
-    return ["peak", "reworks", "lost"].map((key) => shown.find((item) => item.key === key).value);
+    return ["earned", "reworks", "lost"].map((key) => shown.find((item) => item.key === key).value);
   };
-  assert.deepEqual(values({ kind: "full", first: 1, missing: 0, late: false }), ["8,629", "−604", "+54.2"]);
-  assert.deepEqual(values({ kind: "partial", first: 1, missing: 0.4, late: true }), ["≈8,629", "≈−604", "+54.2"]);
-  assert.deepEqual(values(null), ["8,629", "−604", "+54.2"]);
+  assert.deepEqual(values({ kind: "full", first: 1, missing: 0, late: false }), ["9,083", "−604", "54.2"]);
+  assert.deepEqual(values({ kind: "partial", first: 1, missing: 0.4, late: true }), ["≈9,083", "≈−604", "54.2"]);
+  assert.deepEqual(values(null), ["9,083", "−604", "54.2"]);
 });
 
-test("a player who lost nothing has no plus before the zero", () => {
+test("lost pp has no sign", () => {
   const lost = (delta_pp) => {
     const shown = page(history);
     shown.summary_stats = { ...shown.summary_stats, delta_pp };
     return summaryOf(shown, format).find((item) => item.key === "lost").value;
   };
-  assert.deepEqual([lost(0), lost(0.04), lost(-3), lost(0.1)], ["0", "0", "0", "+0.1"]);
+  assert.deepEqual([lost(0), lost(0.04), lost(-3), lost(0.1)], ["0", "0", "0", "0.1"]);
 });
 
 test("every number of the player is named in one word", async () => {
   const { default: en } = await import("../src/locales/en.json", { with: { type: "json" } });
-  assert.deepEqual(en.profile.summary, { peak: "peak", unranked: "unranked", lost: "lost", reworks: "reworks" });
-  assert.deepEqual([en.profile.milestones.peak, en.profile.milestones.fromReworks], ["peak pp", "pp from reworks"]);
+  assert.deepEqual(en.profile.summary, {
+    earned: "earned",
+    earnedHint: "What your plays brought, by the formulas of their day. Earned plus reworks is your pp now.",
+    reworks: "reworks",
+    unranked: "unranked",
+    lost: "lost",
+  });
+  const { peak, earned, fromReworks, ppNow } = en.profile.milestones;
+  assert.deepEqual([peak, earned, fromReworks, ppNow], ["peak pp", "pp earned", "pp from reworks", "pp now"]);
+});
+
+test("what was earned and the reworks always add up to the pp now", () => {
+  const number = (text) => Number(text.replace(/[,+≈]/g, "").replace("−", "-"));
+  for (const kept of [8479, 8479.4, 8479.5, 8479.6, 8478.49]) {
+    for (const change of [-604, -604.4, -604.5, -604.6, 0.4, -0.4, 0.5, -0.5, 250.5]) {
+      const shown = { ...history, points: [history.points[0], { ...history.points[1], kept }], reworks: [{ ...history.reworks[0], after: 9083 + change }] };
+      const items = summaryOf(page(shown), format);
+      const value = (key) => number(items.find((item) => item.key === key).value);
+      assert.equal(value("earned") + value("reworks"), Math.round(kept), `${kept} ${change}`);
+    }
+  }
 });
