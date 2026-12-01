@@ -544,6 +544,14 @@
     "subtitle": "Short answers about the program and the site",
     "items": [
       {
+        "id": "what",
+        "question": "What is osu! Scans?",
+        "answer": [
+          "A free program for osu!stable players. It reads the replays on your computer and shows what your osu! profile cannot: what every rework did to your pp and when you first got each milestone, and the plays osu! threw away although they were worth more pp. Unranked PP and Restore maps come in the next versions.",
+          "This site keeps the scans you publish: a page for every player, their pictures and the Hall of Copium."
+        ]
+      },
+      {
         "id": "lost",
         "question": "What is a lost score?",
         "answer": [
@@ -562,7 +570,7 @@
         "id": "potential",
         "question": "What is the Potential Top?",
         "answer": [
-          "Your top 200 as if the plays you tick counted. Ranked is what osu! counts now, Lost adds your lost plays, and Loved, Unranked and Practice add plays on maps that give no pp."
+          "Your top 200 as if your lost plays counted. Ranked is what osu! counts now and Lost adds your lost plays. Like on osu!, each next play weighs 5% less."
         ]
       },
       {
@@ -570,22 +578,44 @@
         "question": "What are milestones and reworks?",
         "answer": [
           "Milestones are your first plays worth 100, 200, 300 pp and so on, the days your total reached every 1,000 pp, and your first passes, full combos and perfect plays at every star. Each one shows its pp by the formula of that day and by today's.",
-          "A rework is a change of the pp formula. Account shows what each one did to your total. ≈ marks the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them.",
-          "Three notes explain unusual plays. \"Overweighted map\" is a map a formula of its time paid too much for until it was fixed. \"Deleted by osu!\" is a lost play. \"From your osu! profile\" is a play in your online top whose replay is not on this computer."
+          "A rework is a change of the pp formula. Account shows what each one did to your total."
         ]
       },
       {
-        "id": "unranked",
-        "question": "What is Unranked PP?",
+        "id": "earned",
+        "question": "What do earned, reworks and lost mean?",
         "answer": [
-          "osu! gives no pp for Loved, unranked and practice maps. Unranked PP takes your best play on each of them, works out its pp by today's formula and shows what your top would be if they counted. Practice means maps that are not on osu! at all, like a part of a map saved as a difficulty of its own."
+          "Earned is what your plays brought by the formula of the day you set them. Reworks is what all the changes of the formula took from it or gave since then. The two together are your pp now.",
+          "Lost stands apart: it is how much your pp would grow if osu! counted your lost plays."
+        ]
+      },
+      {
+        "id": "marks",
+        "question": "What do the small icons next to plays mean?",
+        "answer": [
+          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the question mark an unranked one.",
+          "\"Deleted by osu!\" is a lost play. \"From the osu! profile\" is a play of your online top whose replay is not on this computer. ≈ stands next to numbers by the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them."
+        ]
+      },
+      {
+        "id": "servers",
+        "question": "Are plays from other servers counted?",
+        "answer": [
+          "No. A replay from another server is recognised by its score number and left out of every part. Only plays set before July 2014 cannot be told apart this way."
+        ]
+      },
+      {
+        "id": "pictures",
+        "question": "What are the pictures?",
+        "answer": [
+          "After a scan the program draws six: your badge, your milestones by plays, account and stars, your lost scores and your Potential Top. You can save or copy each one. If the scan is published, the pictures are also on your pictures page here, and Copy link in the program copies its address."
         ]
       },
       {
         "id": "safe",
         "question": "Is it safe for my account?",
         "answer": [
-          "The program does not touch the game. It reads the replays and beatmaps in your osu! folder and asks the official osu! API about maps and your profile. It never changes or deletes files there and never sends scores to osu!. The only thing it can add are the beatmap sets you pick yourself in Restore maps."
+          "The program does not touch the game. It reads the replays and beatmaps in your osu! folder and asks the official osu! API about maps and your profile. It never changes or deletes files there and never sends scores to osu!."
         ]
       },
       {
@@ -615,8 +645,10 @@
         "id": "hall",
         "question": "How is the Hall of Copium counted?",
         "answer": [
-          "Players are ordered by how much pp their profile would gain if their lost plays counted: the Potential Top total minus the profile pp osu! shows. Each player appears once, with the newest published scan.",
-          "The Plays tab ranks single plays instead, by the pp lost on one map: what the lost play was worth minus what osu! counts on that map today. The two numbers differ. A play that lost 80 pp on its map adds less to the profile, because the profile weights every play by its place in the top."
+          "The hall has tops, and a player stands in each once, with the newest published scan.",
+          "Reworks: what all the reworks together took from a player's pp or, with the order turned around, gave. Only players whose replays are all there are in it, and ≈ marks a sum with estimated formulas.",
+          "Lost: how much a profile would gain if its lost plays counted: the Potential Top total minus the profile pp osu! shows. Plays in this top ranks single plays by the pp lost on one map. The two numbers differ: a play that lost 80 pp on its map adds less to the profile, because the profile weights every play by its place.",
+          "Loved and Unranked come soon."
         ]
       },
       {
@@ -630,7 +662,7 @@
         "id": "replay",
         "question": "How do I watch a replay?",
         "answer": [
-          "If a player shared replays, their lost plays have a replay button on the profile and in the Plays tab. It downloads an .osr file. Open it with osu!stable, by double-clicking it or dragging it onto the game window, and the game plays it back. osu! needs the same version of the map the play was set on."
+          "If a player shared replays, their lost plays have a replay button on the profile and in the plays of the Lost top. It downloads an .osr file. Open it with osu!stable, by double-clicking it or dragging it onto the game window, and the game plays it back. osu! needs the same version of the map the play was set on."
         ]
       },
       {
@@ -672,7 +704,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "subtitle": "Updated 29 November 2026",
+    "subtitle": "Updated 1 December 2026",
     "sections": [
       {
         "title": "Who runs osu! Scans",
@@ -775,7 +807,7 @@
   },
   "terms": {
     "title": "Terms of use",
-    "subtitle": "Updated 29 November 2026",
+    "subtitle": "Updated 1 December 2026",
     "sections": [
       {
         "title": "What these terms cover",

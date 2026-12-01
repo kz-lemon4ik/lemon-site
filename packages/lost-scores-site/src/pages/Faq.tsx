@@ -41,7 +41,7 @@ const PARTS: Parts = {
 };
 
 const GROUPS: [string, string[]][] = [
-  ["about", ["lost", "minus", "potential", "milestones", "unranked", "lazer"]],
+  ["about", ["what", "lost", "minus", "potential", "milestones", "earned", "marks", "unranked", "restore", "servers", "pictures", "lazer"]],
   ["safety", ["safe", "login", "who", "delete"]],
   ["hall", ["verified", "hall", "fixed", "replay"]],
   ["help", ["warning", "bug"]],

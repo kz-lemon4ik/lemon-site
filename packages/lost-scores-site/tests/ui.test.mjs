@@ -111,8 +111,30 @@ test("the FAQ answers the new questions", async () => {
   const html = await render(`${providers}
 import Faq from "@/pages/Faq";
 export const html = pageAt("/faq", <Faq />) + pageAt("/faq#fixed", <Faq />);`);
-  for (const id of ["minus", "potential", "milestones", "unranked", "fixed"]) {
+  for (const id of ["what", "minus", "potential", "milestones", "earned", "marks", "servers", "pictures", "fixed"]) {
     assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+  const soon = JSON.parse(await render(`import { SOON } from "@/lib/soon";\nexport const html = JSON.stringify([...SOON]);`));
+  assert.equal(/id="unranked"/.test(html), !soon.includes("unranked"));
+  assert.equal(/id="restore"/.test(html), !soon.includes("maps"));
+});
+
+test("the FAQ starts with what the program is and says nothing is there that is not", async () => {
+  const html = await render(`${providers}
+import Faq from "@/pages/Faq";
+export const html = pageAt("/faq", <Faq />) + pageAt("/faq#hall", <Faq />) + pageAt("/faq#safe", <Faq />);`);
+  const text = textOf(html);
+  assert.ok(html.indexOf('id="what"') < html.indexOf('id="lost"'));
+  assert.match(text, /What is osu! Scans\?/);
+  const soon = JSON.parse(await render(`import { SOON } from "@/lib/soon";\nexport const html = JSON.stringify([...SOON]);`));
+  if (soon.includes("maps")) {
+    assert.doesNotMatch(text, /you pick yourself in Restore maps/);
+  }
+  if (soon.includes("unranked")) {
+    assert.match(text, /Loved and Unranked come soon/);
+  }
+  for (const top of ["Reworks", "Lost"]) {
+    assert.match(text, new RegExp(`${top}: `), top);
   }
 });
 

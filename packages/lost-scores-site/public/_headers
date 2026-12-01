@@ -8,7 +8,7 @@
   Cross-Origin-Opener-Policy: same-origin
 
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=600
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

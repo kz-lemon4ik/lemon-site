@@ -515,6 +515,14 @@
     "subtitle": "Risposte brevi sul programma e sul sito",
     "items": [
       {
+        "id": "what",
+        "question": "Cos'è osu! Scans?",
+        "answer": [
+          "Un programma gratuito per i giocatori di osu!stable. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo e quali play osu! ha buttato anche se valevano più pp. Unranked PP e Restore maps arrivano nelle prossime versioni.",
+          "Questo sito conserva le scansioni che pubblichi: una pagina per ogni giocatore, le immagini e la Hall of Copium."
+        ]
+      },
+      {
         "id": "lost",
         "question": "Cos'è un punteggio perso?",
         "answer": [
@@ -533,7 +541,7 @@
         "id": "potential",
         "question": "Cos'è la Potential Top?",
         "answer": [
-          "La tua top 200 come se i play spuntati contassero. Ranked è ciò che osu! conta ora, Lost aggiunge i tuoi play persi, e Loved, Unranked e Practice aggiungono play su mappe che non danno pp."
+          "La tua top 200 come se i play persi contassero. Ranked è ciò che osu! conta ora e Lost aggiunge i tuoi play persi. Come su osu!, ogni play successivo pesa il 5% in meno."
         ]
       },
       {
@@ -541,22 +549,44 @@
         "question": "Cosa sono i traguardi e i rework?",
         "answer": [
           "I traguardi sono i tuoi primi play da 100, 200, 300 pp e così via, i giorni in cui il totale ha raggiunto ogni 1.000 pp, e i primi pass, full combo e perfect per ogni stella. Ognuno mostra i pp con la formula di quel giorno e con quella di oggi.",
-          "Un rework è una modifica della formula dei pp. Account mostra cosa ha fatto ciascuno al tuo totale. ≈ segna le formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa.",
-          "Tre note spiegano i play insoliti. «Mappa sovrastimata» è una mappa che la formula del tempo pagava troppo, finché non è stata corretta. «Cancellato da osu!» è un play perso. «Dal tuo profilo osu!» è un play della tua top online il cui replay non è su questo computer."
+          "Un rework è una modifica della formula dei pp. Account mostra cosa ha fatto ciascuno al tuo totale."
         ]
       },
       {
-        "id": "unranked",
-        "question": "Cos'è Unranked PP?",
+        "id": "earned",
+        "question": "Cosa vogliono dire guadagnati, rework e persi?",
         "answer": [
-          "osu! non dà pp per le mappe Loved, unranked e practice. Unranked PP prende il tuo play migliore su ognuna, ne calcola i pp con la formula di oggi e mostra come sarebbe la tua top se contassero. Practice indica le mappe che non sono su osu!, per esempio un pezzo di mappa salvato come difficoltà a sé."
+          "Guadagnati è quanto hanno portato i tuoi play con la formula del giorno in cui li hai fatti. Rework è quanto hanno tolto o dato da allora tutte le modifiche della formula. Insieme fanno i tuoi pp di ora.",
+          "Persi sta a parte: è di quanto crescerebbero i tuoi pp se osu! contasse i tuoi play persi."
+        ]
+      },
+      {
+        "id": "marks",
+        "question": "Cosa vogliono dire le piccole icone accanto ai play?",
+        "answer": [
+          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il punto interrogativo una mappa unranked.",
+          "«Cancellato da osu!» è un play perso. «Dal profilo osu!» è un play della tua top online il cui replay non è su questo computer. ≈ sta accanto ai numeri delle formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa."
+        ]
+      },
+      {
+        "id": "servers",
+        "question": "I play di altri server contano?",
+        "answer": [
+          "No. Un replay di un altro server si riconosce dal numero del punteggio e resta fuori da ogni parte. Solo i play fatti prima di luglio 2014 non si possono distinguere così."
+        ]
+      },
+      {
+        "id": "pictures",
+        "question": "Cosa sono le immagini?",
+        "answer": [
+          "Dopo una scansione il programma ne disegna sei: il badge, i traguardi per play, account e stelle, i punteggi persi e la Potential Top. Puoi salvare o copiare ognuna. Se la scansione è pubblicata, le immagini sono anche sulla tua pagina delle immagini qui, e Copy link nel programma ne copia l'indirizzo."
         ]
       },
       {
         "id": "safe",
         "question": "È sicuro per il mio account?",
         "answer": [
-          "Il programma non tocca il gioco. Legge i replay e le beatmap nella tua cartella di osu! e chiede all'API ufficiale di osu! informazioni sulle mappe e sul tuo profilo. Non modifica e non cancella mai quei file e non invia mai punteggi a osu!. L'unica cosa che può aggiungere sono i set di mappe che scegli tu in Restore maps."
+          "Il programma non tocca il gioco. Legge i replay e le beatmap nella tua cartella di osu! e chiede all'API ufficiale di osu! informazioni sulle mappe e sul tuo profilo. Non modifica e non cancella mai quei file e non invia mai punteggi a osu!."
         ]
       },
       {
@@ -586,8 +616,10 @@
         "id": "hall",
         "question": "Come si calcola la Hall of Copium?",
         "answer": [
-          "I giocatori sono ordinati per quanti pp guadagnerebbe il loro profilo se i play persi contassero: il totale della Potential Top meno i pp del profilo che mostra osu!. Ogni giocatore compare una volta, con la scansione pubblicata più recente.",
-          "La scheda Play invece ordina i singoli play per i pp persi su una mappa: quanto valeva il play perso meno quello che osu! conta oggi su quella mappa. I due numeri sono diversi. Un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione nella top."
+          "La Hall ha più classifiche e in ognuna un giocatore compare una volta, con la scansione pubblicata più recente.",
+          "Rework: quanti pp tutti i rework insieme hanno tolto a un giocatore o, con l'ordine invertito, gli hanno dato. Ci sono solo i giocatori che hanno tutti i replay, e ≈ segna una somma con formule stimate.",
+          "Persi: quanti pp guadagnerebbe un profilo se i suoi play persi contassero: il totale della Potential Top meno i pp del profilo che mostra osu!. Play in questa classifica ordina i singoli play per i pp persi su una mappa. I due numeri sono diversi: un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione.",
+          "Loved e Unranked arrivano presto."
         ]
       },
       {
@@ -601,7 +633,7 @@
         "id": "replay",
         "question": "Come guardo un replay?",
         "answer": [
-          "Se un giocatore ha condiviso i replay, i suoi play persi hanno un pulsante replay nel profilo e nella scheda Play. Scarica un file .osr. Aprilo con osu!stable, con un doppio clic o trascinandolo sulla finestra del gioco, e il gioco lo riproduce. A osu! serve la stessa versione della mappa su cui è stato fatto il play."
+          "Se un giocatore ha condiviso i replay, i suoi play persi hanno un pulsante replay nel profilo e tra i play della classifica Persi. Scarica un file .osr. Aprilo con osu!stable, con un doppio clic o trascinandolo sulla finestra del gioco, e il gioco lo riproduce. A osu! serve la stessa versione della mappa su cui è stato fatto il play."
         ]
       },
       {
