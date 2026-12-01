@@ -36,7 +36,7 @@ test("a part shows its own window and says what it is", async () => {
 
 test("a part that is not out yet says what it will be and has no window", async () => {
   for (const [part, word] of [
-    ["unranked", /Loved and unranked/],
+    ["unranked", /Loved.* unranked/],
     ["maps", /no longer have/],
   ]) {
     const html = await parts(part, ["unranked", "maps"]);

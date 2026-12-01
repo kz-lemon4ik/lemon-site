@@ -219,18 +219,32 @@ test("the page names what the hall is and what each top counts", async () => {
   assert.doesNotMatch(plays, /Well-known/);
 });
 
-test("a top that is not out yet says what it will be and asks the server for nothing", async () => {
+const soon = async () => JSON.parse(await render(`import { SOON } from "@/lib/soon";\nexport const html = JSON.stringify([...SOON]);`));
+
+test("Loved and Unranked are tops once they are out, and until then say what they will be", async () => {
+  const waiting = (await soon()).includes("unranked");
   for (const [path, word] of [
     ["/rankings/loved", /Loved maps/],
     ["/rankings/unranked", /unranked maps/],
     ["/rankings/loved?view=plays", /Loved maps/],
   ]) {
     const html = await pageAt(path);
-    assert.match(textOf(html), /Soon/, path);
-    assert.match(textOf(html), word, path);
-    assert.doesNotMatch(html, /animate-pulse/, path);
-    assert.doesNotMatch(textOf(html), /Players Plays|Well-known/, path);
+    const text = textOf(html);
+    assert.match(text, word, path);
+    assert.equal(/Soon/.test(text), waiting, path);
+    assert.equal(/animate-pulse/.test(html), !waiting, path);
+    assert.equal(/Players Plays/.test(text), !waiting, path);
+    assert.equal(/Well-known/.test(text), !waiting && !path.includes("plays"), path);
+    assert.doesNotMatch(text, /With replay|Most gained/, path);
   }
+});
+
+test("the plays of Loved and Unranked say what they are ranked by", async () => {
+  if ((await soon()).includes("unranked")) {
+    return;
+  }
+  assert.match(textOf(await pageAt("/rankings/loved?view=plays")), /plays on Loved maps worth the most pp/);
+  assert.match(textOf(await pageAt("/rankings/unranked?view=plays")), /plays on unranked maps worth the most pp/);
 });
 
 test("equal plays of two players are two rows", async () => {
