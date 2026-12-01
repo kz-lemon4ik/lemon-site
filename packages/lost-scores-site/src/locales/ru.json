@@ -487,7 +487,8 @@
         },
         "formulaOf": "звёзды"
       },
-      "reworksSummary": "помогли: {{helped}}, навредили: {{hurt}} · хуже всего: {{worst}}",
+      "reworksSummary": "помогли: {{helped}}, навредили: {{hurt}}",
+      "reworksWorst": "хуже всего: {{worst}}",
       "bestFormula": "Больше всего эти скоры дают по формуле {{name}} ({{month}}): {{pp}} pp, на {{more}} больше, чем по сегодняшней.",
       "bestToday": "Больше всего эти скоры дают по сегодняшней формуле: {{pp}} pp.",
       "changeHead": "изменение в тот день",

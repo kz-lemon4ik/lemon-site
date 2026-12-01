@@ -33,6 +33,7 @@ import {
   roughChange,
   sheetOf,
   shownMonths,
+  bestStars,
   starsOf,
   tickStep,
   yearTicks,
@@ -831,10 +832,11 @@ export function StarsView({ history }: { history: ShownHistory }) {
     { id: "loved" as const, label: t("milestones.stars.withLoved"), shown: hasLovedStars(history) },
     { id: "unranked" as const, label: t("milestones.stars.withUnranked"), shown: hasUnrankedStars(history) },
   ].filter((option) => option.shown);
-  const best = STAR_KINDS.map((entry) => ({
-    kind: entry,
-    value: Math.max(0, ...stars.then[entry].map((first) => first.then)),
-  })).filter((entry) => entry.value > 0);
+  const bests = bestStars(history, sources);
+  const best = STAR_KINDS.flatMap((entry) => {
+    const value = bests[entry];
+    return value ? [{ kind: entry, value }] : [];
+  });
   return (
     <section aria-label={t("milestones.stars.lanes")} className="space-y-5">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12">
@@ -880,7 +882,7 @@ export function StarsView({ history }: { history: ShownHistory }) {
   );
 }
 
-function Reworks({ history }: { history: ShownHistory }) {
+export function Reworks({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
   const f = useFormat();
   const reworks = [...history.reworks].sort((a, b) => b.time - a.time);
@@ -943,16 +945,12 @@ function Reworks({ history }: { history: ShownHistory }) {
         <Hint label={t("milestones.reworksAbout")} text={t("milestones.reworksHint")} />
       </h2>
       <p className="pt-0.5 text-[13px] text-meta">
+        {reworks.length > 0 && t("milestones.reworksSummary", { helped, hurt })}
         {worst &&
-          t("milestones.reworksSummary", {
-            helped,
-            hurt,
-            worst:
-              `${f.month(worst.time * 1000)} ${name(worst.system)} ${signed(change(worst))}`.replace(
-                /\s+/g,
-                " "
-              ),
-          })}
+          change(worst) <= -0.5 &&
+          ` · ${t("milestones.reworksWorst", {
+            worst: `${name(worst.system) || f.month(worst.time * 1000)} ${history.systems[worst.system - 1]?.approximate ? "≈" : ""}${signed(change(worst))}`,
+          })}`}
         {formulas && best !== null && (
           <>
             <br />

@@ -473,7 +473,8 @@
         },
         "formulaOf": "stars"
       },
-      "reworksSummary": "{{helped}} helped, {{hurt}} hurt · worst: {{worst}}",
+      "reworksSummary": "{{helped}} helped, {{hurt}} hurt",
+      "reworksWorst": "worst: {{worst}}",
       "bestFormula": "These plays score most by the {{name}} formula ({{month}}): {{pp}} pp, {{more}} more than by today's.",
       "bestToday": "Today's formula gives these plays the most: {{pp}} pp.",
       "changeHead": "change on that day",

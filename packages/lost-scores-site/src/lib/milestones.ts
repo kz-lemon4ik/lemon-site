@@ -211,7 +211,7 @@ function sidesOf(then?: StarFirsts, now?: StarFirsts): StarSides | null {
   return then && now ? { then, now } : null;
 }
 
-export function starsOf(history: History, sources: StarSources): StarSides | null {
+function countedStars(history: History, sources: StarSources): { plain: StarSides; loved: StarSides | null; unranked: StarSides | null } | null {
   const stars = history.stars;
   if (!stars) {
     return null;
@@ -224,10 +224,28 @@ export function starsOf(history: History, sources: StarSources): StarSides | nul
   const unranked = strict
     ? sidesOf(stars.then_unranked_strict, stars.now_unranked_strict)
     : sidesOf(stars.then_unranked, stars.now_unranked);
-  const base = (sources.loved && loved) || { then: plain.then, now: plain.now };
-  return sources.unranked && unranked
-    ? { then: joined(base.then, unranked.then), now: joined(base.now, unranked.now) }
-    : base;
+  return {
+    plain: { then: plain.then, now: plain.now },
+    loved: sources.loved ? loved : null,
+    unranked: sources.unranked ? unranked : null,
+  };
+}
+
+export function starsOf(history: History, sources: StarSources): StarSides | null {
+  const counted = countedStars(history, sources);
+  if (!counted) {
+    return null;
+  }
+  const { plain, loved, unranked } = counted;
+  const base = loved ?? plain;
+  return unranked ? { then: joined(base.then, unranked.then), now: joined(base.now, unranked.now) } : base;
+}
+
+export function bestStars(history: History, sources: StarSources): Partial<Record<keyof StarFirsts, number>> {
+  const counted = countedStars(history, sources);
+  const sides = counted ? [counted.plain, counted.loved, counted.unranked].flatMap((side) => (side ? [side.then, side.now] : [])) : [];
+  const best = (kind: keyof StarFirsts) => Math.max(0, ...sides.flatMap((side) => side[kind].map((first) => first.then))) || undefined;
+  return { pass: best("pass"), full_combo: best("full_combo"), perfect: best("perfect") };
 }
 
 export function cutStars(value: number): number {

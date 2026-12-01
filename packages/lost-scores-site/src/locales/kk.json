@@ -456,7 +456,8 @@
         },
         "formulaOf": "жұлдыз"
       },
-      "reworksSummary": "көмектескені: {{helped}}, зиян еткені: {{hurt}} · ең жаманы: {{worst}}",
+      "reworksSummary": "көмектескені: {{helped}}, зиян еткені: {{hurt}}",
+      "reworksWorst": "ең жаманы: {{worst}}",
       "bestFormula": "Бұл скорлар {{name}} формуласы ({{month}}) бойынша ең көп береді: {{pp}} pp, бүгінгіден {{more}} артық.",
       "bestToday": "Бүгінгі формула бұл скорларға ең көп береді: {{pp}} pp.",
       "changeHead": "сол күнгі өзгеріс",

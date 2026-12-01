@@ -444,7 +444,8 @@
         },
         "formulaOf": "stelle"
       },
-      "reworksSummary": "{{helped}} a favore, {{hurt}} contro · il peggiore: {{worst}}",
+      "reworksSummary": "{{helped}} a favore, {{hurt}} contro",
+      "reworksWorst": "il peggiore: {{worst}}",
       "bestFormula": "Questi play valgono di più con la formula {{name}} ({{month}}): {{pp}} pp, {{more}} in più di oggi.",
       "bestToday": "La formula di oggi dà a questi play il massimo: {{pp}} pp.",
       "changeHead": "variazione quel giorno",

@@ -641,3 +641,53 @@ test("what hides at the sides of the tabs is told by how far they are scrolled",
   assert.equal(moreAside(74, 280, 354), "start");
   assert.equal(moreAside(73.4, 280, 354), "start");
 });
+
+test("a tick that adds plays never lowers the best pass", async () => {
+  const at = (id, then, now) => ({ ...play(10, 1_500_000_000 + id), beatmap_id: id, title: `Song ${id}`, then, now });
+  const side = (...pass) => ({ pass, full_combo: [], perfect: [] });
+  const stars = {
+    then: side(at(1, 10.13, 10.09)),
+    now: side(at(1, 10.13, 10.09)),
+    then_loved: side(at(2, 10.02, 6.78)),
+    now_loved: side(at(1, 10.13, 10.09)),
+    then_unranked: side(at(3, 10.05, 10.04)),
+    now_unranked: side(at(3, 10.05, 10.04)),
+    then_strict: side(at(4, 9.5, 9.4)),
+    now_strict: side(at(4, 9.5, 9.4)),
+    then_loved_strict: side(at(5, 9.2, 9.1)),
+    now_loved_strict: side(at(5, 9.2, 9.1)),
+  };
+  const best = async (stars, sources) => {
+    const text = await render(`import { bestStars } from "@/lib/milestones";
+export const html = JSON.stringify(bestStars(${JSON.stringify({ ...history, stars })}, ${JSON.stringify({ strict: false, loved: false, unranked: false, ...sources })}));`);
+    return JSON.parse(text).pass;
+  };
+  assert.equal(await best(stars, {}), 10.13);
+  assert.equal(await best(stars, { loved: true }), 10.13);
+  assert.equal(await best(stars, { loved: true, unranked: true }), 10.13);
+  assert.equal(await best(stars, { strict: true }), 9.5);
+  assert.equal(await best(stars, { strict: true, loved: true }), 9.5);
+  const higher = { ...stars, then_loved: side(at(2, 10.5, 6.78)), then_unranked: side(at(3, 10.6, 10.04)) };
+  assert.equal(await best(higher, {}), 10.13);
+  assert.equal(await best(higher, { loved: true }), 10.5);
+  assert.equal(await best(higher, { unranked: true }), 10.6);
+  const { now_loved, ...older } = { ...stars, now: side(at(6, 10.4, 10.3)) };
+  assert.equal(await best(older, {}), 10.4);
+  assert.equal((await best({ then: side(), now: side() }, {})) ?? null, null);
+});
+
+test("the line under the reworks names the worst one as the window does, and only a loss is one", async () => {
+  const shown = async (reworks, systems = history.systems) =>
+    textOf(
+      await render(`${providers}
+import { Reworks } from "@/components/Milestones";
+import { shownHistory } from "@/lib/milestones";
+export const html = page(<Reworks history={shownHistory(${JSON.stringify({ ...scanPage, history: { ...history, systems, reworks } })})} />);`),
+    );
+  const exact = history.systems.map((system) => ({ ...system, approximate: false }));
+  assert.match(await shown([{ system: 1, time: 1_600_000_000, before: 5600, after: 5000 }], exact), /0 helped, 1 hurt · worst: Live −600/);
+  assert.match(await shown([{ system: 1, time: 1_600_000_000, before: 5600, after: 5000 }]), /worst: Live ≈−600/);
+  const gained = await shown([{ system: 1, time: 1_600_000_000, before: 5000, after: 5600 }], exact);
+  assert.match(gained, /1 helped, 0 hurt/);
+  assert.doesNotMatch(gained, /worst/);
+});
