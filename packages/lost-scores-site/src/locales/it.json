@@ -179,7 +179,7 @@
       },
       "unranked": {
         "name": "Unranked PP",
-        "about": "Quanto valgono i tuoi play su mappe Loved e unranked e come sarebbe la tua top con loro. Arriva nelle prossime versioni."
+        "about": "Quanto valgono i tuoi play Loved, unranked e practice con la formula di oggi e come sarebbe la tua top con loro."
       },
       "lost": {
         "name": "Lost scores",
@@ -519,7 +519,7 @@
         "id": "what",
         "question": "Cos'è osu!Scans?",
         "answer": [
-          "Un programma gratuito per i giocatori di osu!stable. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo e quali play osu! ha buttato anche se valevano più pp. Unranked PP e Restore maps arrivano nelle prossime versioni.",
+          "Un programma gratuito per i giocatori di osu!stable. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo, quanto valgono i tuoi play Loved e unranked e quali play osu! ha buttato anche se valevano più pp. Restore maps arriva nella prossima versione.",
           "Questo sito conserva le scansioni che pubblichi: una pagina per ogni giocatore, le immagini e la Hall of Copium."
         ]
       },
@@ -542,7 +542,7 @@
         "id": "potential",
         "question": "Cos'è la Potential Top?",
         "answer": [
-          "La tua top 200 come se i play persi contassero. Ranked è ciò che osu! conta ora e Lost aggiunge i tuoi play persi. Come su osu!, ogni play successivo pesa il 5% in meno."
+          "La tua top 200 come se i play spuntati contassero. Ranked è ciò che osu! conta ora, Lost aggiunge i tuoi play persi, e Loved, Unranked e Practice aggiungono play su mappe che non danno pp. Come su osu!, ogni play successivo pesa il 5% in meno."
         ]
       },
       {
@@ -567,6 +567,13 @@
         "answer": [
           "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il punto interrogativo una mappa unranked.",
           "«Cancellato da osu!» è un play perso. «Dal profilo osu!» è un play della tua top online il cui replay non è su questo computer. ≈ sta accanto ai numeri delle formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa."
+        ]
+      },
+      {
+        "id": "unranked",
+        "question": "Cos'è Unranked PP?",
+        "answer": [
+          "osu! non dà pp per le mappe Loved, unranked e practice. Unranked PP prende il tuo play migliore su ognuna, ne calcola i pp con la formula di oggi e mostra come sarebbe la tua top se contassero. Practice indica le mappe che non sono su osu!, per esempio un pezzo di mappa salvato come difficoltà a sé."
         ]
       },
       {
@@ -628,8 +635,8 @@
         "answer": [
           "La Hall ha più classifiche e in ognuna un giocatore compare una volta, con la scansione pubblicata più recente.",
           "Rework: quanti pp tutti i rework insieme hanno tolto a un giocatore o, con l'ordine invertito, gli hanno dato. Ci sono solo i giocatori che hanno tutti i replay, e ≈ segna una somma con formule stimate.",
-          "Persi: quanti pp guadagnerebbe un profilo se i suoi play persi contassero: il totale della Potential Top meno i pp del profilo che mostra osu!. Play in questa classifica ordina i singoli play per i pp persi su una mappa. I due numeri sono diversi: un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione.",
-          "Loved e Unranked arrivano presto."
+          "Loved e Unranked: quanti pp guadagnerebbe un profilo se le mappe Loved, o unranked, ne dessero. Non contano le mappe create dal giocatore e i play che valgono più del doppio del suo migliore su osu!. osu! non conserva questi play per un confronto, quindi in queste due classifiche non c'è il segno di verifica. Play ordina i singoli play per pp.",
+          "Persi: quanti pp guadagnerebbe un profilo se i suoi play persi contassero: il totale della Potential Top meno i pp del profilo che mostra osu!. Play in questa classifica ordina i singoli play per i pp persi su una mappa. I due numeri sono diversi: un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione."
         ]
       },
       {

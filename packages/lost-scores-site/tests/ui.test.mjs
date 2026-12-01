@@ -134,6 +134,11 @@ export const html = pageAt("/faq", <Faq />) + pageAt("/faq#hall", <Faq />) + pag
   if (soon.includes("unranked")) {
     assert.match(text, /Loved and Unranked come soon/);
   }
+  if (!soon.includes("unranked")) {
+    assert.doesNotMatch(text, /come soon/);
+    assert.match(text, /Loved and Unranked: how much/);
+    assert.match(text, /more than twice the best play on osu!/);
+  }
   for (const top of ["Reworks", "Lost"]) {
     assert.match(text, new RegExp(`${top}: `), top);
   }
