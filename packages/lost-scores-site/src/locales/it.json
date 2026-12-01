@@ -144,7 +144,7 @@
   },
   "home": {
     "tagline": "Scopri i <pp>pp</pp> che peppy non ti ha mai dato.",
-    "intro": "Fino a ottobre 2024 osu! teneva il play con il punteggio più alto, anche quando un altro play valeva più pp. osu! Scans ritrova quei play nei tuoi replay.",
+    "intro": "osu! Scans legge i tuoi replay di osu!stable e mostra cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo e quali play osu! ha perso.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",
     "version": "Versione {{version}} · {{size}}",
@@ -152,7 +152,6 @@
     "alsoFor": "Anche per",
     "and": " e ",
     "free": "gratuito e open source",
-    "toHow": "Scorri fino a come funziona",
     "howTitle": "Come funziona",
     "howHint": "La prima scansione può richiedere qualche minuto mentre si caricano le mappe. Dopo bastano pochi secondi.",
     "steps": [
@@ -162,17 +161,38 @@
       },
       {
         "title": "Scansiona",
-        "text": "Per ogni replay vengono calcolati i pp. I play che valgono più di quanto mostra il tuo profilo sono i tuoi punteggi persi, e tutta la storia dei tuoi pp diventa una serie di traguardi."
+        "text": "Ogni replay riceve i suoi pp, con la formula del suo giorno e con quella di oggi. Da lì vengono i traguardi, i pp di ogni rework e i play che osu! ha perso."
       },
       {
         "title": "Condividi",
-        "text": "Accedi e accetta i termini: ogni scansione avrà la sua pagina con play persi, traguardi, immagini e un posto nella Hall of Copium."
+        "text": "Accedi e accetta i termini: ogni scansione avrà la sua pagina con traguardi, play persi, immagini e un posto nella Hall of Copium."
       }
     ],
     "window": "La finestra di osu! Scans con la scansione di {{name}}",
     "profileOf": "Profilo di {{name}}",
     "sampleCard": "Una scheda condivisa creata da osu! Scans",
-    "notice": "Novità della 7.27: accettati i <terms>termini</terms>, le nuove scansioni si pubblicano da sole"
+    "notice": "Novità della 7.27: accettati i <terms>termini</terms>, le nuove scansioni si pubblicano da sole",
+    "toParts": "Scorri fino a cosa trova",
+    "partsTitle": "Cosa trova",
+    "soon": "presto",
+    "parts": {
+      "milestones": {
+        "name": "Milestones",
+        "about": "I tuoi pp negli anni con la formula di ogni giorno, quanto ha tolto o dato ogni rework e i play con cui hai raggiunto per la prima volta ogni 100 pp e ogni stella."
+      },
+      "unranked": {
+        "name": "Unranked PP",
+        "about": "Quanto valgono i tuoi play su mappe Loved e unranked e come sarebbe la tua top con loro. Arriva nelle prossime versioni."
+      },
+      "lost": {
+        "name": "Lost scores",
+        "about": "I play che osu! ha buttato per uno con un punteggio più alto: quanto valeva ognuno, cosa è rimasto al suo posto e la tua top come se contassero."
+      },
+      "maps": {
+        "name": "Restore maps",
+        "about": "Le mappe che hai giocato e che non hai più, trovate dai replay e scaricate di nuovo. Arriva nelle prossime versioni."
+      }
+    }
   },
   "download": {
     "title": "Download",

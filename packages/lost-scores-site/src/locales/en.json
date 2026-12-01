@@ -173,7 +173,7 @@
   },
   "home": {
     "tagline": "See the <pp>pp</pp> peppy never gave you.",
-    "intro": "Until October 2024, osu! kept the play with the higher score, even when another play was worth more pp. osu! Scans finds those plays in your replays.",
+    "intro": "osu! Scans reads your osu!stable replays and shows what every rework did to your pp, when you first got each milestone and which plays osu! lost.",
     "downloadFor": "Download for {{system}}",
     "download": "Download",
     "version": "Version {{version}} · {{size}}",
@@ -181,7 +181,6 @@
     "alsoFor": "Also for",
     "and": " and ",
     "free": "free and open source",
-    "toHow": "Scroll to how it works",
     "howTitle": "How it works",
     "howHint": "The first scan can take a few minutes while the maps load. After that it takes seconds.",
     "steps": [
@@ -191,17 +190,38 @@
       },
       {
         "title": "Scan",
-        "text": "Each replay gets its pp. Plays worth more than your profile shows are your lost scores, and your whole pp history becomes milestones."
+        "text": "Each replay gets its pp, by the formula of its day and by today's. From them come your milestones, the pp of every rework and the plays osu! lost."
       },
       {
         "title": "Share",
-        "text": "Log in and agree to the terms, and every scan gets its page: lost plays, milestones, pictures and a place in the Hall of Copium."
+        "text": "Log in and agree to the terms, and every scan gets its page: milestones, lost plays, pictures and a place in the Hall of Copium."
       }
     ],
     "window": "The osu! Scans window with {{name}}'s own scan",
     "profileOf": "{{name}}'s profile",
     "sampleCard": "A share card made by osu! Scans",
-    "notice": "New in 7.27: new scans go up by themselves once you agree to the <terms>terms</terms>"
+    "notice": "New in 7.27: new scans go up by themselves once you agree to the <terms>terms</terms>",
+    "toParts": "Scroll to what it finds",
+    "partsTitle": "What it finds",
+    "soon": "soon",
+    "parts": {
+      "milestones": {
+        "name": "Milestones",
+        "about": "Your total pp over the years by the formula of each day, what every rework took or gave, and the plays that first got you each 100 pp and each star."
+      },
+      "unranked": {
+        "name": "Unranked PP",
+        "about": "What your Loved and unranked plays are worth and what your top would be with them. It comes in the next versions."
+      },
+      "lost": {
+        "name": "Lost scores",
+        "about": "The plays osu! threw away for one with a higher score: what each was worth, what osu! kept instead, and your top as if they counted."
+      },
+      "maps": {
+        "name": "Restore maps",
+        "about": "The maps you played and no longer have, found by your replays and downloaded again. It comes in the next versions."
+      }
+    }
   },
   "download": {
     "title": "Download",

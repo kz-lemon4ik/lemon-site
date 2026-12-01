@@ -111,10 +111,8 @@ export function shownValue(top: Top, value: number | null | undefined, rough: bo
 }
 
 export function golden({ top, gained }: Pick<HallView, "top" | "gained">, value: number | null | undefined, place: number): boolean {
-  if (value === null || value === undefined || place > PODIUM) {
-    return false;
-  }
-  return top === "reworks" ? Math.round(gained ? value : -value) > 0 : Math.round(value * 10) > 0;
+  const size = value ?? 0;
+  return place <= PODIUM && (top === "reworks" ? Math.round(gained ? size : -size) > 0 : Math.round(size * 10) > 0);
 }
 
 function open(places: Places | null | undefined, soon: ReadonlySet<Part>): Placed[] {

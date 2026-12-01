@@ -2,6 +2,7 @@ import { ChevronDown, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Art from "@/components/Art";
+import Parts from "@/components/Parts";
 import ShareBadge from "@/components/ShareBadge";
 import { api, type ScanPage } from "@/lib/api";
 import { AUTHOR } from "@/lib/author";
@@ -122,26 +123,9 @@ export default function Home() {
   const t = useSection("home");
   useTitle();
   const banner = useBanner();
-  const { theme } = useTheme();
   const [platform] = useState(detectPlatform);
 
   const { enabled: moving } = useMotion();
-  const light = theme === "light";
-  const shot = light ? "program-light" : "program";
-  const program = (
-    <div className={`rounded-[1.6rem] p-2.5 sm:p-3 ${light ? "bg-white shadow-[0_24px_60px_rgba(30,20,60,0.16)] ring-1 ring-black/5" : "bg-[#141318] ring-1 ring-black/10"}`}>
-      <img
-        src={`/images/${shot}.webp`}
-        srcSet={`/images/${shot}.webp 1480w, /images/${shot}-2x.webp 2960w`}
-        sizes="(min-width: 1200px) 1152px, 100vw"
-        width={1480}
-        height={800}
-        loading="lazy"
-        alt={t("window", { name: AUTHOR.name })}
-        className="w-full rounded-2xl"
-      />
-    </div>
-  );
 
   return (
     <>
@@ -156,7 +140,7 @@ export default function Home() {
           <p className="mt-5 text-xl font-medium text-lbl sm:text-2xl">
             {t.rich("tagline", { pp: (text) => <span className="text-osu">{text}</span> })}
           </p>
-          <p className="mx-auto mt-3 max-w-xl text-hero-dim sm:text-lg">{t("intro")}</p>
+          <p className="mx-auto mt-3 max-w-xl text-balance text-hero-dim sm:text-lg">{t("intro")}</p>
           <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
             <DownloadButton platform={platform} t={t} />
             <Link to="/rankings" className="btn-secondary">
@@ -178,11 +162,11 @@ export default function Home() {
         </div>
         <div className="absolute inset-x-0 bottom-6 flex justify-center">
           <a
-            href="#how"
-            aria-label={t("toHow")}
+            href="#parts"
+            aria-label={t("toParts")}
             onClick={(event) => {
               event.preventDefault();
-              document.getElementById("how")?.scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "start" });
+              document.getElementById("parts")?.scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "start" });
             }}
             className="animate-bounce text-muted hover:text-lbl"
           >
@@ -191,7 +175,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" className="mx-auto max-w-page scroll-mt-20 px-4 pb-6 pt-10 sm:px-6 sm:pt-14">
+      <section id="parts" className="mx-auto w-full max-w-page scroll-mt-20 px-4 pt-10 sm:px-6 sm:pt-14">
+        <h2 className="mb-2 text-3xl">{t("partsTitle")}</h2>
+        <Parts />
+      </section>
+
+      <section className="mx-auto w-full max-w-page px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
         <h2 className="text-3xl">{t("howTitle")}</h2>
         <p className="mt-1 text-muted">{t("howHint")}</p>
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
@@ -203,7 +192,6 @@ export default function Home() {
             </li>
           ))}
         </ol>
-        <div className="mt-10">{program}</div>
         <div className="mt-10">
           <LiveBadge page={banner} t={t} />
         </div>

@@ -414,13 +414,13 @@ test("the home page shows the window of this version in both themes", async () =
   const dark = await render(`${providers}
 import Home from "@/pages/Home";
 export const html = page(<Home />);`);
-  assert.match(dark, /\/images\/program\.webp/);
+  assert.match(dark, /\/images\/window-milestones\.webp/);
   localStorage.setItem("theme", "light");
   const light = await render(`${providers}
 import Home from "@/pages/Home";
 import { ThemeContext } from "@/lib/theme";
 export const html = page(<ThemeContext.Provider value={{ theme: "light", setTheme: () => undefined }}><Home /></ThemeContext.Provider>);`);
-  assert.match(light, /\/images\/program-light\.webp/);
+  assert.match(light, /\/images\/window-milestones-light\.webp/);
   assert.match(textOf(dark), /never changes or deletes what is there/);
 });
 
