@@ -1,3 +1,7 @@
+import { listQuery, type HallView, type Places, type Top } from "@/lib/hall";
+
+type TopOrder = Pick<HallView, "top" | "gained">;
+
 export interface RankingRow {
   username: string;
   user_id: number;
@@ -9,6 +13,8 @@ export interface RankingRow {
   current_pp: number;
   potential_pp: number;
   verified: boolean;
+  value?: number | null;
+  rough?: boolean;
 }
 
 export interface LostScore {
@@ -60,6 +66,7 @@ export interface ScanPage {
   total_count: number;
   verified: boolean;
   hall_rank?: number | null;
+  hall_places?: Places | null;
   potential_rank?: number | null;
   include_all?: boolean | null;
   potential_top?: PotentialRow[];
@@ -410,11 +417,12 @@ export const admin = {
 export const LOGIN_URL = "/api/auth/web-login";
 
 export const api = {
-  rankings: (offset: number, limit: number, signal?: AbortSignal) => shared<Hall>(`/api/submissions/list?offset=${offset}&limit=${limit}`, signal),
-  players: (ids: number[], signal?: AbortSignal) => shared<Hall>(`/api/submissions/list?ids=${ids.join(",")}&limit=${ids.length}`, signal),
-  notable: (signal?: AbortSignal) => shared<Hall>("/api/submissions/list?notable=1", signal),
-  plays: (offset: number, limit: number, replay: boolean, signal?: AbortSignal) =>
-    shared<Plays>(`/api/plays?offset=${offset}&limit=${limit}${replay ? "&replay=1" : ""}`, signal),
+  rankings: (view: TopOrder, offset: number, limit: number, signal?: AbortSignal) =>
+    shared<Hall>(`/api/submissions/list?${listQuery(view)}&offset=${offset}&limit=${limit}`, signal),
+  players: (view: TopOrder, ids: number[], signal?: AbortSignal) => shared<Hall>(`/api/submissions/list?${listQuery(view)}&ids=${ids.join(",")}&limit=${ids.length}`, signal),
+  notable: (view: TopOrder, signal?: AbortSignal) => shared<Hall>(`/api/submissions/list?${listQuery(view)}&notable=1`, signal),
+  plays: (top: Top, offset: number, limit: number, replay: boolean, signal?: AbortSignal) =>
+    shared<Plays>(`/api/plays?top=${top}&offset=${offset}&limit=${limit}${replay ? "&replay=1" : ""}`, signal),
   player: (id: string, query: PageQuery, signal?: AbortSignal) => get<ScanPage>(`/api/submissions/${encodeURIComponent(id)}?${pageQuery(query)}`, signal),
   progress: (osuId: number, offset: number, limit: number, signal?: AbortSignal) =>
     get<Progress>(`/api/v1/progress/${osuId}?offset=${offset}&limit=${limit}`, signal),

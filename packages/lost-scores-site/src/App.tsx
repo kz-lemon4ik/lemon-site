@@ -47,9 +47,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/download" element={<Download />} />
-            <Route path="/rankings" element={<Rankings />} />
-            <Route path="/rankings/plays" element={<Rankings />} />
-            <Route path="/rankings/known" element={<Rankings />} />
+            <Route path="/rankings/:top?" element={<Rankings />} />
             <Route path="/u/:id" element={<Profile />} />
             <Route path="/pictures/:id" element={<Pictures />} />
             <Route path="/faq" element={<Faq />} />

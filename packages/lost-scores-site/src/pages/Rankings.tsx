@@ -1,17 +1,16 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import Avatar from "@/components/Avatar";
-import { CheckMark } from "@/components/Chips";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import HallList, { HallTabs } from "@/components/HallList";
 import { Cover, CoverTitle, PageShell, Sheet } from "@/components/Layout";
 import ModeSwitch from "@/components/ModeSwitch";
 import ScoreTable from "@/components/ScoreTable";
+import SourceTicks from "@/components/SourceTicks";
 import { Message, Rows } from "@/components/States";
-import Tabs from "@/components/Tabs";
 import { api, type Hall, type Plays, type RankingRow } from "@/lib/api";
 import { FEATURED } from "@/lib/featured";
-import { useFormat } from "@/lib/format";
-import { useSection, type Words } from "@/lib/i18n";
+import { hasPlays, homeOf, isSoon, linkTo, movedTo, pastEnd, TOPS, viewOf, type HallView } from "@/lib/hall";
+import { useSection, type SectionKey, type Words } from "@/lib/i18n";
 import { track } from "@/lib/progress";
 import { smoothly } from "@/lib/smooth";
 import { useTitle } from "@/lib/title";
@@ -21,11 +20,6 @@ const SIZE = 50;
 type Text = Words<"hall">;
 
 type Load<T> = { status: "loading" } | { status: "ready"; data: T } | { status: "error" };
-
-function pageParam(params: URLSearchParams): number {
-  const page = Number(params.get("page") ?? "1");
-  return Number.isInteger(page) && page >= 1 ? page : 1;
-}
 
 function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, key: string): [Load<T>, () => void] {
   const [state, setState] = useState<Load<T>>({ status: "loading" });
@@ -57,22 +51,13 @@ function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, key: string): [Lo
   return [state, () => setAttempt((current) => current + 1)];
 }
 
-function Pages({ page, total, params, t }: { page: number; total: number; params: URLSearchParams; t: Text }) {
+function Pages({ view, total, t }: { view: HallView; total: number; t: Text }) {
+  const { page } = view;
   const last = Math.max(1, Math.ceil(total / SIZE));
   if (last === 1) {
     return null;
   }
-  const to = (target: number) => {
-    const next = new URLSearchParams(params);
-    next.delete("me");
-    if (target === 1) {
-      next.delete("page");
-    } else {
-      next.set("page", String(target));
-    }
-    const query = next.toString();
-    return query ? `?${query}` : "?";
-  };
+  const to = (target: number) => linkTo({ ...view, page: target, me: null });
   const shown = [...new Set([1, page - 1, page, page + 1, last])].filter((value) => value >= 1 && value <= last).sort((a, b) => a - b);
   const button = "grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-medium transition-colors";
   return (
@@ -131,48 +116,6 @@ function Find({ t }: { t: Text }) {
   );
 }
 
-const COLUMNS = "grid-cols-[2.5rem_1fr_auto] md:grid-cols-[3rem_1fr_7rem_11rem_5.5rem] lg:grid-cols-[3rem_1fr_8rem_12rem_6rem_5.5rem]";
-
-function PlayerRow({ row, mine, world, t }: { row: RankingRow; mine: boolean; world?: string; t: Text }) {
-  const f = useFormat();
-  const ref = useRef<HTMLLIElement>(null);
-  useEffect(() => {
-    if (mine) {
-      ref.current?.scrollIntoView({ block: "center" });
-    }
-  }, [mine]);
-  return (
-    <li ref={ref}>
-      <Link
-        to={`/u/${row.user_id}`}
-        state={{ view: "lost" }}
-        aria-current={mine ? "true" : undefined}
-        className={`grid items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-btn sm:px-4 ${COLUMNS} ${mine ? "bg-row-hi ring-1 ring-acc/60" : "bg-row"}`}
-      >
-        <span className={`text-lg font-semibold tabular-nums ${row.place <= 3 && Math.round(row.total_pp_gain * 10) > 0 ? "text-gold" : "text-muted"}`}>{row.place}</span>
-        <span className="flex min-w-0 items-center gap-3">
-          <Avatar id={row.user_id} name={row.username} size={38} />
-          <span className="min-w-0">
-            <span className="block truncate font-medium text-lbl">{row.username}</span>
-            {world ? <span className="block text-sm text-meta">{world}</span> : row.scan_date && <span className="block text-sm text-meta">{f.ago(row.scan_date)}</span>}
-          </span>
-        </span>
-        <span className="text-right text-lg font-medium leading-tight text-down md:text-left">
-          {f.lostPp(row.total_pp_gain)}
-          <span className="block text-xs font-normal text-meta md:hidden">{t("lostCaption")}</span>
-        </span>
-        <span className="hidden text-ink md:block">
-          {f.whole(row.current_pp)}
-        </span>
-        <span className="hidden text-ink lg:block">{f.whole(row.lost_scores_count)}</span>
-        <span className="hidden justify-center md:flex">
-          <CheckMark verified={row.verified} />
-        </span>
-      </Link>
-    </li>
-  );
-}
-
 function Failed({ t, retry }: { t: Text; retry: () => void }) {
   return (
     <Message
@@ -188,154 +131,171 @@ function Failed({ t, retry }: { t: Text; retry: () => void }) {
   );
 }
 
-function PlayersView({ t }: { t: Text }) {
-  const [params, setParams] = useSearchParams();
-  const page = pageParam(params);
-  const me = params.get("me");
+function Nobody({ view, t }: { view: HallView; t: Text }) {
+  return view.known ? (
+    <Message title={t("noKnownTitle")}>{t("noKnown")}</Message>
+  ) : (
+    <Message
+      title={t("emptyTitle")}
+      action={
+        <Link to="/download" className="btn-small">
+          {t("get")}
+        </Link>
+      }
+    >
+      {t("empty")}
+    </Message>
+  );
+}
+
+async function wellKnown(view: HallView, signal: AbortSignal): Promise<Hall> {
+  const answers = await Promise.allSettled([api.players(view, FEATURED, signal), api.notable(view, signal)]);
+  const found = new Map<number, RankingRow>();
+  for (const answer of answers) {
+    if (answer.status === "fulfilled") {
+      for (const row of answer.value.rows) {
+        found.set(row.user_id, row);
+      }
+    }
+  }
+  if (answers.every((answer) => answer.status === "rejected")) {
+    throw new Error("no answer");
+  }
+  const rows = [...found.values()].sort((a, b) => a.place - b.place);
+  return { total: rows.length, rows };
+}
+
+function useOwnPlace(view: HallView): void {
+  const navigate = useNavigate();
+  const { me } = view;
+  const at = linkTo({ ...view, me: null });
   useEffect(() => {
-    if (!me || !/^\d{1,10}$/.test(me)) {
+    if (!me || view.gained) {
       return;
     }
     const controller = new AbortController();
     api.player(me, { offset: 0, limit: 1 }, controller.signal).then(
       (found) => {
-        const target = found.hall_rank ? Math.ceil(found.hall_rank / SIZE) : 1;
-        if (target !== page) {
-          setParams({ page: String(target), me }, { replace: true });
+        const home = homeOf(found.hall_places, view.top);
+        const target = home ? linkTo({ top: home.top, page: Math.ceil(home.place / SIZE) }) : at;
+        if (target !== at) {
+          navigate(linkTo({ top: home?.top ?? view.top, page: home ? Math.ceil(home.place / SIZE) : view.page, me }), { replace: true });
         }
       },
       () => undefined,
     );
     return () => controller.abort();
-  }, [me, page, setParams]);
-  const [load, retry] = useLoad<Hall>((signal) => api.rankings((page - 1) * SIZE, SIZE, signal), String(page));
+  }, [me, at, view.gained, view.top, view.page, navigate]);
+}
+
+function PlayersView({ view, t }: { view: HallView; t: Text }) {
+  useOwnPlace(view);
+  const [load, retry] = useLoad<{ hall: Hall; view: HallView }>(
+    async (signal) => ({ view, hall: await (view.known ? wellKnown(view, signal) : api.rankings(view, (view.page - 1) * SIZE, SIZE, signal)) }),
+    linkTo({ ...view, me: null }),
+  );
   const ready = load.status === "ready";
   useEffect(() => {
     if (ready) {
-      void Promise.allSettled([api.plays(0, SIZE, false), api.players(FEATURED), api.notable()]);
+      void Promise.allSettled(TOPS.filter((top) => top !== view.top && !isSoon(top)).map((top) => api.rankings({ top, gained: false }, 0, SIZE)));
     }
-  }, [ready]);
-
+  }, [ready, view.top]);
+  const back = load.status === "ready" ? pastEnd(load.data.view, load.data.hall.rows.length) : null;
+  if (back !== null) {
+    return <Navigate to={back} replace />;
+  }
   return (
     <>
       {load.status === "loading" && <Rows />}
       {load.status === "error" && <Failed t={t} retry={retry} />}
-      {load.status === "ready" && load.data.total === 0 && (
-        <Message
-          title={t("emptyTitle")}
-          action={
-            <Link to="/download" className="btn-small">
-              {t("get")}
-            </Link>
-          }
-        >
-          {t("empty")}
-        </Message>
-      )}
-      {load.status === "ready" && load.data.rows.length > 0 && (
+      {load.status === "ready" && load.data.hall.rows.length === 0 && <Nobody view={load.data.view} t={t} />}
+      {load.status === "ready" && load.data.hall.rows.length > 0 && (
         <>
-          <div className={`hidden gap-3 px-4 pb-1 pt-4 text-sm text-meta md:grid ${COLUMNS}`}>
-            <span>#</span>
-            <span>{t("player")}</span>
-            <span>{t("lost")}</span>
-            <span>{t("profilePp")}</span>
-            <span className="hidden lg:block">{t("lostPlays")}</span>
-            <span className="text-center">{t("check")}</span>
-          </div>
-          <ol className="space-y-2 pt-3 sm:pt-1">
-            {load.data.rows.map((row) => (
-              <PlayerRow key={row.user_id} row={row} mine={String(row.user_id) === me} t={t} />
-            ))}
-          </ol>
-          <Pages page={page} total={load.data.total} params={params} t={t} />
+          <HallList rows={load.data.hall.rows} view={{ ...load.data.view, me: view.me }} />
+          {!load.data.view.known && <Pages view={load.data.view} total={load.data.hall.total} t={t} />}
         </>
       )}
     </>
   );
 }
 
-function KnownView({ t }: { t: Text }) {
-  const f = useFormat();
-  const [rows, setRows] = useState<RankingRow[] | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    void track(Promise.allSettled([api.players(FEATURED, controller.signal), api.notable(controller.signal)])).then((answers) => {
-      const found = new Map<number, RankingRow>();
-      for (const answer of answers) {
-        if (answer.status === "fulfilled") {
-          for (const row of answer.value.rows) {
-            found.set(row.user_id, row);
-          }
-        }
-      }
-      setRows([...found.values()].sort((a, b) => (a.global_rank || Infinity) - (b.global_rank || Infinity)));
-    });
-    return () => controller.abort();
-  }, []);
-  if (rows === null) {
-    return <Rows />;
-  }
-  if (rows.length === 0) {
-    return <Message title={t("noKnownTitle")}>{t("noKnown")}</Message>;
+function PlaysView({ view, t }: { view: HallView; t: Text }) {
+  const { top, page, replay } = view;
+  const [load, retry] = useLoad<Plays>((signal) => api.plays(top, (page - 1) * SIZE, SIZE, replay, signal), linkTo(view));
+  const back = load.status === "ready" ? pastEnd(view, load.data.rows.length) : null;
+  if (back !== null) {
+    return <Navigate to={back} replace />;
   }
   return (
     <>
-      <p className="pt-4 text-sm text-muted">{t("knownIntro")}</p>
-      <ol className="space-y-2 pt-3">
-        {rows.map((row) => (
-          <PlayerRow key={row.user_id} row={row} mine={false} t={t} world={row.global_rank ? t("globalRank", { rank: f.whole(row.global_rank) }) : undefined} />
-        ))}
-      </ol>
+      {load.status === "loading" && <Rows />}
+      {load.status === "error" && <Failed t={t} retry={retry} />}
+      {load.status === "ready" && load.data.rows.length === 0 && <Message title={t("noPlaysTitle")}>{replay ? t("noReplays") : t("noPlays")}</Message>}
+      {load.status === "ready" && load.data.rows.length > 0 && (
+        <>
+          <ScoreTable rows={load.data.rows} kind="plays" />
+          <Pages view={view} total={load.data.total} t={t} />
+        </>
+      )}
     </>
   );
 }
 
-function PlaysView({ t }: { t: Text }) {
-  const [params, setParams] = useSearchParams();
-  const page = pageParam(params);
-  const replay = params.get("replay") === "1";
-  const [load, retry] = useLoad<Plays>((signal) => api.plays((page - 1) * SIZE, SIZE, replay, signal), `${page}|${replay}`);
-  const toggle = (value: "all" | "replay") => setParams(value === "replay" ? { replay: "1" } : {});
-  const toolbar = (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
-      <p className="max-w-2xl text-sm text-muted">{t("playsIntro")}</p>
-      <ModeSwitch
-        value={replay ? "replay" : "all"}
-        label={t("replayLabel")}
-        onChange={toggle}
-        options={[
-          { id: "all", label: t("allPlays") },
-          { id: "replay", label: t("withReplay") },
-        ]}
-      />
+function about({ top, plays, known }: HallView): SectionKey<"hall"> {
+  if (known) {
+    return "aboutKnown";
+  }
+  return plays && top !== "reworks" ? `aboutPlays.${top}` : `about.${top}`;
+}
+
+function Toolbar({ view, t }: { view: HallView; t: Text }) {
+  const navigate = useNavigate();
+  const [filter, on, flipped]: ["known" | "replay", boolean, Partial<HallView>] = view.plays ? ["replay", view.replay, { replay: !view.replay }] : ["known", view.known, { known: !view.known }];
+  const go = (change: Partial<HallView>) => navigate(linkTo({ ...view, page: 1, me: null, ...change }));
+  const ticked = new Set(on ? [filter] : []);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 pt-4">
+      <p className="max-w-2xl text-sm text-muted">{t(about(view))}</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {(!view.plays || view.top === "lost") && <SourceTicks label={t("filters")} options={[{ id: filter, label: t(view.plays ? "withReplay" : "known") }]} on={ticked} toggle={() => go(flipped)} />}
+        {view.top === "reworks" && (
+          <ModeSwitch
+            value={view.gained ? "gained" : "lost"}
+            label={t("order")}
+            onChange={(next) => go({ gained: next === "gained" })}
+            options={[
+              { id: "lost", label: t("mostLost") },
+              { id: "gained", label: t("mostGained") },
+            ]}
+          />
+        )}
+        {hasPlays(view.top) && (
+          <ModeSwitch
+            value={view.plays ? "plays" : "players"}
+            label={t("what")}
+            onChange={(next) => go({ plays: next === "plays", known: false, replay: false })}
+            options={[
+              { id: "players", label: t("players") },
+              { id: "plays", label: t("plays") },
+            ]}
+          />
+        )}
+      </div>
     </div>
-  );
-  return (
-    <>
-      {load.status === "loading" && <Rows />}
-      {load.status === "error" && <Failed t={t} retry={retry} />}
-      {load.status === "ready" && load.data.rows.length === 0 && (
-        <>
-          <div className="pt-3">{toolbar}</div>
-          <Message title={t("noPlaysTitle")}>{replay ? t("noReplays") : t("noPlays")}</Message>
-        </>
-      )}
-      {load.status === "ready" && load.data.rows.length > 0 && (
-        <>
-          <ScoreTable rows={load.data.rows} kind="plays" toolbar={toolbar} />
-          <Pages page={page} total={load.data.total} params={params} t={t} />
-        </>
-      )}
-    </>
   );
 }
 
 export default function Rankings() {
   const t = useSection("hall");
   useTitle("Hall of Copium");
-  const { pathname } = useLocation();
+  const { top } = useParams();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
-  const view = pathname.endsWith("/plays") ? "plays" : pathname.endsWith("/known") ? "known" : "players";
+  const moved = movedTo(top, params);
+  if (moved !== null) {
+    return <Navigate to={moved} replace />;
+  }
+  const view = viewOf(top, params);
   return (
     <PageShell>
       <Cover>
@@ -344,24 +304,20 @@ export default function Rankings() {
       <Sheet>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 flex-1">
-            <Tabs
-              label={t("tabsLabel")}
-              tabs={[
-                { id: "players", label: t("players") },
-                { id: "plays", label: t("plays") },
-                { id: "known", label: t("known") },
-              ]}
-              active={view}
-              onChange={(next) => navigate(next === "players" ? "/rankings" : `/rankings/${next}`)}
-            />
+            <HallTabs active={view.top} onChange={(next) => navigate(linkTo({ top: next }))} />
           </div>
           <div className="sm:pb-2">
             <Find t={t} />
           </div>
         </div>
-        {view === "players" && <PlayersView t={t} />}
-        {view === "plays" && <PlaysView t={t} />}
-        {view === "known" && <KnownView t={t} />}
+        {isSoon(view.top) ? (
+          <Message title={t("soonTitle")}>{t(view.top === "loved" ? "soonAbout.loved" : "soonAbout.unranked")}</Message>
+        ) : (
+          <>
+            <Toolbar view={view} t={t} />
+            {view.plays ? <PlaysView key={view.top} view={view} t={t} /> : <PlayersView key={view.top} view={view} t={t} />}
+          </>
+        )}
       </Sheet>
     </PageShell>
   );

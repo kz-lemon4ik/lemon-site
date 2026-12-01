@@ -24,6 +24,7 @@ import { asLost } from "@/lib/combined";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import { useFormat } from "@/lib/format";
+import { bestPlace, linkTo } from "@/lib/hall";
 import { shownHistory, summaryOf } from "@/lib/milestones";
 import { useSection, type Words } from "@/lib/i18n";
 import { track } from "@/lib/progress";
@@ -34,7 +35,6 @@ type Text = Words<"profile">;
 
 const PAGE = 50;
 const FIX_PAGE = 20;
-const HALL_TITLE = 50;
 
 type Load =
   | { status: "loading" }
@@ -340,6 +340,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   useTitle(name ?? undefined);
   const early = scan === null && /^\d+$/.test(id) ? Number(id) : null;
   const progressId = page?.metadata.user_id ?? early;
+  const title = bestPlace(page?.hall_places);
   const latest = page !== null && progressId !== null && page.hall_rank != null;
   const wanted = page === null ? early !== null : latest;
 
@@ -468,9 +469,9 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
               <h1 title={name ?? undefined} className="truncate text-xl sm:text-4xl">
                 {name ?? <span aria-hidden className="inline-block h-[0.8em] w-40 animate-pulse rounded-lg bg-btn align-middle sm:w-56" />}
               </h1>
-              {page?.hall_rank && page.hall_rank <= HALL_TITLE && !viewing && userId && (
-                <Link to={`/rankings?me=${userId}`} className="chip bg-acc/15 text-acc transition-colors hover:bg-acc/25">
-                  {t("hallPlace", { place: f.whole(page.hall_rank) })}
+              {title && !viewing && userId && (
+                <Link to={linkTo({ top: title.top, me: String(userId) })} className="chip bg-acc/15 text-acc transition-colors hover:bg-acc/25">
+                  {t("hallTitle", { place: f.whole(title.place), top: t(`hallTop.${title.top}`) })}
                 </Link>
               )}
             </div>

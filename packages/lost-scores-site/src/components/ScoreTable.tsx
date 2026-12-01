@@ -73,8 +73,9 @@ function PlayerCell({ row }: { row: PlayRow }) {
   );
 }
 
-function rowKey(row: LostScore | PotentialRow | PlayRow, index: number): string {
-  return row.score_time ? `${row.beatmap_id ?? "map"}-${row.score_time}-${row.pp}` : `${row.beatmap_id ?? "map"}-${index}`;
+export function rowKey(row: LostScore | PotentialRow | PlayRow, index: number): string {
+  const whose = "user_id" in row ? `${row.user_id}-` : "";
+  return row.score_time ? `${whose}${row.beatmap_id ?? "map"}-${row.score_time}-${row.pp}` : `${whose}${row.beatmap_id ?? "map"}-${index}`;
 }
 
 function Row({

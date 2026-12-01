@@ -258,7 +258,6 @@
     "versionLine": "Version <v>{{version}}</v>, released {{day}}"
   },
   "hall": {
-    "subtitle": "Players who lost the most pp to osu!'s old score rule",
     "tabsLabel": "Hall of Copium",
     "players": "Players",
     "plays": "Plays",
@@ -272,14 +271,10 @@
     "empty": "Scan your replays in the program to be the first.",
     "get": "Get osu! Scans",
     "player": "Player",
-    "lost": "Lost pp",
     "profilePp": "Profile pp",
     "lostPlays": "On ranked maps",
     "check": "Check",
-    "playsIntro": "Single plays that lost the most pp: what the play was worth against the play osu! kept on the same map. Five plays per player at most, from verified scans.",
-    "allPlays": "All",
     "withReplay": "With replay",
-    "replayLabel": "Only plays with a shared replay",
     "noPlaysTitle": "No plays yet",
     "noPlays": "Plays appear here once a published scan passes the osu! check.",
     "noReplays": "Nobody has shared a replay of a lost play yet.",
@@ -287,10 +282,45 @@
     "next": "Next page",
     "pageOf": "Page {{page}}",
     "known": "Well-known",
-    "knownIntro": "Players from the global top 50 and a few legends, once they publish a scan.",
     "noKnownTitle": "No well-known players yet",
     "noKnown": "As soon as a top-50 player or a legend publishes a scan, they appear here.",
-    "lostCaption": "lost pp"
+    "subtitle": "The leaderboard of pp peppy took",
+    "tops": {
+      "reworks": "Reworks",
+      "loved": "Loved",
+      "unranked": "Unranked",
+      "lost": "Lost"
+    },
+    "column": {
+      "reworks": "Reworks",
+      "loved": "Loved pp",
+      "unranked": "Unranked pp",
+      "lost": "Lost pp"
+    },
+    "about": {
+      "reworks": "What all the reworks together did to a player's pp. Players with missing replays are not here.",
+      "loved": "How much pp a profile would gain if Loved maps gave it. A player's own maps don't count.",
+      "unranked": "How much pp a profile would gain if unranked maps gave it. A player's own maps don't count.",
+      "lost": "How much pp a profile would gain if its lost plays counted."
+    },
+    "aboutPlays": {
+      "loved": "The plays on Loved maps worth the most pp. Five per player at most.",
+      "unranked": "The plays on unranked maps worth the most pp. Five per player at most.",
+      "lost": "Single plays that lost the most pp: what the play was worth against the play osu! kept on the same map. Five per player at most, from verified scans."
+    },
+    "aboutKnown": "Players from the global top 50 and a few legends, once they publish a scan.",
+    "soon": "soon",
+    "soonTitle": "Soon",
+    "soonAbout": {
+      "loved": "How much pp profiles would gain if Loved maps gave it. This top opens together with Unranked PP in the program.",
+      "unranked": "How much pp profiles would gain if unranked maps gave it. This top opens together with Unranked PP in the program."
+    },
+    "order": "Order of the players",
+    "mostLost": "Most lost",
+    "mostGained": "Most gained",
+    "what": "What to rank",
+    "filters": "Filters",
+    "rough": "Some of these reworks are estimates"
   },
   "profile": {
     "profilePp": "Profile pp",
@@ -320,7 +350,6 @@
     "noScanTitle": "No published scan yet",
     "noScan": "If this is you, log in to see the scans the program saved.",
     "logIn": "Log in",
-    "hallPlace": "#{{place}} in Hall of Copium",
     "sortLabel": "Order of the lost plays",
     "byPp": "Highest pp",
     "byGap": "Most pp lost",
@@ -470,6 +499,13 @@
       "reworks": "reworks",
       "unranked": "unranked",
       "lost": "lost"
+    },
+    "hallTitle": "Hall of Copium: #{{place}} in {{top}}",
+    "hallTop": {
+      "reworks": "Reworks",
+      "loved": "Loved",
+      "unranked": "Unranked",
+      "lost": "Lost"
     }
   },
   "progress": {

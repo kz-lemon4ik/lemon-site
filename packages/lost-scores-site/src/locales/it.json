@@ -229,7 +229,6 @@
     "next": "Accedi con osu! nel programma e accetta i termini: da quel momento ogni nuova scansione va da sola nel tuo profilo e nella Hall of Copium, con le sue immagini e i replay dei play persi della tua Potential Top."
   },
   "hall": {
-    "subtitle": "I giocatori a cui la vecchia regola di osu! sui punteggi ha tolto più pp",
     "tabsLabel": "Hall of Copium",
     "players": "Giocatori",
     "plays": "Play",
@@ -242,14 +241,10 @@
     "emptyTitle": "Qui non c'è ancora nessuno",
     "get": "Scarica osu! Scans",
     "player": "Giocatore",
-    "lost": "pp persi",
     "profilePp": "pp del profilo",
     "lostPlays": "Su mappe classificate",
     "check": "Verifica",
-    "playsIntro": "I singoli play che hanno perso più pp: quanto valeva il play rispetto a quello che osu! ha tenuto sulla stessa mappa. Al massimo cinque per giocatore, solo da scansioni verificate.",
-    "allPlays": "Tutti",
     "withReplay": "Con replay",
-    "replayLabel": "Solo i play con un replay condiviso",
     "noPlaysTitle": "Ancora nessun play",
     "noPlays": "I play compaiono qui quando le scansioni pubblicate superano il confronto con osu!.",
     "noReplays": "Nessuno ha ancora condiviso il replay di un play perso.",
@@ -257,11 +252,46 @@
     "next": "Pagina successiva",
     "pageOf": "Pagina {{page}}",
     "known": "Famosi",
-    "knownIntro": "Giocatori della top 50 mondiale e alcune leggende, quando pubblicano una scansione.",
     "noKnownTitle": "Ancora nessun giocatore famoso",
     "noKnown": "Appena un giocatore della top 50 o una leggenda pubblica una scansione, compare qui.",
     "empty": "Scansiona i tuoi replay nel programma e apri tu la classifica.",
-    "lostCaption": "pp persi"
+    "subtitle": "La classifica dei pp che peppy si è preso",
+    "tops": {
+      "reworks": "Rework",
+      "loved": "Loved",
+      "unranked": "Unranked",
+      "lost": "Persi"
+    },
+    "column": {
+      "reworks": "Rework",
+      "loved": "pp Loved",
+      "unranked": "pp unranked",
+      "lost": "pp persi"
+    },
+    "about": {
+      "reworks": "Cosa hanno fatto tutti i rework insieme ai pp di un giocatore. Chi non ha tutti i replay qui non c'è.",
+      "loved": "Quanti pp guadagnerebbe un profilo se le mappe Loved ne dessero. Le proprie mappe non contano.",
+      "unranked": "Quanti pp guadagnerebbe un profilo se le mappe unranked ne dessero. Le proprie mappe non contano.",
+      "lost": "Quanti pp guadagnerebbe un profilo se i suoi play persi contassero."
+    },
+    "aboutPlays": {
+      "loved": "I play su mappe Loved che valgono più pp. Al massimo cinque per giocatore.",
+      "unranked": "I play su mappe unranked che valgono più pp. Al massimo cinque per giocatore.",
+      "lost": "I singoli play che hanno perso più pp: quanto valeva il play rispetto a quello che osu! ha tenuto sulla stessa mappa. Al massimo cinque per giocatore, solo da scansioni verificate."
+    },
+    "aboutKnown": "Giocatori della top 50 mondiale e alcune leggende, quando pubblicano una scansione.",
+    "soon": "presto",
+    "soonTitle": "Presto",
+    "soonAbout": {
+      "loved": "Quanti pp guadagnerebbero i profili se le mappe Loved ne dessero. Questa classifica apre insieme a Unranked PP nel programma.",
+      "unranked": "Quanti pp guadagnerebbero i profili se le mappe unranked ne dessero. Questa classifica apre insieme a Unranked PP nel programma."
+    },
+    "order": "Ordine dei giocatori",
+    "mostLost": "Più persi",
+    "mostGained": "Più guadagnati",
+    "what": "Cosa mostrare",
+    "filters": "Filtri",
+    "rough": "Alcuni di questi rework sono stimati"
   },
   "profile": {
     "profilePp": "pp del profilo",
@@ -291,7 +321,6 @@
     "noScanTitle": "Ancora nessuna scansione pubblicata",
     "noScan": "Se sei tu, accedi per vedere le scansioni salvate dal programma.",
     "logIn": "Accedi",
-    "hallPlace": "#{{place}} nella Hall of Copium",
     "sortLabel": "Ordine dei play persi",
     "byPp": "pp più alti",
     "byGap": "Più pp persi",
@@ -441,6 +470,13 @@
       "reworks": "rework",
       "unranked": "unranked",
       "lost": "persi"
+    },
+    "hallTitle": "Hall of Copium: #{{place}} in {{top}}",
+    "hallTop": {
+      "reworks": "Rework",
+      "loved": "Loved",
+      "unranked": "Unranked",
+      "lost": "Persi"
     }
   },
   "progress": {

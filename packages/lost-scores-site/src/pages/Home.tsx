@@ -83,7 +83,7 @@ function useBanner(): Banner {
           }
         }
       }
-      const hall = await api.rankings(0, HALL_PICK, controller.signal);
+      const hall = await api.rankings({ top: "lost", gained: false }, 0, HALL_PICK, controller.signal);
       const others = hall.rows.map((row) => row.user_id).filter((id) => id !== AUTHOR.id);
       const pool = others.length > 0 ? others : [AUTHOR.id];
       return one(pool[Math.floor(Math.random() * pool.length)]);

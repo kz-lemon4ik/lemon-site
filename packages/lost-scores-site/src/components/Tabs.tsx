@@ -5,6 +5,7 @@ import { useSlider } from "@/lib/slider";
 interface Tab<T extends string> {
   id: T;
   label: string;
+  note?: string;
 }
 
 interface Props<T extends string> {
@@ -37,6 +38,12 @@ export default function Tabs<T extends string>({ tabs, active, onChange, label }
             className={`whitespace-nowrap py-3 font-medium transition-colors ${tab.id === active ? "text-lbl" : "text-muted hover:text-lbl"}`}
           >
             {tab.label}
+            {tab.note && (
+              <>
+                {" "}
+                <span className="ml-0.5 text-xs font-normal text-meta">{tab.note}</span>
+              </>
+            )}
           </button>
         ))}
         <Slider bar={bar} />
