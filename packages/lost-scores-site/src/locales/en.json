@@ -249,7 +249,7 @@
     "notYet": "Not available yet",
     "needTitle": "What you need",
     "need": [
-      "osu!stable with your replays. The program reads the osu! folder and never changes or deletes what is there. Lazer support is next.",
+      "osu!stable with your replays. The program reads the osu! folder and never changes or deletes what is there.",
       "Your osu! account to log in, or the keys of your own osu! OAuth application."
     ],
     "firstTitle": "First launch",

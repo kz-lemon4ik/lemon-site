@@ -220,7 +220,7 @@
     "notYet": "Non ancora disponibile",
     "needTitle": "Cosa serve",
     "need": [
-      "osu!stable con i tuoi replay. Il programma legge la cartella di osu! e non modifica né cancella mai quello che c'è dentro. Il supporto per lazer è il prossimo passo.",
+      "osu!stable con i tuoi replay. Il programma legge la cartella di osu! e non modifica né cancella mai quello che c'è dentro.",
       "Il tuo account osu! per accedere, oppure le chiavi di una tua applicazione OAuth di osu!."
     ],
     "firstTitle": "Primo avvio",

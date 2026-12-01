@@ -51,3 +51,18 @@ for (const name of ["ru", "it", "kk"]) {
     );
   });
 }
+
+test("in Russian a play is a скор, and only the game itself is an игра", () => {
+  const game = new Set(["faq.items.safe", "faq.items.replay"]);
+  const items = read("ru").faq.items;
+  const wrong = [...flat({ ...read("ru"), faq: { ...read("ru").faq, items: Object.fromEntries(items.map((item) => [item.id, item.answer.join(" ")])) } })]
+    .filter(([key]) => !/^(admin|privacy|terms)\./.test(key) && !game.has(key))
+    .filter(([, text]) => /(^|[^а-яё])игр(а|ы|у|е|ой|ам|ами|ах)?($|[^а-яё])/i.test(text));
+  assert.deepEqual(wrong.map(([key, text]) => `${key}: ${text}`), []);
+});
+
+test("the way to the first scan promises nothing that is not there", () => {
+  for (const name of ["en", "ru", "it", "kk"]) {
+    assert.doesNotMatch(read(name).download.need.join(" "), /lazer/i, name);
+  }
+});
