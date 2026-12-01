@@ -33,7 +33,7 @@ export default function ModeSwitch<T extends string>({ value, options, onChange,
       {options.map((option) => (
         <span
           key={option.id}
-          className={`relative flex items-center justify-center gap-1.5 whitespace-nowrap px-3 font-medium transition-colors ${
+          className={`relative flex items-center justify-center gap-1.5 whitespace-nowrap px-3 font-medium transition-colors max-[400px]:px-2 max-[400px]:text-[13px] max-[340px]:px-1.5 max-[340px]:text-xs ${
             option.id === value ? "text-lbl" : "text-muted group-hover:text-lbl"
           }`}
         >

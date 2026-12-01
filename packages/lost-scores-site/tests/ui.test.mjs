@@ -691,3 +691,31 @@ export const html = page(<Reworks history={shownHistory(${JSON.stringify({ ...sc
   assert.match(gained, /1 helped, 0 hurt/);
   assert.doesNotMatch(gained, /worst/);
 });
+
+test("the place in the Hall breaks into lines in the profile instead of leaving the screen", async () => {
+  const html = await render(`${providers}
+import { HallTitle } from "@/pages/Profile";
+export const html = page(<HallTitle title={{ top: "reworks", place: 1234 }} me="7" />);`);
+  assert.equal(textOf(html).trim(), "Hall of Copium: #1,234 in Reworks");
+  assert.match(html, /^<a[^>]*href="\/rankings\?me=7"/);
+  const look = html.match(/class="([^"]*)"/)[1].split(" ");
+  assert.ok(look.includes("max-w-full"), look.join(" "));
+  assert.ok(look.includes("whitespace-normal"), look.join(" "));
+});
+
+test("switches get smaller on narrow screens, both kinds the same way", async () => {
+  const html = await render(`${providers}
+import ModeSwitch from "@/components/ModeSwitch";
+import Modes from "@/components/Modes";
+const options = [{ id: "a", label: "First" }, { id: "b", label: "Second" }];
+export const html = [
+  page(<ModeSwitch value="a" options={options} onChange={() => undefined} label="Which" />),
+  page(<Modes value="a" options={options} onChange={() => undefined} label="Which" />),
+].join("|||");`);
+  for (const part of html.split("|||")) {
+    const look = part.match(/class="([^"]*)"[^>]*>First</)[1].split(" ");
+    for (const name of ["max-[400px]:px-2", "max-[400px]:text-[13px]", "max-[340px]:px-1.5", "max-[340px]:text-xs"]) {
+      assert.ok(look.includes(name), `${name} is not in ${look.join(" ")}`);
+    }
+  }
+});

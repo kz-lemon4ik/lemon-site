@@ -24,7 +24,7 @@ import { asLost } from "@/lib/combined";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import { useFormat } from "@/lib/format";
-import { bestPlace, linkTo } from "@/lib/hall";
+import { bestPlace, linkTo, type Placed } from "@/lib/hall";
 import { shownHistory, summaryOf } from "@/lib/milestones";
 import { useSection, type Words } from "@/lib/i18n";
 import { track } from "@/lib/progress";
@@ -56,6 +56,16 @@ function statusesOf(picked: string): LostStatus[] {
 
 function isOwner(me: Me | null, id: string): me is Me {
   return me !== null && (String(me.id) === id || me.username.toLowerCase() === id.toLowerCase());
+}
+
+export function HallTitle({ title, me }: { title: Placed; me: string }) {
+  const t = useSection("profile");
+  const f = useFormat();
+  return (
+    <Link to={linkTo({ top: title.top, me })} className="chip max-w-full whitespace-normal rounded-xl bg-acc/15 text-acc transition-colors hover:bg-acc/25">
+      {t("hallTitle", { place: f.whole(title.place), top: t(`hallTop.${title.top}`) })}
+    </Link>
+  );
 }
 
 export function Summary({ page }: { page: Pick<ScanPage, "summary_stats" | "history" | "coverage"> }) {
@@ -470,9 +480,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
                 {name ?? <span aria-hidden className="inline-block h-[0.8em] w-40 animate-pulse rounded-lg bg-btn align-middle sm:w-56" />}
               </h1>
               {title && !viewing && userId && (
-                <Link to={linkTo({ top: title.top, me: String(userId) })} className="chip bg-acc/15 text-acc transition-colors hover:bg-acc/25">
-                  {t("hallTitle", { place: f.whole(title.place), top: t(`hallTop.${title.top}`) })}
-                </Link>
+                <HallTitle title={title} me={String(userId)} />
               )}
             </div>
             {page?.metadata.analysis_timestamp && <p className="mt-1 text-xs text-meta">{t("scannedOn", { date: f.day(page.metadata.analysis_timestamp) })}</p>}

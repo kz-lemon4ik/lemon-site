@@ -15,7 +15,7 @@ export default function Modes<T extends string>({ value, options, onChange, labe
           type="button"
           aria-pressed={option.id === value}
           onClick={() => onChange(option.id)}
-          className={`relative whitespace-nowrap rounded-lg px-3 py-1 font-medium transition-colors max-[400px]:px-2 max-[400px]:text-[13px] ${option.id === value ? "text-lbl" : "text-muted hover:text-lbl"}`}
+          className={`relative whitespace-nowrap rounded-lg px-3 py-1 font-medium transition-colors max-[400px]:px-2 max-[400px]:text-[13px] max-[340px]:px-1.5 max-[340px]:text-xs ${option.id === value ? "text-lbl" : "text-muted hover:text-lbl"}`}
         >
           {option.label}
         </button>
