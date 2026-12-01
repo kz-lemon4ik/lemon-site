@@ -43,6 +43,7 @@ import {
   type MilestoneCard,
   type MilestoneLane,
   type Ring,
+  type Taken,
   type Sheet,
   type StarSources,
 } from "@/lib/milestones";
@@ -232,7 +233,8 @@ function Chart({
   const y = (pp: number) => PAD.top + (1 - pp / high) * (height - PAD.top - PAD.bottom);
   const curve = curveThrough(points.map((point) => [x(point.time), y(point.kept)]));
   const at = (time: number): [number, number] => [x(time), curve.yAt(x(time))];
-  const taken = { above: [], below: [], left: [] };
+  const dots = [...reached, ...back].map((play) => at(play.time));
+  const taken: Taken = { above: [], below: [], boxes: [], dots, line: curve.yAt, end: width };
   const floor = height - PAD.bottom;
   const plays = playsArea(months, start, end, x, y);
   const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
@@ -248,6 +250,8 @@ function Chart({
   const label = (mark: Mark, half: number, above: number, below: number) =>
     mark.side === "left"
       ? { x: mark.x - 8, y: mark.y + 4, textAnchor: "end" as const }
+      : mark.side === "right"
+      ? { x: mark.x + 8, y: mark.y + 4, textAnchor: "start" as const }
       : {
           x: inside(mark.x, half, width),
           y: mark.side === "below" ? mark.y + below : mark.y - above,

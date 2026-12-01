@@ -597,3 +597,25 @@ export const html = [
   assert.match(textOf(milestones), /playing since \d+ peak pp [≈\d,]+ pp earned ≈9,079 pp from reworks ≈−600 pp now 8,479/);
   assert.match(milestones, /title="What your plays brought/);
 });
+
+test("tabs that do not fit scroll without a bar and say there is more", async () => {
+  const html = await render(`${providers}
+import Tabs from "@/components/Tabs";
+const tabs = ["Milestones", "Unranked PP", "Lost scores", "Scans"].map((label) => ({ id: label, label }));
+export const html = page(<Tabs tabs={tabs} active="Scans" onChange={() => undefined} label="Parts" />);`);
+  const list = html.match(/<div[^>]*role="tablist"[^>]*>/)[0];
+  assert.match(list, /overflow-x-auto/);
+  assert.match(list, /scrollbar-none/);
+  assert.match(html, /data-more="(start|end|both|none)"/);
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 4);
+});
+
+test("what hides at the sides of the tabs is told by how far they are scrolled", async () => {
+  const { moreAside } = await import("../src/lib/more.ts");
+  assert.equal(moreAside(0, 300, 300), "none");
+  assert.equal(moreAside(0, 300, 301), "none");
+  assert.equal(moreAside(0, 280, 354), "end");
+  assert.equal(moreAside(30, 280, 354), "both");
+  assert.equal(moreAside(74, 280, 354), "start");
+  assert.equal(moreAside(73.4, 280, 354), "start");
+});

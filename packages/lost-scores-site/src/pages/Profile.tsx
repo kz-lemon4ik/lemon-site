@@ -454,16 +454,16 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     <PageShell>
       <Cover tall />
       <Sheet>
-        <div className="relative z-10 flex flex-wrap items-end gap-x-5 gap-y-2 pt-1">
-          <div className="-mt-[64px] shrink-0 sm:-mt-[84px]">
+        <div className="relative z-10 flex flex-wrap items-end gap-x-3 gap-y-2 pt-1 sm:gap-x-5">
+          <div className="-mt-[54px] shrink-0 sm:-mt-[84px]">
             <span className="sm:hidden">
-              <Avatar id={userId} name={name ?? ""} size={96} square className="border-4 border-card" />
+              <Avatar id={userId} name={name ?? ""} size={80} square className="border-4 border-card" />
             </span>
             <span className="hidden sm:block">
               <Avatar id={userId} name={name ?? ""} size={124} square className="border-4 border-card" />
             </span>
           </div>
-          <div className="min-w-0 flex-1 pb-1.5 pr-12">
+          <div className="min-w-0 flex-1 pb-1.5 pr-10 sm:pr-12">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1 title={name ?? undefined} className="truncate text-xl sm:text-4xl">
                 {name ?? <span aria-hidden className="inline-block h-[0.8em] w-40 animate-pulse rounded-lg bg-btn align-middle sm:w-56" />}

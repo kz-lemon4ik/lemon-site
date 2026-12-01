@@ -281,3 +281,25 @@
   animation-duration: 0s !important;
   scroll-behavior: auto !important;
 }
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fade-aside[data-more="end"] {
+    mask-image: linear-gradient(to left, transparent, black 40px);
+  }
+
+  .fade-aside[data-more="start"] {
+    mask-image: linear-gradient(to right, transparent, black 40px);
+  }
+
+  .fade-aside[data-more="both"] {
+    mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
+  }
+}

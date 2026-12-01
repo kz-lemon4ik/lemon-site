@@ -20,13 +20,16 @@ export interface Mark {
   time: number;
   milestone: number;
   label: string;
-  side: "above" | "below" | "left";
+  side: "above" | "below" | "left" | "right";
 }
 
 export interface Taken {
   above: [number, number][];
   below: [number, number][];
-  left: [number, number][];
+  boxes: Box[];
+  dots: [number, number][];
+  line: (x: number) => number;
+  end: number;
 }
 
 const LABEL_GAP = 6;
@@ -311,6 +314,38 @@ export interface Reached {
   milestone: number;
 }
 
+type Box = [left: number, top: number, right: number, bottom: number];
+
+const LINE_STEP = 2;
+const LINE_ROOM = 3;
+
+const LABEL_HEIGHT = 11;
+const DOT_ROOM = 8;
+
+function labelBox(center: number, top: number, width: number): Box {
+  return [center - width / 2, top, center + width / 2, top + LABEL_HEIGHT];
+}
+
+function overlap(a: Box, b: Box): boolean {
+  return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+}
+
+function crossed([left, top, right, bottom]: Box, line: (x: number) => number): boolean {
+  for (let x = left - LINE_ROOM; x <= right + LINE_ROOM; x += LINE_STEP) {
+    const y = line(x);
+    if (y > top - LINE_ROOM && y < bottom + LINE_ROOM) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function clear(box: Box, taken: Taken): boolean {
+  const dots = taken.dots.map(([x, y]): Box => [x - DOT_ROOM, y - DOT_ROOM, x + DOT_ROOM, y + DOT_ROOM]);
+  const boxes = taken.boxes.map(([left, top, right, bottom]): Box => [left - LINE_ROOM, top - LINE_ROOM, right + LINE_ROOM, bottom + LINE_ROOM]);
+  return [...boxes, ...dots].every((other) => !overlap(box, other));
+}
+
 export function marksOf(
   plays: Reached[],
   name: (milestone: number) => string,
@@ -336,19 +371,21 @@ export function marksOf(
     const width = letter * text.length;
     const fits = (side: [number, number][]) =>
       side.every(([other, size]) => Math.abs(other - x) >= (size + width) / 2 + LABEL_GAP);
-    const aside = x - LABEL_ASIDE - width / 2;
-    const fitsAside = taken.left.every(
-      ([other, size]) => Math.abs(other - aside) >= (size + width) / 2 + LABEL_GAP
-    );
-    if (fits(taken.above)) {
-      taken.above.push([x, width]);
-      marks.push({ ...mark, label: text, side: "above" });
-    } else if (y + LABEL_UNDER <= floor && fits(taken.below)) {
-      taken.below.push([x, width]);
-      marks.push({ ...mark, label: text, side: "below" });
-    } else if (x - LABEL_ASIDE - width >= start && fitsAside) {
-      taken.left.push([aside, width]);
-      marks.push({ ...mark, label: text, side: "left" });
+    const aside = LABEL_ASIDE + width / 2;
+    const places: { side: Mark["side"]; box: Box; room: boolean }[] = [
+      { side: "above", box: labelBox(x, y - 22, width), room: fits(taken.above) },
+      { side: "below", box: labelBox(x, y + 12, width), room: y + LABEL_UNDER <= floor && fits(taken.below) },
+      { side: "left", box: labelBox(x - aside, y - 6, width), room: x - LABEL_ASIDE - width >= start },
+      { side: "right", box: labelBox(x + aside, y - 6, width), room: x + LABEL_ASIDE + width <= taken.end },
+    ];
+    const free = places.filter(({ box, room }) => room && clear(box, taken));
+    const place = free.find(({ box }) => !crossed(box, taken.line)) ?? free[0];
+    if (place) {
+      taken.boxes.push(place.box);
+      if (place.side === "above" || place.side === "below") {
+        taken[place.side].push([x, width]);
+      }
+      marks.push({ ...mark, label: text, side: place.side });
     } else {
       marks.push({ ...mark, label: "", side: "above" });
     }

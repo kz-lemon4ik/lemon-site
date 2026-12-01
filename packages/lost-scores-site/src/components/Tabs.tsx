@@ -1,4 +1,5 @@
 import Slider from "@/components/Slider";
+import { useMore } from "@/lib/more";
 import { useSlider } from "@/lib/slider";
 
 interface Tab<T extends string> {
@@ -14,22 +15,32 @@ interface Props<T extends string> {
 }
 
 export default function Tabs<T extends string>({ tabs, active, onChange, label }: Props<T>) {
-  const { box, bar } = useSlider<HTMLDivElement>(`${active}|${tabs.map((tab) => tab.label).join("|")}`);
+  const key = `${active}|${tabs.map((tab) => tab.label).join("|")}`;
+  const { box, bar } = useSlider<HTMLDivElement>(key);
+  const more = useMore(box, key);
   return (
-    <div ref={box} role="tablist" aria-label={label} className="relative flex gap-6 overflow-x-auto border-b border-divider">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={tab.id === active}
-          onClick={() => onChange(tab.id)}
-          className={`whitespace-nowrap py-3 font-medium transition-colors ${tab.id === active ? "text-lbl" : "text-muted hover:text-lbl"}`}
-        >
-          {tab.label}
-        </button>
-      ))}
-      <Slider bar={bar} />
+    <div className="border-b border-divider">
+      <div
+        ref={box}
+        role="tablist"
+        aria-label={label}
+        data-more={more}
+        className="fade-aside scrollbar-none relative flex gap-4 overflow-x-auto text-[15px] sm:gap-6 sm:text-base"
+      >
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={tab.id === active}
+            onClick={() => onChange(tab.id)}
+            className={`whitespace-nowrap py-3 font-medium transition-colors ${tab.id === active ? "text-lbl" : "text-muted hover:text-lbl"}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+        <Slider bar={bar} />
+      </div>
     </div>
   );
 }
