@@ -303,8 +303,8 @@
     "soon": "presto",
     "soonTitle": "Presto",
     "soonAbout": {
-      "loved": "Quanti pp guadagnerebbero i profili se le mappe Loved ne dessero. Questa classifica apre insieme a Unranked PP nel programma.",
-      "unranked": "Quanti pp guadagnerebbero i profili se le mappe unranked ne dessero. Questa classifica apre insieme a Unranked PP nel programma."
+      "loved": "Quanti pp guadagnerebbero i profili se le mappe Loved ne dessero. Questa classifica si apre insieme a Unranked PP nel programma.",
+      "unranked": "Quanti pp guadagnerebbero i profili se le mappe unranked ne dessero. Questa classifica si apre insieme a Unranked PP nel programma."
     },
     "order": "Ordine dei giocatori",
     "mostLost": "Più persi",
@@ -380,7 +380,7 @@
       "formulaOf": "pp",
       "thatDay": "allora",
       "todayWord": "oggi",
-      "notHeld": "oggi nessun play li vale",
+      "notHeld": "oggi nessun play ci arriva",
       "since": "gioca dal",
       "ppNow": "pp ora",
       "peak": "massimo di pp",
@@ -388,7 +388,7 @@
       "fromReworks": "pp dai rework",
       "deleted": "cancellato da osu!",
       "overweighted": "mappa sovrastimata",
-      "fair": "prima senza sovrastimate",
+      "fair": "primo senza sovrastimate",
       "lovedMap": "mappa Loved",
       "unrankedMap": "mappa Unranked",
       "fromProfile": "dal profilo osu!",
@@ -430,8 +430,8 @@
       "stars": {
         "lanes": "Traguardi per difficoltà in stelle",
         "strict": "Senza EZ, HT e SO",
-        "withLoved": "Con le Loved",
-        "withUnranked": "Con le Unranked",
+        "withLoved": "Con Loved",
+        "withUnranked": "Con Unranked",
         "kinds": {
           "pass": "Pass",
           "full_combo": "Full combo",
@@ -453,7 +453,7 @@
       "beforePlays": "Prima del primo play.",
       "approximate": "≈ Questa formula è ricostruita da ciò che se ne sa: il suo codice non è pubblico.",
       "earlierFormula": "Prima del primo play: la variazione è ciò che questa formula fa a questi play rispetto alla formula precedente.",
-      "estimatesLeftOut": "Le formule segnate con ≈ sono stime e non contano.",
+      "estimatesLeftOut": "Le formule segnate con ≈ sono stime e restano escluse.",
       "earlier": "prima: {{day}}",
       "reworksAbout": "Cosa sono i rework?",
       "reworksHint": "Un rework è una modifica della formula dei pp di osu!. Ogni riga mostra come sono cambiati quel giorno i tuoi pp totali e quanto valgono tutti i tuoi play con quella formula.",
@@ -462,7 +462,7 @@
     "unranked": {
       "tab": "Unranked PP",
       "about": "Cos'è Unranked PP?",
-      "hint": "Il tuo play migliore su ogni mappa Loved, unranked e practice, con i pp della formula di oggi. Spunta i tipi che vuoi per vedere la tua top come se osu! li contasse."
+      "hint": "Il tuo play migliore su ogni mappa Loved, unranked e practice, con i suoi pp secondo la formula di oggi. Spunta i tipi che vuoi per vedere la tua top come se osu! li contasse."
     },
     "tool": {
       "lostTab": "Punteggi persi",
@@ -481,7 +481,7 @@
       "practiceAbout": "Cosa sono i play practice?",
       "practiceHint": "Play su mappe che non sono su osu!, per esempio un pezzo di mappa salvato come difficoltà a sé.",
       "topAbout": "Cos'è la Potential Top?",
-      "lostTopHint": "La tua top 200 come se i punteggi persi contassero. Come su osu!, ogni punteggio successivo pesa il 5% in meno.",
+      "lostTopHint": "La tua top 200 come se i play persi contassero. Come su osu!, ogni play successivo pesa il 5% in meno.",
       "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
     },
     "summary": {
