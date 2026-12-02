@@ -28,15 +28,15 @@
     "logInOsu": "Log in with osu!",
     "logOut": "Log out",
     "profile": "Your profile",
+    "myPictures": "Your pictures",
+    "myPlace": "Your place in the Hall",
     "accountOf": "Account menu of {{name}}",
     "language": "Language",
-    "settings": "Settings",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mainNav": "Main",
     "admin": "Admin",
-    "flaggedWaiting": "{{count}} flagged scans wait for you",
-    "back": "Back"
+    "flaggedWaiting": "{{count}} flagged scans wait for you"
   },
   "footer": {
     "privacy": "Privacy",
@@ -49,9 +49,6 @@
     "credits": "Lemon emoji and flags by Twemoji, CC BY 4.0 · Fonts Fredoka and Nunito, SIL OFL 1.1 · Grade and mod icons from osu-web, AGPL-3.0 · Linux icon from Material Design Icons, Apache 2.0 · Weight icon from Font Awesome Free, CC BY 4.0 · Avatars from osu!"
   },
   "settings": {
-    "theme": "Theme",
-    "dark": "Dark",
-    "light": "Light",
     "lightTheme": "Light theme",
     "animations": "Animations",
     "animationsHint": "Background motion and transitions"

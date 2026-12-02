@@ -40,15 +40,15 @@
     "logInOsu": "osu! арқылы кіру",
     "logOut": "Шығу",
     "profile": "Профиліңіз",
+    "myPictures": "Суреттеріңіз",
+    "myPlace": "Hall of Copium-дағы орныңыз",
     "accountOf": "{{name}} аккаунтының мәзірі",
     "language": "Тіл",
-    "settings": "Баптаулар",
     "openMenu": "Мәзірді ашу",
     "closeMenu": "Мәзірді жабу",
     "mainNav": "Негізгі мәзір",
     "admin": "Әкімші",
-    "flaggedWaiting": "Шешім күтуде: {{count}}",
-    "back": "Артқа"
+    "flaggedWaiting": "Шешім күтуде: {{count}}"
   },
   "footer": {
     "privacy": "Құпиялылық",
@@ -61,9 +61,6 @@
     "credits": "Лимон эмодзиі мен жалаулар: Twemoji, CC BY 4.0 · Fredoka және Nunito қаріптері, SIL OFL 1.1 · Бағалар мен модтардың белгішелері: osu-web, AGPL-3.0 · Linux белгішесі: Material Design Icons, Apache 2.0 · Гір белгішесі: Font Awesome Free, CC BY 4.0 · Аватарлар: osu!"
   },
   "settings": {
-    "theme": "Тақырып",
-    "dark": "Қара",
-    "light": "Ақ",
     "lightTheme": "Ақ тақырып",
     "animations": "Анимациялар",
     "animationsHint": "Фон қозғалысы мен ауысулар"

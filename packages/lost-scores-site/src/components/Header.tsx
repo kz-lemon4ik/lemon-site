@@ -1,20 +1,22 @@
-import { ChevronLeft, ChevronRight, Globe, LogOut, Menu, Moon, Shield, SlidersHorizontal, Sun, User, X, type LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Globe, Image, LogOut, Menu, Moon, Shield, Sparkles, Sun, Trophy, User, X, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import Avatar from "@/components/Avatar";
 import Brand from "@/components/Brand";
 import Consent from "@/components/Consent";
 import Flag from "@/components/Flag";
-import Settings from "@/components/Settings";
 import Slider from "@/components/Slider";
+import Switch from "@/components/Switch";
 import { LOGIN_URL, admin, type Me } from "@/lib/api";
 import { DISCORD_URL } from "@/lib/author";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import { useDismiss } from "@/lib/dismiss";
 import { flagOf } from "@/lib/flag";
+import { linkTo } from "@/lib/hall";
 import { LANGS, useLang, useSection, type Words } from "@/lib/i18n";
+import { useMotion } from "@/lib/motion";
 import { useScrolled } from "@/lib/scroll";
 import { useSlider } from "@/lib/slider";
 import { useTheme } from "@/lib/theme";
@@ -96,14 +98,33 @@ function ProfileBlock({ me, close, t }: { me: Me | null; close: () => void; t: T
 
 const ITEM = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-lbl transition-colors hover:bg-btn focus-visible:bg-btn focus-visible:outline-none";
 
-function Item({ icon: Icon, label, value, more, onClick }: { icon: LucideIcon; label: string; value?: ReactNode; more?: boolean; onClick: () => void }) {
+function Item({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className={ITEM}>
       <Icon aria-hidden size={16} className="text-muted" />
       <span className="flex-1">{label}</span>
-      {value}
-      {more && <ChevronRight aria-hidden size={15} className="text-meta" />}
     </button>
+  );
+}
+
+function ItemLink({ icon: Icon, label, to, close }: { icon: LucideIcon; label: string; to: string; close: () => void }) {
+  return (
+    <Link to={to} onClick={close} className={ITEM}>
+      <Icon aria-hidden size={16} className="text-muted" />
+      <span className="flex-1">{label}</span>
+    </Link>
+  );
+}
+
+function Animations() {
+  const t = useSection("settings");
+  const { enabled, toggle } = useMotion();
+  return (
+    <div className={`${ITEM} hover:bg-transparent`}>
+      <Sparkles aria-hidden size={16} className="text-muted" />
+      <span className="flex-1">{t("animations")}</span>
+      <Switch checked={enabled} onChange={toggle} label={t("animations")} />
+    </div>
   );
 }
 
@@ -163,39 +184,14 @@ function ThemeButton() {
   );
 }
 
-function MenuItems({ me, flagged, close, t }: { me: Me | null; flagged: number | null; close: () => void; t: Text }) {
-  const [view, setView] = useState<"main" | "language" | "settings">("main");
-  const { language } = useLang();
+export function MenuItems({ me, flagged, close, t }: { me: Me | null; flagged: number | null; close: () => void; t: Text }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const back = (
-    <button type="button" onClick={() => setView("main")} className={`${ITEM} text-muted`}>
-      <ChevronLeft aria-hidden size={16} />
-      {t("back")}
-    </button>
-  );
-  if (view === "language") {
-    return (
-      <div className="p-1">
-        {back}
-        <Languages picked={() => setView("main")} />
-      </div>
-    );
-  }
-  if (view === "settings") {
-    return (
-      <div className="p-1">
-        {back}
-        <div className="px-3 text-sm">
-          <Settings />
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="p-1">
-      <Item icon={Globe} label={t("language")} value={<span className="text-meta">{language.name}</span>} more onClick={() => setView("language")} />
-      <Item icon={SlidersHorizontal} label={t("settings")} more onClick={() => setView("settings")} />
+      {me && <ItemLink icon={Image} label={t("myPictures")} to={`/pictures/${me.id}`} close={close} />}
+      {me && <ItemLink icon={Trophy} label={t("myPlace")} to={linkTo({ top: "reworks", me: String(me.id) })} close={close} />}
+      <Animations />
       {flagged !== null && (
         <Link to="/admin" onClick={close} className={ITEM}>
           <Shield aria-hidden size={16} className="text-muted" />
@@ -254,7 +250,7 @@ function Account({ large, t }: { large: boolean; t: Text }) {
   );
 }
 
-function MobilePanel({ close, t }: { close: () => void; t: Text }) {
+export function MobilePanel({ close, t }: { close: () => void; t: Text }) {
   const { me } = useAuth();
   const flagged = useFlagged(me, true);
   return (
@@ -275,6 +271,10 @@ function MobilePanel({ close, t }: { close: () => void; t: Text }) {
       </nav>
       <div className="mx-3 border-t border-divider" />
       <div className="px-1 pb-3 pt-1">
+        <a href={DISCORD_URL} target="_blank" rel="noreferrer" onClick={close} className={`${ITEM} min-[380px]:hidden`}>
+          <FaDiscord aria-hidden size={16} className="text-muted" />
+          <span className="flex-1">Discord</span>
+        </a>
         <MenuItems me={me} flagged={flagged} close={close} t={t} />
       </div>
     </div>
@@ -328,16 +328,12 @@ export default function Header() {
             rel="noreferrer"
             aria-label="Discord"
             title="Discord"
-            className={ICON}
+            className={`${ICON} max-[379px]:hidden`}
           >
             <FaDiscord aria-hidden size={22} />
           </a>
-          <span className="hidden lg:block">
-            <LanguageButton t={t} />
-          </span>
-          <span className="hidden lg:block">
-            <ThemeButton />
-          </span>
+          <LanguageButton t={t} />
+          <ThemeButton />
           <span className="hidden lg:block">
             <Account large={!scrolled} t={t} />
           </span>

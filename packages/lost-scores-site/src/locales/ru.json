@@ -28,15 +28,15 @@
     "logInOsu": "Войти через osu!",
     "logOut": "Выйти",
     "profile": "Ваш профиль",
+    "myPictures": "Ваши картинки",
+    "myPlace": "Ваше место в Hall of Copium",
     "accountOf": "Меню аккаунта {{name}}",
     "language": "Язык",
-    "settings": "Настройки",
     "openMenu": "Открыть меню",
     "closeMenu": "Закрыть меню",
     "mainNav": "Основное меню",
     "admin": "Админка",
-    "flaggedWaiting": "Ждут решения: {{count}}",
-    "back": "Назад"
+    "flaggedWaiting": "Ждут решения: {{count}}"
   },
   "footer": {
     "privacy": "Конфиденциальность",
@@ -49,9 +49,6 @@
     "credits": "Эмодзи лимона и флаги: Twemoji, CC BY 4.0 · Шрифты Fredoka и Nunito, SIL OFL 1.1 · Значки оценок и модов: osu-web, AGPL-3.0 · Значок Linux: Material Design Icons, Apache 2.0 · Значок гири: Font Awesome Free, CC BY 4.0 · Аватарки: osu!"
   },
   "settings": {
-    "theme": "Тема",
-    "dark": "Тёмная",
-    "light": "Светлая",
     "lightTheme": "Светлая тема",
     "animations": "Анимации",
     "animationsHint": "Движение фона и переходы"

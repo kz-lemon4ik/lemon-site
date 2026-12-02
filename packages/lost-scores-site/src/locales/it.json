@@ -28,15 +28,15 @@
     "logInOsu": "Accedi con osu!",
     "logOut": "Esci",
     "profile": "Il tuo profilo",
+    "myPictures": "Le tue immagini",
+    "myPlace": "Il tuo posto nella Hall of Copium",
     "accountOf": "Menu dell'account di {{name}}",
     "language": "Lingua",
-    "settings": "Impostazioni",
     "openMenu": "Apri il menu",
     "closeMenu": "Chiudi il menu",
     "mainNav": "Principale",
     "admin": "Amministrazione",
-    "flaggedWaiting": "{{count}} scansioni segnalate aspettano te",
-    "back": "Indietro"
+    "flaggedWaiting": "{{count}} scansioni segnalate aspettano te"
   },
   "footer": {
     "privacy": "Privacy",
@@ -49,9 +49,6 @@
     "credits": "Emoji del limone e bandiere: Twemoji, CC BY 4.0 · Font Fredoka e Nunito, SIL OFL 1.1 · Icone di gradi e mod: osu-web, AGPL-3.0 · Icona di Linux: Material Design Icons, Apache 2.0 · Icona del peso: Font Awesome Free, CC BY 4.0 · Avatar da osu!"
   },
   "settings": {
-    "theme": "Tema",
-    "dark": "Scuro",
-    "light": "Chiaro",
     "lightTheme": "Tema chiaro",
     "animations": "Animazioni",
     "animationsHint": "Movimento dello sfondo e transizioni"

@@ -719,3 +719,49 @@ export const html = [
     }
   }
 });
+
+test("the language and the theme sit in the header on every screen", async () => {
+  const html = await render(`${providers}
+import Header from "@/components/Header";
+export const html = page(<Header />);`);
+  for (const label of ["Language", "Light theme"]) {
+    const at = html.indexOf(`aria-label="${label}"`);
+    assert.ok(at > 0, label);
+    const before = html.slice(Math.max(0, at - 160), at);
+    assert.doesNotMatch(before, /class="hidden lg:block">(?:<div class="relative">)?<button[^>]*$/, label);
+  }
+});
+
+test("the account menu is about the player and holds no language or theme", async () => {
+  const html = await render(`${providers}
+import { MenuItems } from "@/components/Header";
+const me = { id: 7, username: "SamplePlayer" };
+export const html = [
+  page(<MenuItems me={me} flagged={null} close={() => undefined} t={(key) => key} />),
+  page(<MenuItems me={me} flagged={0} close={() => undefined} t={(key) => key} />),
+  page(<MenuItems me={null} flagged={null} close={() => undefined} t={(key) => key} />),
+].join("|||");`);
+  const [player, admin, guest] = html.split("|||");
+  assert.match(player, /<a[^>]*href="\/pictures\/7"[^>]*>[\s\S]*?myPictures/);
+  assert.match(player, /<a[^>]*href="\/rankings\?me=7"[^>]*>[\s\S]*?myPlace/);
+  assert.match(player, /role="switch"[^>]*aria-label="Animations"|aria-label="Animations"[^>]*role="switch"/);
+  assert.match(player, /logOut/);
+  for (const gone of ["language", "settings", "Light theme", ">admin<"]) {
+    assert.ok(!player.includes(gone), gone);
+  }
+  assert.match(admin, /href="\/admin"/);
+  assert.match(guest, /aria-label="Animations"/);
+  assert.doesNotMatch(guest, /myPictures|myPlace|logOut/);
+});
+
+test("on the narrowest phones Discord moves from the header into the menu", async () => {
+  const html = await render(`${providers}
+import Header, { MobilePanel } from "@/components/Header";
+export const html = page(<Header />) + "|||" + page(<MobilePanel close={() => undefined} t={(key) => key} />);`);
+  const [header, panel] = html.split("|||");
+  const link = header.match(/<a[^>]*aria-label="Discord"[^>]*>/)[0];
+  assert.match(link, /max-\[379px\]:hidden/);
+  const inMenu = panel.match(/<a[^>]*href="https:\/\/discord[^"]*"[^>]*>/);
+  assert.ok(inMenu, "the menu has Discord");
+  assert.match(inMenu[0], /min-\[380px\]:hidden/);
+});
