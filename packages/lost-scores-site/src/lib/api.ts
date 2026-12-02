@@ -242,6 +242,7 @@ export type Extra = "loved" | "unranked" | "practice";
 
 export interface ExtraRow extends PotentialRow {
   extra: Extra | null;
+  kept?: ExtraRow | null;
 }
 
 export interface Me {

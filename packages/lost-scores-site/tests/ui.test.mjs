@@ -404,15 +404,42 @@ test("Unranked PP opens on all plays, then the Potential Top, both with their co
   const html = await render(`${providers}
 import UnrankedPp from "@/components/UnrankedPp";
 const online = [{ ...${JSON.stringify(lost("Online"))}, pp: 400, beatmap_id: 9, place: 1, weight: 1, weighted: 400, lost: false }];
-const extras = ${JSON.stringify([extra("Loved", "loved", 500, { beatmap_id: 1, kept_pp: 450, lost: true }), extra("Grave", "unranked", 480, { beatmap_id: 2 }), extra("Train", "practice", 470, { beatmap_id: 3 })])};
+const extras = ${JSON.stringify([extra("Loved", "loved", 500, { beatmap_id: 1, kept_pp: 450, lost: true, kept: extra("Loved kept", "loved", 450, { beatmap_id: 1 }) }), extra("Grave", "unranked", 480, { beatmap_id: 2 }), extra("Train", "practice", 470, { beatmap_id: 3 })])};
 export const html = page(<UnrankedPp extras={extras} online={online} lost={[]} currentPp={500} waiting={null} />);`);
   const text = textOf(html);
   assert.match(text, /All plays · 3 .*Potential Top · 2/);
-  assert.match(text, /Loved · 1 .*Unranked · 1 .*Practice · 1/);
-  assert.match(text, /Loved.*Grave.*Train/);
+  assert.match(text, /Loved · 1 .*Unranked · 1 .*Practice · 1 .*Lost · 1/);
+  assert.match(html, /role="separator"[^>]*>(?:<\/span>)?(?:(?!role="checkbox").)*role="checkbox" aria-checked="false"[^>]*>(?:<span[^>]*>(?:<svg.*?<\/svg>)?<\/span>)?Lost · 1/);
+  assert.match(text, / 1 .*Grave.* 2 .*Train.* 3 .*Loved kept/);
   assert.equal(html.match(/role="checkbox" aria-checked="true"/g)?.length, 3);
   assert.doesNotMatch(text, /Ranked · |Count:|Best/);
-  assert.equal(text.match(/−50\.0 pp/g)?.length, 2);
+  assert.doesNotMatch(text, /−50\.0 pp/);
+});
+
+test("Lost swaps a lost play for the one osu! kept in All plays and in the Potential Top", async () => {
+  const html = await render(`
+import { combined, listedPlays, lostCount, topCounts } from "@/lib/combined";
+const row = (id, pp, extra, more = {}) => ({ beatmap_id: id, pp, accuracy: 98, extra, status: "loved", lost: false, title: "Map " + id, ...more });
+const extras = [row(4, 500, "loved", { lost: true, kept_pp: 260, kept: row(4, 260, "loved", { title: "Kept 4" }) }), row(5, 450, "loved", { lost: true, kept_pp: 100 }), row(6, 300, "unranked"), row(7, 100, "practice")];
+const online = [{ beatmap_id: 1, pp: 400, accuracy: 98, status: "ranked", lost: false, title: "Online 1" }];
+const lost = [{ beatmap_id: 3, pp: 350, accuracy: 98, status: "ranked", lost: true, title: "Lost 3" }];
+const titles = (rows) => rows.map((found) => found.place + " " + found.title);
+const all = new Set(["loved", "unranked", "practice"]);
+export const html = JSON.stringify({
+  off: titles(listedPlays(extras, all)),
+  on: titles(listedPlays(extras, new Set([...all, "lost"]))),
+  count: [lostCount(extras, all), lostCount(extras, new Set(["unranked"]))],
+  topOff: titles(combined(online, lost, extras, new Set(["loved"]), 1000).rows),
+  topOn: titles(combined(online, lost, extras, new Set(["loved", "lost"]), 1000).rows),
+  counts: topCounts(combined(online, lost, extras, new Set(["loved", "lost"]), 1000).rows),
+});`);
+  const found = JSON.parse(html);
+  assert.deepEqual(found.off, ["1 Map 6", "2 Kept 4", "3 Map 7"]);
+  assert.deepEqual(found.on, ["1 Map 4", "2 Map 5", "3 Map 6", "4 Map 7"]);
+  assert.deepEqual(found.count, [2, 0]);
+  assert.deepEqual(found.topOff, ["1 Online 1", "2 Kept 4"]);
+  assert.deepEqual(found.topOn, ["1 Map 4", "2 Map 5", "3 Online 1", "4 Lost 3"]);
+  assert.deepEqual(found.counts, { loved: 2, unranked: 0, practice: 0, lost: 3 });
 });
 
 test("the Potential Top of Unranked PP always counts the profile and starts with Loved only", async () => {
@@ -428,7 +455,7 @@ export const html = page(<TopTool online={online} lost={lostRows} extras={extras
   assert.match(text, /Loved.*Online/);
   assert.doesNotMatch(text, /Grave|Lost one/);
   const labels = [...full.matchAll(/role="checkbox" aria-checked="(true|false)"[^>]*>(?:<span[^>]*>(?:<svg.*?<\/svg>)?<\/span>)?([^<]+)/g)].map((found) => `${found[2]}:${found[1]}`);
-  assert.deepEqual(labels, ["Loved:true", "Unranked:false", "Lost:false"]);
+  assert.deepEqual(labels, ["Loved · 1:true", "Unranked:false", "Lost:false"]);
 });
 
 test("the combined top counts the profile under every choice of ticks", async () => {

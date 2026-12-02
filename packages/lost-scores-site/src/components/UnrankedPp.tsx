@@ -4,12 +4,12 @@ import Modes from "@/components/Modes";
 import ScoreTable from "@/components/ScoreTable";
 import SourceTicks from "@/components/SourceTicks";
 import TopTool from "@/components/TopTool";
-import type { Extra, ExtraRow, PotentialRow } from "@/lib/api";
-import { STARTS_WITH, combined } from "@/lib/combined";
+import type { ExtraRow, PotentialRow } from "@/lib/api";
+import { STARTS_WITH, combined, listedPlays, lostCount, type Source } from "@/lib/combined";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 
-const KINDS: Extra[] = ["loved", "unranked", "practice"];
+const KINDS: Source[] = ["loved", "unranked", "practice"];
 const SHOWN = 100;
 
 export default function UnrankedPp({
@@ -28,15 +28,13 @@ export default function UnrankedPp({
   const t = useSection("profile");
   const f = useFormat();
   const [mode, setMode] = useState<"top" | "plays">("plays");
-  const [kinds, setKinds] = useState<Set<Extra>>(() => new Set(KINDS));
+  const [kinds, setKinds] = useState<Set<Source>>(() => new Set(KINDS));
   const [shown, setShown] = useState(SHOWN);
   const topCount = useMemo(() => (online ? combined(online, lost, extras, new Set(STARTS_WITH), currentPp).rows.length : 0), [online, lost, extras, currentPp]);
-  const present = KINDS.filter((kind) => extras.some((row) => row.extra === kind));
-  const listed = useMemo(
-    () => extras.filter((row) => row.extra !== null && kinds.has(row.extra)).map((row, index) => ({ ...row, place: index + 1, weight: null, weighted: null })),
-    [extras, kinds],
-  );
-  const toggle = (kind: Extra) =>
+  const present: Source[] = [...KINDS.filter((kind) => extras.some((row) => row.extra === kind)), ...(extras.some((row) => row.lost) ? (["lost"] as const) : [])];
+  const listed = useMemo(() => listedPlays(extras, kinds), [extras, kinds]);
+  const count = (id: Source) => (id === "lost" ? lostCount(extras, kinds) : extras.filter((row) => row.extra === id).length);
+  const toggle = (kind: Source) =>
     setKinds((current) => {
       const next = new Set(current);
       if (next.has(kind)) {
@@ -69,7 +67,7 @@ export default function UnrankedPp({
       {mode === "plays" && (
         <div className="space-y-4 pt-4">
           <SourceTicks
-            options={present.map((id) => ({ id, label: `${t(`tool.source.${id}`)} · ${f.whole(extras.filter((row) => row.extra === id).length)}` }))}
+            options={present.map((id) => ({ id, label: `${t(`tool.source.${id}`)} · ${f.whole(count(id))}`, apart: id === "lost" }))}
             on={kinds}
             toggle={toggle}
           />

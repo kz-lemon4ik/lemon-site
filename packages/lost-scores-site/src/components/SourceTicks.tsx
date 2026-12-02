@@ -8,7 +8,7 @@ export default function SourceTicks<T extends string>({
   toggle,
   label,
 }: {
-  options: { id: T; label: string }[];
+  options: { id: T; label: string; apart?: boolean }[];
   on: ReadonlySet<T>;
   toggle: (id: T) => void;
   label?: string;
@@ -18,6 +18,7 @@ export default function SourceTicks<T extends string>({
     <div role="group" aria-label={label ?? t("tool.sources")} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       {options.map((option) => (
         <span key={option.id} className="inline-flex items-center">
+          {option.apart && <span role="separator" aria-orientation="vertical" className="mr-3 h-4 w-px bg-faint" />}
           <button
             type="button"
             role="checkbox"
@@ -34,6 +35,7 @@ export default function SourceTicks<T extends string>({
             {option.label}
           </button>
           {option.id === "practice" && <Hint label={t("tool.practiceAbout")} text={t("tool.practiceHint")} />}
+          {option.id === "lost" && <Hint label={t("tool.lostAbout")} text={t("tool.lostHint")} />}
         </span>
       ))}
     </div>

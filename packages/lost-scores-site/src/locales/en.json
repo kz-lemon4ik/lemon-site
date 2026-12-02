@@ -510,6 +510,8 @@
       "empty": "Pick at least one kind of plays.",
       "practiceAbout": "What are practice plays?",
       "practiceHint": "Plays on maps that are not on osu!, like a part of a map saved as a difficulty of its own.",
+      "lostAbout": "What does Lost change?",
+      "lostHint": "On some maps osu! kept another play of yours, the one with the higher score. Ticked, your best play counts there instead, and the Potential Top also takes your lost plays on ranked maps.",
       "topAbout": "What is the Potential Top?",
       "lostTopHint": "Your top 200 as if the lost plays counted. Like on osu!, each next play weighs 5% less.",
       "topHint": "Your top 200 as if the plays you tick counted. Like on osu!, each next play weighs 5% less."

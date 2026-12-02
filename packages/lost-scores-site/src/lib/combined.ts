@@ -25,6 +25,32 @@ export function weightedSum(rows: { pp: number | null }[]): number {
     .reduce((sum, pp, index) => sum + pp * WEIGHT ** index, 0);
 }
 
+export function shownRow(row: ExtraRow, lostOn: boolean): ExtraRow | null {
+  return row.lost && !lostOn ? (row.kept ?? null) : row;
+}
+
+function ofKinds(extras: ExtraRow[], on: ReadonlySet<Source>): ExtraRow[] {
+  return extras.flatMap((row) => {
+    const shown = row.extra !== null && on.has(row.extra) ? shownRow(row, on.has("lost")) : null;
+    return shown ? [shown] : [];
+  });
+}
+
+export function listedPlays(extras: ExtraRow[], on: ReadonlySet<Source>): ExtraRow[] {
+  return ofKinds(extras, on)
+    .sort((a, b) => (b.pp ?? 0) - (a.pp ?? 0))
+    .map((row, index) => ({ ...row, place: index + 1, weight: null, weighted: null }));
+}
+
+export function lostCount(extras: ExtraRow[], on: ReadonlySet<Source>): number {
+  return extras.filter((row) => row.lost && row.extra !== null && on.has(row.extra)).length;
+}
+
+export function topCounts(rows: { extra?: string | null; lost?: boolean | null }[]): Record<Source, number> {
+  const of = (extra: Source) => rows.filter((row) => row.extra === extra).length;
+  return { loved: of("loved"), unranked: of("unranked"), practice: of("practice"), lost: rows.filter((row) => row.lost).length };
+}
+
 export function asLost(row: LostScore): PotentialRow {
   return { ...row, place: null, weight: null, weighted: null, lost: true };
 }
@@ -33,7 +59,7 @@ export function combined(online: PotentialRow[], lost: PotentialRow[], extras: E
   const candidates: { row: PotentialRow; ranked: boolean }[] = [
     ...online.map((row) => ({ row: { ...row, lost: false }, ranked: true })),
     ...(on.has("lost") ? lost.filter((row) => GIVES_PP.has(row.status ?? "")).map((row) => ({ row: { ...row, lost: true }, ranked: false })) : []),
-    ...extras.filter((row) => row.extra !== null && on.has(row.extra)).map((row) => ({ row, ranked: false })),
+    ...ofKinds(extras, on).map((row) => ({ row, ranked: false })),
   ];
   const best = new Map<string, { row: PotentialRow; ranked: boolean }>();
   candidates.forEach((candidate, index) => {
