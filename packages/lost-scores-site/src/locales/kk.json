@@ -105,6 +105,7 @@
       "pending": "Күтуде",
       "wip": "Әзірленуде",
       "graveyard": "Тасталған",
+      "practice": "Practice",
       "unknown": "Белгісіз мәртебе"
     },
     "weightHint": "салмағы {{percent}}% → {{pp}} pp",

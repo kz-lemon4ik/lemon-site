@@ -93,6 +93,7 @@
       "pending": "На рассмотрении",
       "wip": "В работе",
       "graveyard": "Заброшенная",
+      "practice": "Practice",
       "unknown": "Статус неизвестен"
     },
     "weightHint": "вес {{percent}}% → {{pp}} pp",

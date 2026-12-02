@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronsUp, ExternalLink, Heart, HelpCircle, Hourglass } from "lucide-react";
+import { CheckCircle2, ChevronsUp, Dumbbell, ExternalLink, Heart, HelpCircle, Hourglass } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useSection, type SectionKey } from "@/lib/i18n";
@@ -117,12 +117,15 @@ function StatusGlyph({ name }: { name: string }) {
   if (name === "loved") {
     return <Heart aria-hidden size={16} fill="currentColor" className="text-loved" />;
   }
+  if (name === "practice") {
+    return <Dumbbell aria-hidden size={17} className="text-meta" />;
+  }
   return <HelpCircle aria-hidden size={17} className="text-meta" />;
 }
 
-export function StatusIcon({ status }: { status: string | null }) {
+export function StatusIcon({ status, practice = false }: { status: string | null; practice?: boolean }) {
   const t = useSection("table");
-  const name = statusName(status);
+  const name = practice ? "practice" : statusName(status);
   const label = t(`status.${name}` as SectionKey<"table">);
   return (
     <span role="img" aria-label={label} title={label} className="grid place-items-center">

@@ -157,7 +157,7 @@ function Row({
           )
         }
         mods={score.mods}
-        status={<StatusIcon status={score.status} />}
+        status={<StatusIcon status={score.status} practice={"extra" in score && score.extra === "practice"} />}
         pp={score.pp}
         lost={lost}
         menu={<ScoreMenu ref={phone} row={score} lost={shownAsLost} />}
@@ -172,7 +172,7 @@ function Row({
           {(top || kind === "lost") && (
             <span className="text-right text-sm font-semibold tabular-nums text-muted">{top ? (top.place ?? "") : (place ?? "")}</span>
           )}
-          <StatusIcon status={score.status} />
+          <StatusIcon status={score.status} practice={"extra" in score && score.extra === "practice"} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
             <p className="flex min-w-0 items-baseline gap-2">

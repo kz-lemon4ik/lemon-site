@@ -93,6 +93,7 @@
       "pending": "Pending",
       "wip": "Work in progress",
       "graveyard": "Graveyard",
+      "practice": "Practice",
       "unknown": "Unknown status"
     },
     "weightHint": "weighted {{percent}}% → {{pp}} pp",

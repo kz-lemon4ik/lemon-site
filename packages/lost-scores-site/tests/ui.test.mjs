@@ -802,3 +802,16 @@ export const html = JSON.stringify(bestStarPlays(${JSON.stringify({ ...history, 
   assert.equal(picked.perfect.title, "Song 3");
   assert.equal(picked.full_combo, undefined);
 });
+
+test("a practice play has its own icon and an unranked one keeps the question mark", async () => {
+  const html = await render(`${providers}
+import ScoreTable from "@/components/ScoreTable";
+const row = ${JSON.stringify(lost("Granat"))};
+const top = (extra) => page(<ScoreTable kind="potential" rows={[{ ...row, place: 1, weight: 1, weighted: 415, lost: false, extra, status: "graveyard" }]} />);
+export const html = top("practice") + "|||" + top("unranked");`);
+  const [practice, unranked] = html.split("|||");
+  assert.match(practice, /<span role="img" aria-label="Practice"[^>]*>\s*<svg[^>]*lucide-dumbbell/);
+  assert.doesNotMatch(practice, /lucide-circle-help|lucide-help-circle/);
+  assert.doesNotMatch(unranked, /lucide-dumbbell/);
+  assert.match(unranked, /aria-label="Graveyard"/);
+});
