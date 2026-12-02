@@ -765,3 +765,23 @@ export const html = page(<Header />) + "|||" + page(<MobilePanel close={() => un
   assert.ok(inMenu, "the menu has Discord");
   assert.match(inMenu[0], /min-\[380px\]:hidden/);
 });
+
+test("a best star opens the score behind it", async () => {
+  const at = (id, then, extra = {}) => ({ ...play(Math.floor(then), 1_500_000_000 + id), beatmap_id: id, title: `Song ${id}`, then, now: then, ...extra });
+  const side = (pass, perfect) => ({ pass, full_combo: [], perfect });
+  const pass = [at(1, 5.5, { details: details() }), at(2, 7.24, { details: details() })];
+  const perfect = [at(3, 6.1)];
+  const stars = { then: side(pass, perfect), now: side(pass, perfect) };
+  const html = await render(`${providers}
+import { StarsView } from "@/components/Milestones";
+import { shownHistory } from "@/lib/milestones";
+export const html = page(<StarsView history={shownHistory(${JSON.stringify({ ...scanPage, history: { ...history, stars } })})} />);`);
+  assert.match(html, /<button[^>]*aria-label="best pass 7\.24★"/);
+  assert.doesNotMatch(html, /<button[^>]*aria-label="best perfect/);
+  assert.match(textOf(html), /6\.10★/);
+  const picked = JSON.parse(await render(`import { bestStarPlays } from "@/lib/milestones";
+export const html = JSON.stringify(bestStarPlays(${JSON.stringify({ ...history, stars })}, { strict: false, loved: false, unranked: false }));`));
+  assert.equal(picked.pass.title, "Song 2");
+  assert.equal(picked.perfect.title, "Song 3");
+  assert.equal(picked.full_combo, undefined);
+});

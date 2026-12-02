@@ -33,7 +33,7 @@ import {
   roughChange,
   sheetOf,
   shownMonths,
-  bestStars,
+  bestStarPlays,
   starsOf,
   tickStep,
   yearTicks,
@@ -817,6 +817,7 @@ function hasStars(history: History): boolean {
 
 export function StarsView({ history }: { history: ShownHistory }) {
   const t = useSection("profile");
+  const open = useOpen(true);
   const [picked, setPicked] = useState<(typeof STAR_KINDS)[number]>("pass");
   const [sources, setSources] = useState<StarSources>({ strict: false, loved: false, unranked: false });
   const stars = starsOf(history, sources);
@@ -832,24 +833,32 @@ export function StarsView({ history }: { history: ShownHistory }) {
     { id: "loved" as const, label: t("milestones.stars.withLoved"), shown: hasLovedStars(history) },
     { id: "unranked" as const, label: t("milestones.stars.withUnranked"), shown: hasUnrankedStars(history) },
   ].filter((option) => option.shown);
-  const bests = bestStars(history, sources);
+  const bests = bestStarPlays(history, sources);
   const best = STAR_KINDS.flatMap((entry) => {
-    const value = bests[entry];
-    return value ? [{ kind: entry, value }] : [];
+    const found = bests[entry];
+    return found ? [{ kind: entry, value: found.then, open: open(found, false) }] : [];
   });
   return (
     <section aria-label={t("milestones.stars.lanes")} className="space-y-5">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12">
-        {best.map((entry) => (
-          <div key={entry.kind} className="flex flex-col-reverse">
-            <dt className="text-xs text-meta">
-              {t(`milestones.stars.best.${entry.kind}` as const)}
-            </dt>
-            <dd className="text-2xl font-semibold tabular-nums text-hero">
-              {cutStars(entry.value).toFixed(2)}★
-            </dd>
-          </div>
-        ))}
+        {best.map((entry) => {
+          const label = t(`milestones.stars.best.${entry.kind}` as const);
+          const value = `${cutStars(entry.value).toFixed(2)}★`;
+          return (
+            <div key={entry.kind} className="flex flex-col-reverse">
+              <dt className="text-xs text-meta">{label}</dt>
+              <dd className="text-2xl font-semibold tabular-nums text-hero">
+                {entry.open ? (
+                  <button type="button" onClick={entry.open} aria-label={`${label} ${value}`} className="rounded-md transition-colors hover:text-acc focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc">
+                    {value}
+                  </button>
+                ) : (
+                  value
+                )}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       {kinds.length > 1 && (
         <Modes

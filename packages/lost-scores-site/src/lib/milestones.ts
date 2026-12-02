@@ -241,11 +241,17 @@ export function starsOf(history: History, sources: StarSources): StarSides | nul
   return unranked ? { then: joined(base.then, unranked.then), now: joined(base.now, unranked.now) } : base;
 }
 
-export function bestStars(history: History, sources: StarSources): Partial<Record<keyof StarFirsts, number>> {
+export function bestStarPlays(history: History, sources: StarSources): Partial<Record<keyof StarFirsts, HistoryFirst>> {
   const counted = countedStars(history, sources);
   const sides = counted ? [counted.plain, counted.loved, counted.unranked].flatMap((side) => (side ? [side.then, side.now] : [])) : [];
-  const best = (kind: keyof StarFirsts) => Math.max(0, ...sides.flatMap((side) => side[kind].map((first) => first.then))) || undefined;
+  const best = (kind: keyof StarFirsts) =>
+    sides.flatMap((side) => side[kind]).reduce<HistoryFirst | undefined>((found, first) => (first.then > (found?.then ?? 0) ? first : found), undefined);
   return { pass: best("pass"), full_combo: best("full_combo"), perfect: best("perfect") };
+}
+
+export function bestStars(history: History, sources: StarSources): Partial<Record<keyof StarFirsts, number>> {
+  const plays = bestStarPlays(history, sources);
+  return { pass: plays.pass?.then, full_combo: plays.full_combo?.then, perfect: plays.perfect?.then };
 }
 
 export function cutStars(value: number): number {
