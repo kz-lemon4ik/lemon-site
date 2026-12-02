@@ -482,7 +482,7 @@
       "practiceAbout": "Cosa sono i play practice?",
       "practiceHint": "Play su mappe che non sono su osu!, per esempio un pezzo di mappa salvato come difficoltà a sé.",
       "lostAbout": "Cosa cambia Lost?",
-      "lostHint": "Su alcune mappe osu! ha tenuto un altro tuo play, quello con il punteggio più alto. Spuntato, lì conta invece il tuo play migliore, e la Potential Top prende anche i tuoi play persi sulle mappe ranked.",
+      "lostHint": "Su alcune mappe osu! ha tenuto un altro tuo play, quello con il punteggio più alto. Se spuntato, al suo posto conta il tuo play migliore, e la Potential Top prende anche i tuoi play persi sulle mappe ranked.",
       "topAbout": "Cos'è la Potential Top?",
       "lostTopHint": "La tua top 200 come se i play persi contassero. Come su osu!, ogni play successivo pesa il 5% in meno.",
       "topHint": "La tua top 200 come se i play spuntati contassero. Come su osu!, ogni play successivo pesa il 5% in meno."
