@@ -703,7 +703,8 @@
       "account": "Account",
       "stars": "Stelle",
       "lost": "Punteggi persi",
-      "potential": "Potential Top"
+      "potential": "Potential Top",
+      "unranked": "Potential Top"
     },
     "copy": "Copia link",
     "copied": "Link copiato",
@@ -719,7 +720,8 @@
     "sections": {
       "summary": "Riepilogo",
       "milestones": "Traguardi",
-      "lost": "Punteggi persi"
+      "lost": "Punteggi persi",
+      "unranked": "Unranked PP"
     }
   },
   "scan": {

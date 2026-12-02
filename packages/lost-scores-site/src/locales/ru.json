@@ -116,7 +116,8 @@
       "account": "Аккаунт",
       "stars": "Звёзды",
       "lost": "Потерянные скоры",
-      "potential": "Potential Top"
+      "potential": "Potential Top",
+      "unranked": "Potential Top"
     },
     "copy": "Копировать ссылку",
     "copied": "Ссылка скопирована",
@@ -132,7 +133,8 @@
     "sections": {
       "summary": "Итог",
       "milestones": "Рубежи",
-      "lost": "Потерянные скоры"
+      "lost": "Потерянные скоры",
+      "unranked": "Unranked PP"
     }
   },
   "notFound": {

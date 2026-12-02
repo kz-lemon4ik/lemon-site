@@ -4,6 +4,7 @@ const SECTIONS = [
   { id: "summary", kinds: ["badge"] },
   { id: "milestones", kinds: ["milestones", "account", "stars"] },
   { id: "lost", kinds: ["lost", "potential"] },
+  { id: "unranked", kinds: ["unranked"] },
 ] as const satisfies { id: string; kinds: PictureKind[] }[];
 
 const PIXELS_PER_POINT = 2;

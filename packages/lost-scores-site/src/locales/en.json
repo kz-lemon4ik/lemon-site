@@ -116,7 +116,8 @@
       "account": "Account",
       "stars": "Stars",
       "lost": "Lost scores",
-      "potential": "Potential Top"
+      "potential": "Potential Top",
+      "unranked": "Potential Top"
     },
     "copy": "Copy link",
     "copied": "Link copied",
@@ -132,7 +133,8 @@
     "sections": {
       "summary": "Summary",
       "milestones": "Milestones",
-      "lost": "Lost scores"
+      "lost": "Lost scores",
+      "unranked": "Unranked PP"
     }
   },
   "notFound": {

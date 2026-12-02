@@ -263,7 +263,7 @@ export interface OwnScan {
   lost_ranked: number;
 }
 
-export type PictureKind = "badge" | "lost" | "potential" | "milestones" | "account" | "stars";
+export type PictureKind = "badge" | "lost" | "potential" | "unranked" | "milestones" | "account" | "stars";
 
 export interface Picture {
   kind: PictureKind;

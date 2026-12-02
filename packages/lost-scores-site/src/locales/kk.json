@@ -715,7 +715,8 @@
       "account": "Аккаунт",
       "stars": "Жұлдыздар",
       "lost": "Жоғалған скорлар",
-      "potential": "Potential Top"
+      "potential": "Potential Top",
+      "unranked": "Potential Top"
     },
     "copy": "Сілтемені көшіру",
     "copied": "Сілтеме көшірілді",
@@ -731,7 +732,8 @@
     "sections": {
       "summary": "Қорытынды",
       "milestones": "Межелер",
-      "lost": "Жоғалған скорлар"
+      "lost": "Жоғалған скорлар",
+      "unranked": "Unranked PP"
     }
   },
   "scan": {

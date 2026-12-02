@@ -4,7 +4,7 @@ import test from "node:test";
 import { pictureSections, shownWidth } from "../src/lib/pictures.ts";
 
 test("pictures stand in the sections and the order of the program", () => {
-  const kinds = ["potential", "stars", "lost", "badge", "account", "milestones"];
+  const kinds = ["potential", "unranked", "stars", "lost", "badge", "account", "milestones"];
   const sections = pictureSections(kinds.map((kind) => ({ kind })));
   assert.deepEqual(
     sections.map((section) => [section.id, section.images.map((image) => image.kind)]),
@@ -12,6 +12,7 @@ test("pictures stand in the sections and the order of the program", () => {
       ["summary", ["badge"]],
       ["milestones", ["milestones", "account", "stars"]],
       ["lost", ["lost", "potential"]],
+      ["unranked", ["unranked"]],
     ],
   );
 });
@@ -26,7 +27,7 @@ test("a section without pictures is left out", () => {
 
 test("sections and pictures have the names of the program", () => {
   const texts = JSON.parse(readFileSync(new URL("../src/locales/en.json", import.meta.url), "utf8"));
-  assert.deepEqual(texts.pictures.sections, { summary: "Summary", milestones: "Milestones", lost: "Lost scores" });
+  assert.deepEqual(texts.pictures.sections, { summary: "Summary", milestones: "Milestones", lost: "Lost scores", unranked: "Unranked PP" });
   assert.deepEqual(texts.pictures.kinds, {
     badge: "Badge",
     milestones: "Plays",
@@ -34,6 +35,7 @@ test("sections and pictures have the names of the program", () => {
     stars: "Stars",
     lost: "Lost scores",
     potential: "Potential Top",
+    unranked: "Potential Top",
   });
   assert.equal(texts.profile.tool.lostTab, "Lost scores");
   assert.equal(texts.profile.tool.top, "Potential Top");
