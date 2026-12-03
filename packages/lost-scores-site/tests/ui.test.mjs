@@ -275,6 +275,19 @@ export const html = [
   assert.equal(old, "null");
 });
 
+test("the score card shows the cover of its map and drops it when there is no set", async () => {
+  const shown = play(500, 1_590_000_000, { details: details() });
+  const html = await render(`${providers}
+import { ScoreCard } from "@/components/ScoreMenu";
+import { sheetOf } from "@/lib/milestones";
+const play = ${JSON.stringify(shown)};
+const card = (sheet) => page(<ScoreCard row={sheet.row} sheet={sheet} lost={false} titleId="t" onClose={() => undefined} />);
+export const html = [card(sheetOf(play, false, [])), card(sheetOf({ ...play, beatmapset_id: 0 }, false, []))].join("|||");`);
+  const [withSet, withoutSet] = html.split("|||");
+  assert.match(withSet, /<img[^>]*src="https:\/\/assets\.ppy\.sh\/beatmaps\/\d+\/covers\/cover\.jpg"[^>]*srcSet="[^"]*cover@2x\.jpg 2x"/);
+  assert.doesNotMatch(withoutSet, /covers\/cover/);
+});
+
 test("stars can count Loved plays only when the scan has them", async () => {
   const star = (milestone, extra) => play(milestone, 1_590_000_000, { then: milestone + 0.2, now: milestone + 0.3, ...extra });
   const side = (...pass) => ({ pass, full_combo: [], perfect: [] });

@@ -24,6 +24,23 @@ function Figure({ label, tint = "text-meta", children }: { label: string; tint?:
   );
 }
 
+function MapCover({ set }: { set: number }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return null;
+  }
+  const base = `https://assets.ppy.sh/beatmaps/${set}/covers/cover`;
+  return (
+    <img
+      src={`${base}.jpg`}
+      srcSet={`${base}.jpg 1x, ${base}@2x.jpg 2x`}
+      alt=""
+      onError={() => setFailed(true)}
+      className="mb-4 aspect-[18/5] w-full rounded-xl bg-row object-cover"
+    />
+  );
+}
+
 export function ScoreCard({ row, lost, sheet, titleId, onClose }: { row: Row; lost: boolean; sheet?: Sheet; titleId: string; onClose: () => void }) {
   const t = useSection("table");
   const f = useFormat();
@@ -34,6 +51,7 @@ export function ScoreCard({ row, lost, sheet, titleId, onClose }: { row: Row; lo
   const shown = (value: number) => (sheet?.stars ? cutStars(value).toFixed(2) : f.whole(value));
   return (
     <div tabIndex={-1} autoFocus className="result-pop p-5 outline-none sm:p-6">
+      {row.beatmapset_id ? <MapCover key={row.beatmapset_id} set={row.beatmapset_id} /> : null}
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="truncate text-xl leading-tight text-lbl">
