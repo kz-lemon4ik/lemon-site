@@ -456,13 +456,11 @@ export const html = pageAt("/oauth/success?source=desktop&username=Sample&user_i
   assert.match(html, /href="\/privacy"/);
 });
 
-test("the notice on the home page is one sentence with the terms in it", async () => {
+test("the home page carries no notice about what is new", async () => {
   const html = await render(`${providers}
 import Home from "@/pages/Home";
 export const html = page(<Home />);`);
-  assert.match(textOf(html), /New in 7\.27: new scans go up by themselves once you agree to the terms( |$)/);
-  assert.match(html, /<a[^>]*href="\/terms"[^>]*>terms<\/a>/);
-  assert.doesNotMatch(textOf(html), /stay private/);
+  assert.doesNotMatch(textOf(html), /New in 7\.27|go up by themselves/);
 });
 
 test("Loved and overweighted stand in the corner of a milestone and in words in its score", async () => {
