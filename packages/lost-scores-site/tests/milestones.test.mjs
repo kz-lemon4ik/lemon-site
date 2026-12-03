@@ -119,8 +119,12 @@ test("a first play without overweighted maps that is already there is only marke
   ]);
   assert.deepEqual(shown(overweighted(played(2, 10)), [], [played(2, 10)]), [
     ["Song 1", "first", false],
-    ["Song 2", "today", true],
+    ["Song 2", "first", true],
   ]);
+});
+
+test("a first play that is also today's first keeps the first ring", () => {
+  assert.deepEqual(shown(played(1, 1), [], [played(1, 1)]), [["Song 1", "first", false]]);
 });
 
 const steep = { 1: [139, 270], 2: [162, 222], 3: [200, 222], 4: [221, 201], 5: [235, 167] };

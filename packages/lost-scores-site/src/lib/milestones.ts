@@ -89,7 +89,9 @@ export function lanesFrom(
     if (today) {
       const index = cards.map((card) => samePlay(card.play, today)).lastIndexOf(true);
       if (index >= 0) {
-        cards[index] = { ...cards[index], ring: "today" };
+        if (cards[index].ring !== "first") {
+          cards[index] = { ...cards[index], ring: "today" };
+        }
       } else {
         cards.push({ play: today, ring: "today" });
       }
