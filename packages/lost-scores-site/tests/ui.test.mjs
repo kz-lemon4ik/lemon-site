@@ -88,13 +88,14 @@ const textOf = (html) =>
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ");
 
-test("the header has its own language and theme buttons and a Log in button", async () => {
+test("the header has its own language and theme buttons and a grey avatar for a guest", async () => {
   const html = await render(`${providers}
 import Header from "@/components/Header";
 export const html = page(<Header />);`);
   assert.match(html, /aria-label="Language"/);
   assert.match(html, /aria-label="Light theme"/);
-  assert.match(textOf(html), /Log in/);
+  assert.match(html, /<button[^>]*aria-haspopup="dialog"[^>]*aria-label="Log in"[^>]*>\s*<span[^>]*>\s*<img src="\/images\/avatar-guest\.png"/);
+  assert.doesNotMatch(html, /btn-small px-4 py-2/);
 });
 
 test("the fix bar shows the fixed lost plays with a hint and no medals", async () => {
