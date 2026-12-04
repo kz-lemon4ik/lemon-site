@@ -91,7 +91,8 @@ export const html = pageAt("/scan", <Scan />);`);
   assert.match(html, /Scan in the browser/);
   assert.match(html, /How it differs from the program/);
   assert.match(html, /href="\/api\/auth\/web-login"/);
-  assert.match(html, /%localappdata%\\osu!\\Data\\r/);
+  assert.match(html.replace(/<wbr\/>/g, ""), /%localappdata%\\osu!\\Data\\r/);
+  assert.match(html, /Data\\<wbr\/>r/);
   assert.match(html, /webkitdirectory=""/);
 });
 

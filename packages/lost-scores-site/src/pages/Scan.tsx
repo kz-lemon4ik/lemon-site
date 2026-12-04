@@ -16,7 +16,7 @@ import {
   Upload,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import Consent from "@/components/Consent";
 import { Cover, CoverTitle, PageShell, Section, Sheet } from "@/components/Layout";
@@ -152,8 +152,20 @@ function Bar({ value }: { value: number | null }) {
 function CopyPath({ t }: { t: Text }) {
   const [copied, setCopied] = useState(false);
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md bg-field py-px pl-2 pr-0.5 align-baseline">
-      <code className="text-lbl">{FOLDER}</code>
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-field py-px pl-2 pr-0.5 align-baseline">
+      <code className="text-lbl">
+        {FOLDER.split("\\").map((part, index, parts) => (
+          <Fragment key={index}>
+            {part}
+            {index < parts.length - 1 && (
+              <>
+                {"\\"}
+                <wbr />
+              </>
+            )}
+          </Fragment>
+        ))}
+      </code>
       <button
         type="button"
         aria-label={t("copy")}
@@ -532,8 +544,8 @@ export default function Scan() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-sm text-meta">{t("elsewhere")}</p>
-            <p className="mt-1 text-sm text-meta">{t("wine")}</p>
+            <p className="mt-4 text-sm text-meta [overflow-wrap:anywhere]">{t("elsewhere")}</p>
+            <p className="mt-1 text-sm text-meta [overflow-wrap:anywhere]">{t("wine")}</p>
           </Section>
 
           <Section title={t("sentTitle")}>
@@ -577,43 +589,76 @@ function Mark({ value }: { value: string | boolean }) {
 function Compare({ t }: { t: Text }) {
   const rows =
     t.raw<{ what: string; site: string | boolean; program: string | boolean }[]>("compare");
+  const heads = (
+    <>
+      <FileSearch aria-hidden size={15} className="text-acc" />
+      {t("compareSite")}
+    </>
+  );
+  const programHead = (
+    <>
+      <Monitor aria-hidden size={15} className="text-acc" />
+      {t("compareProgram")}
+    </>
+  );
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] border-collapse text-left">
-        <thead>
-          <tr className="text-sm text-meta">
-            <th className="w-1/3 pb-2 font-normal" />
-            <th className="pb-2 font-medium">
-              <span className="inline-flex items-center gap-1.5 text-lbl">
-                <FileSearch aria-hidden size={15} className="text-acc" />
-                {t("compareSite")}
-              </span>
-            </th>
-            <th className="pb-2 font-medium">
-              <span className="inline-flex items-center gap-1.5 text-lbl">
-                <Monitor aria-hidden size={15} className="text-acc" />
-                {t("compareProgram")}
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.what} className="border-t border-divider align-top">
-              <th scope="row" className="py-2.5 pr-4 font-normal text-lbl">
-                {row.what}
-              </th>
-              <td className="py-2.5 pr-4 text-muted">
+    <>
+      <dl className="sm:hidden">
+        {rows.map((row) => (
+          <div key={row.what} className="border-t border-divider py-3 first:border-t-0">
+            <dt className="text-lbl">{row.what}</dt>
+            <dd className="mt-1.5 grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 text-sm text-muted">
+              <span className="inline-flex items-center gap-1.5 text-meta">{heads}</span>
+              <span>
                 <Mark value={row.site} />
-              </td>
-              <td className="py-2.5 text-muted">
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-meta">{programHead}</span>
+              <span>
                 <Mark value={row.program} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="hidden sm:block">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] border-collapse text-left">
+            <thead>
+              <tr className="text-sm text-meta">
+                <th className="w-1/3 pb-2 font-normal" />
+                <th className="pb-2 font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-lbl">
+                    <FileSearch aria-hidden size={15} className="text-acc" />
+                    {t("compareSite")}
+                  </span>
+                </th>
+                <th className="pb-2 font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-lbl">
+                    <Monitor aria-hidden size={15} className="text-acc" />
+                    {t("compareProgram")}
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.what} className="border-t border-divider align-top">
+                  <th scope="row" className="py-2.5 pr-4 font-normal text-lbl">
+                    {row.what}
+                  </th>
+                  <td className="py-2.5 pr-4 text-muted">
+                    <Mark value={row.site} />
+                  </td>
+                  <td className="py-2.5 text-muted">
+                    <Mark value={row.program} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
   );
 }
 

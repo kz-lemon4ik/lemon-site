@@ -5,8 +5,8 @@ import Art from "@/components/Art";
 import Parts from "@/components/Parts";
 import ShareBadge from "@/components/ShareBadge";
 import { api, type ScanPage } from "@/lib/api";
-import { AUTHOR } from "@/lib/author";
 import { useAuth } from "@/lib/auth";
+import { AUTHOR } from "@/lib/author";
 import { useFormat } from "@/lib/format";
 import { useSection, type Words } from "@/lib/i18n";
 import { useMotion } from "@/lib/motion";
@@ -24,17 +24,19 @@ function DownloadButton({ platform, t }: { platform: Platform | null; t: Text })
   const label = platform ? t("downloadFor", { system: PLATFORM_NAMES[platform] }) : t("download");
   if (file && release.status === "ready") {
     return (
-      <span className="flex flex-col items-center gap-1.5">
-        <a href={file.url} className="btn-primary">
+      <span className="flex w-full flex-col items-center gap-1.5 sm:w-auto">
+        <a href={file.url} className="btn-primary w-full sm:w-auto">
           <Download aria-hidden size={20} />
           {label}
         </a>
-        <span className="text-xs text-muted">{t("version", { version: release.release.version, size: f.size(file.size) })}</span>
+        <span className="text-xs text-muted">
+          {t("version", { version: release.release.version, size: f.size(file.size) })}
+        </span>
       </span>
     );
   }
   return (
-    <Link to="/download" className="btn-primary">
+    <Link to="/download" className="btn-primary w-full sm:w-auto">
       <Download aria-hidden size={20} />
       {label}
     </Link>
@@ -90,7 +92,7 @@ function useBanner(): Banner {
         if (!controller.signal.aborted) {
           setBanner("failed");
         }
-      },
+      }
     );
     return () => controller.abort();
   }, [me, ready]);
@@ -107,8 +109,18 @@ function LiveBadge({ page, t }: { page: Banner; t: Text }) {
       aria-label={t("profileOf", { name })}
       className={`mx-auto block w-full max-w-xl rounded-[3cqw] transition-transform duration-300 [container-type:inline-size] hover:-translate-y-1 ${light ? "shadow-[0_18px_50px_rgba(30,20,60,0.16)] ring-1 ring-black/5" : "shadow-[0_18px_50px_rgba(0,0,0,0.55)]"}`}
     >
-      {page === null && <div className="aspect-[26/7] w-full animate-pulse rounded-[3cqw] bg-card/70" />}
-      {page === "failed" && <img src="/images/share-badge.webp" width={1040} height={280} alt={t("sampleCard")} className="w-full rounded-[3cqw]" />}
+      {page === null && (
+        <div className="aspect-[26/7] w-full animate-pulse rounded-[3cqw] bg-card/70" />
+      )}
+      {page === "failed" && (
+        <img
+          src="/images/share-badge.webp"
+          width={1040}
+          height={280}
+          alt={t("sampleCard")}
+          className="w-full rounded-[3cqw]"
+        />
+      )}
       {shown && <ShareBadge page={shown} />}
     </Link>
   );
@@ -126,18 +138,27 @@ export default function Home() {
     <>
       <section className="relative isolate flex min-h-screen items-center overflow-hidden">
         <Art kind="hero" moving />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-bg/0 via-bg/30 to-bg" />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-bg/0 via-bg/30 to-bg"
+        />
         <div className="page-enter mx-auto w-full max-w-3xl px-4 py-28 text-center">
           <h1 className="text-[clamp(2rem,9.4vw,2.6rem)] leading-[1.05] text-hero sm:text-6xl">
             <span className="text-osu">osu!</span> Scans
-            <img src="/lemon.svg" alt="" width={56} height={56} className="ml-2 inline-block h-[0.95em] w-[0.95em] align-[-0.12em]" />
+            <img
+              src="/lemon.svg"
+              alt=""
+              width={56}
+              height={56}
+              className="ml-2 inline-block h-[0.95em] w-[0.95em] align-[-0.12em]"
+            />
           </h1>
           <p className="mt-5 text-xl font-medium text-lbl sm:text-2xl">
             {t.rich("tagline", { pp: (text) => <span className="text-osu">{text}</span> })}
           </p>
-          <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
+          <div className="mx-auto mt-8 flex w-full max-w-xs flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:items-start sm:justify-center">
             <DownloadButton platform={platform} t={t} />
-            <Link to="/scan" className="btn-secondary">
+            <Link to="/scan" className="btn-secondary w-full sm:w-auto">
               <ScanSearch aria-hidden size={20} />
               {t("scanHere")}
             </Link>
@@ -152,7 +173,9 @@ export default function Home() {
             aria-label={t("toParts")}
             onClick={(event) => {
               event.preventDefault();
-              document.getElementById("parts")?.scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "start" });
+              document
+                .getElementById("parts")
+                ?.scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "start" });
             }}
             className="animate-bounce text-muted hover:text-lbl"
           >
@@ -161,7 +184,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="parts" className="mx-auto w-full max-w-page scroll-mt-20 px-4 pt-10 sm:px-6 sm:pt-14">
+      <section
+        id="parts"
+        className="mx-auto w-full max-w-page scroll-mt-20 px-4 pt-10 sm:px-6 sm:pt-14"
+      >
         <h2 className="mb-2 text-3xl">{t("partsTitle")}</h2>
         <Parts />
       </section>
@@ -170,9 +196,15 @@ export default function Home() {
         <h2 className="text-3xl">{t("howTitle")}</h2>
         <p className="mt-1 text-muted">{t("howHint")}</p>
         <ol className="relative mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-          <span aria-hidden className="slider-track absolute bottom-10 left-[27px] top-7 w-1.5 rounded-full md:bottom-auto md:left-[16.7%] md:right-[16.7%] md:top-[25px] md:h-1.5 md:w-auto" />
+          <span
+            aria-hidden
+            className="slider-track absolute bottom-10 left-[27px] top-7 w-1.5 rounded-full md:bottom-auto md:left-[16.7%] md:right-[16.7%] md:top-[25px] md:h-1.5 md:w-auto"
+          />
           {t.raw<{ title: string; text: string }[]>("steps").map((step, index) => (
-            <li key={step.title} className="relative flex gap-5 md:flex-col md:items-center md:text-center">
+            <li
+              key={step.title}
+              className="relative flex gap-5 md:flex-col md:items-center md:text-center"
+            >
               <span className="hit-circle">{index + 1}</span>
               <span className="md:max-w-xs">
                 <h3 className="text-xl">{step.title}</h3>
