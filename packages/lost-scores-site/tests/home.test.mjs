@@ -92,15 +92,15 @@ test("a page served in place of a missing file is not kept for long", () => {
 test("the policy and the terms carry the same day in every language that has them", () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`../src/locales/${name}.json`, import.meta.url), "utf8"));
   const [en, ru] = [read("en"), read("ru")];
-  assert.equal(en.privacy.subtitle, "Updated 1 December 2026");
+  assert.equal(en.privacy.subtitle, "Updated 4 December 2026");
   assert.equal(en.terms.subtitle, en.privacy.subtitle);
-  assert.match(ru.privacy.subtitle, /1 декабря 2026/);
+  assert.match(ru.privacy.subtitle, /4 декабря 2026/);
   assert.equal(ru.terms.subtitle, ru.privacy.subtitle);
 });
 
 test("the map of the site and the robots name the new address", () => {
   const map = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const pages = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((found) => found[1]);
-  assert.deepEqual(pages, ["", "download", "rankings", "faq", "privacy", "terms"].map((page) => `https://osu.scans.moe/${page}`));
+  assert.deepEqual(pages, ["", "scan", "download", "rankings", "faq", "privacy", "terms"].map((page) => `https://osu.scans.moe/${page}`));
   assert.match(readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8"), /Sitemap: https:\/\/osu\.scans\.moe\/sitemap\.xml/);
 });

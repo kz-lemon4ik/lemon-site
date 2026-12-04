@@ -145,6 +145,7 @@
     "intro": "osu! Scans legge i tuoi replay di osu!stable e trova quello che il tuo profilo ha dimenticato.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",
+    "scanHere": "Scansione nel browser",
     "version": "Versione {{version}} · {{size}}",
     "allSystems": "Per Windows, macOS e Linux",
     "alsoFor": "Anche per",

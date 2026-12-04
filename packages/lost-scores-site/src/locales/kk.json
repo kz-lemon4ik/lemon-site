@@ -157,6 +157,7 @@
     "intro": "osu! Scans сіздің osu!stable реплейлеріңізді оқып, профиліңіз ұмытқанды табады.",
     "downloadFor": "{{system}} үшін жүктеп алу",
     "download": "Жүктеп алу",
+    "scanHere": "Браузерде сканерлеу",
     "version": "Нұсқа {{version}} · {{size}}",
     "allSystems": "Windows, macOS және Linux үшін",
     "alsoFor": "Сондай-ақ:",

@@ -1,4 +1,4 @@
-import { ChevronDown, Download } from "lucide-react";
+import { ChevronDown, Download, ScanSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Art from "@/components/Art";
@@ -143,8 +143,9 @@ export default function Home() {
           <p className="mx-auto mt-3 max-w-xl text-balance text-hero-dim sm:text-lg">{t("intro")}</p>
           <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
             <DownloadButton platform={platform} t={t} />
-            <Link to="/rankings" className="btn-secondary">
-              Hall of Copium
+            <Link to="/scan" className="btn-secondary">
+              <ScanSearch aria-hidden size={20} />
+              {t("scanHere")}
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted">
