@@ -153,7 +153,7 @@ function Languages({ picked }: { picked: () => void }) {
   );
 }
 
-const ICON = "grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:bg-btn hover:text-lbl";
+const ICON = "grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:text-lbl focus-visible:text-lbl aria-expanded:text-lbl";
 
 function LanguageButton({ t }: { t: Text }) {
   const [open, setOpen] = useState(false);

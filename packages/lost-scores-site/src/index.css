@@ -171,8 +171,29 @@
     @apply inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors;
   }
 
+  .btn-tri {
+    @apply btn border-2 border-[#5f4c9a] font-semibold text-white;
+    background:
+      url("/images/tri-btn.svg") center / cover no-repeat,
+      linear-gradient(180deg, #5b4893, #493b72);
+  }
+
+  .btn-tri:hover {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)),
+      url("/images/tri-btn.svg") center / cover no-repeat,
+      linear-gradient(180deg, #5b4893, #493b72);
+  }
+
+  .btn-tri:active {
+    background:
+      linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)),
+      url("/images/tri-btn.svg") center / cover no-repeat,
+      linear-gradient(180deg, #5b4893, #493b72);
+  }
+
   .btn-primary {
-    @apply btn bg-gradient-to-b from-acc to-acc2 px-6 py-3 text-lg font-semibold text-white shadow-[0_6px_24px_rgba(101,74,181,0.45)] hover:brightness-110;
+    @apply btn-tri px-6 py-3 text-lg;
   }
 
   .btn-secondary {
@@ -184,7 +205,40 @@
   }
 
   .btn-login {
-    @apply btn bg-gradient-to-b from-acc to-acc2 px-4 py-2 font-semibold text-white shadow-[0_4px_16px_rgba(101,74,181,0.45)] hover:brightness-110;
+    @apply btn-tri px-4 py-2;
+  }
+
+  .hit-circle {
+    @apply relative grid h-14 w-14 shrink-0 place-items-center rounded-full text-2xl font-semibold text-white;
+    background: radial-gradient(circle at 50% 30%, rgb(var(--c-osu) / 0.85), rgb(var(--c-osu)) 55%, rgb(var(--c-osu) / 0.75));
+    box-shadow:
+      inset 0 0 0 3px rgba(255, 255, 255, 0.92),
+      inset 0 -6px 10px rgba(0, 0, 0, 0.18),
+      0 6px 18px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .hit-circle::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 9999px;
+    border: 2px solid rgb(var(--c-osu) / 0.35);
+  }
+
+  .hit-circle-sm {
+    @apply h-8 w-8 text-base;
+  }
+
+  .hit-circle-sm::after {
+    inset: -5px;
+  }
+
+  .slider-track {
+    background: linear-gradient(90deg, rgb(var(--c-osu) / 0.5), rgb(var(--c-acc) / 0.5));
+    box-shadow:
+      0 0 0 3px rgb(var(--c-lbl) / 0.12),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   }
 
   .link {

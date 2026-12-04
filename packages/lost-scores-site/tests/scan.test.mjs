@@ -101,3 +101,35 @@ import Header from "@/components/Header";
 export const html = page(<Header />);`);
   assert.match(html, /href="\/scan"[^>]*>Scan</);
 });
+
+test("a dropped folder is walked into Data and r only", async () => {
+  const paths = JSON.parse(
+    await render(`
+import { filesOfEntries, inReplayFolder } from "@/lib/browserScan";
+const file = (name) => ({ name, isFile: true, isDirectory: false, file: (done) => done(new File([""], name)) });
+const folder = (name, inside) => ({
+  name,
+  isFile: false,
+  isDirectory: true,
+  createReader: () => {
+    let given = false;
+    return { readEntries: (done) => { done(given ? [] : inside); given = true; } };
+  },
+});
+const osu = folder("osu!", [
+  folder("Songs", [folder("1 Artist - Title", [file("map.osu"), file("x.osr")])]),
+  folder("Data", [folder("r", [file("a.osr"), file("b.osr")]), folder("bt", [file("c.jpg")])]),
+  file("osu!.db"),
+]);
+export const html = (async () => {
+  const files = await filesOfEntries([osu, folder("r", [file("d.osr")])]);
+  return JSON.stringify(files.map((item) => [item.webkitRelativePath, inReplayFolder(item)]));
+})();`),
+  );
+  assert.deepEqual(paths, [
+    ["osu!/Data/r/a.osr", true],
+    ["osu!/Data/r/b.osr", true],
+    ["osu!/osu!.db", false],
+    ["r/d.osr", true],
+  ]);
+});

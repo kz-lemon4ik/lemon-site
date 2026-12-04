@@ -142,7 +142,7 @@
   },
   "home": {
     "tagline": "Scopri i <pp>pp</pp> che peppy non ti ha mai dato.",
-    "intro": "osu! Scans legge i tuoi replay di osu!stable e mostra cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo e quali play osu! ha perso.",
+    "intro": "osu! Scans legge i tuoi replay di osu!stable e trova quello che il tuo profilo ha dimenticato.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",
     "version": "Versione {{version}} · {{size}}",
@@ -154,8 +154,8 @@
     "howHint": "La prima scansione può richiedere qualche minuto mentre si caricano le mappe. Dopo bastano pochi secondi.",
     "steps": [
       {
-        "title": "Indica la cartella di osu!",
-        "text": "Il programma trova la tua cartella di osu! e legge i replay. Non modifica e non cancella mai quello che c'è dentro."
+        "title": "Scegli i replay",
+        "text": "Il programma trova da solo la cartella di osu!, oppure scegli la cartella dei replay nella pagina Scansione. Non cambia né cancella nulla."
       },
       {
         "title": "Scansiona",
@@ -588,6 +588,14 @@
         ]
       },
       {
+        "id": "browser",
+        "question": "Posso fare una scansione senza il programma?",
+        "answer": [
+          "Sì. Nella pagina <scan>Scansione</scan> il browser legge la cartella dei replay e invia solo le intestazioni dei tuoi replay; il server ne ricava la scansione. Non c'è niente da installare.",
+          "Conta le mappe ranked, approved e loved nella loro versione attuale, la scansione viene sempre pubblicata e ogni account ha poche scansioni al giorno. Il <download>programma</download> conta tutte le mappe della tua cartella Songs e può tenere una scansione solo per te."
+        ]
+      },
+      {
         "id": "login",
         "question": "Perché accedere con osu!?",
         "answer": [
@@ -599,7 +607,8 @@
         "id": "who",
         "question": "Chi vede le mie scansioni?",
         "answer": [
-          "Quando accedi, il programma ti chiede di accettare i termini. Da quel momento ogni nuova scansione viene pubblicata da sola: tutti la vedono nel tuo profilo e nella <hall>Hall of Copium</hall>, con le sue immagini e i replay dei play persi della tua Potential Top. Le scansioni fatte prima restano private. Puoi annullare la pubblicazione di una scansione o eliminarla in qualsiasi momento dalla pagina del tuo profilo."
+          "Quando accedi, il programma ti chiede di accettare i termini. Da quel momento ogni nuova scansione viene pubblicata da sola: tutti la vedono nel tuo profilo e nella <hall>Hall of Copium</hall>, con le sue immagini e i replay dei play persi della tua Potential Top. Le scansioni fatte prima restano private. Puoi annullare la pubblicazione di una scansione o eliminarla in qualsiasi momento dalla pagina del tuo profilo.",
+          "Una scansione fatta sul sito viene sempre pubblicata."
         ]
       },
       {
@@ -703,6 +712,8 @@
   "scan": {
     "title": "Scansione nel browser",
     "subtitle": "Senza scaricare nulla: scegli la cartella dei replay, il resto lo fa il server",
+    "pick": "Scegli la cartella dei replay",
+    "dropHint": "Con il pulsante qui sotto, oppure trascina la cartella r da Esplora file in questo riquadro.",
     "checking": "Controllo dell'accesso…",
     "logInFirst": "La scansione viene inviata a nome del tuo account osu!, quindi accedi prima.",
     "logIn": "Accedi con osu!",
@@ -723,6 +734,14 @@
       "maps": "Caricamento delle mappe: {{done}} di {{total}}",
       "scan": "Ricerca dei punteggi persi e del Potential Top…",
       "pictures": "Disegno delle immagini…"
+    },
+    "track": {
+      "read": "Lettura",
+      "send": "Invio",
+      "maps": "Mappe",
+      "scan": "Scansione",
+      "pictures": "Immagini",
+      "replays": "Replay"
     },
     "replays": "Invio dei replay delle giocate perse: {{done}} di {{total}}",
     "done": "La scansione è pronta e pubblicata.",
@@ -756,20 +775,51 @@
       "budget": "Le scansioni sul sito sono in pausa fino al 1° del mese prossimo. Il programma scansiona e pubblica come sempre."
     },
     "differsTitle": "In cosa è diversa dal programma",
-    "differs": [
-      "Si legge solo la cartella dei replay. Le mappe vengono dalla copia sul server delle mappe ranked, approved e loved di osu!, aggiornata ogni mese. Le giocate su mappe cambiate dopo la partita, su mappe unranked e su mappe rankate nelle ultime settimane non vengono contate.",
-      "La scansione viene sempre pubblicata, come una scansione inviata dal programma dopo l'accesso: la tua pagina nella Hall of Copium, le immagini e i replay delle giocate perse nel Potential Top.",
-      "Poche scansioni al giorno per account e cinque all'ora, come dal programma. Il server impiega un minuto o due, di più quando molti scansionano insieme."
+    "compareSite": "Sul sito",
+    "compareProgram": "Nel programma",
+    "compare": [
+      {
+        "what": "Installazione",
+        "site": "Niente",
+        "program": "Windows, macOS o Linux"
+      },
+      {
+        "what": "Mappe",
+        "site": "Ranked, approved e loved dal server, aggiornate ogni mese",
+        "program": "La tua cartella Songs e osu!.db"
+      },
+      {
+        "what": "Mappe unranked e mappe cambiate dopo la giocata",
+        "site": false,
+        "program": true
+      },
+      {
+        "what": "Scansioni senza pubblicare",
+        "site": false,
+        "program": true
+      },
+      {
+        "what": "Scansioni",
+        "site": "Poche al giorno, cinque all'ora",
+        "program": "Quante vuoi, cinque all'ora sul sito"
+      },
+      {
+        "what": "Tempo",
+        "site": "Un minuto o due",
+        "program": "Secondi, la prima qualche minuto"
+      }
     ],
-    "program": "Il <link>programma</link> legge la tua cartella Songs e osu!.db, quindi conta anche le mappe unranked e cambiate e può scansionare senza pubblicare.",
+    "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs e può tenere una scansione solo per te.",
     "stepsTitle": "Come scansionare",
     "steps": {
       "login": "Accedi con osu! e spunta l'accettazione qui sopra.",
-      "folder": "Premi «Scegli la cartella dei replay». Nella finestra incolla <path/> nella barra degli indirizzi, premi Invio, poi Carica. Il browser chiede se caricare i file della cartella: dal computer escono solo le loro intestazioni.",
+      "folder": "Premi «Scegli la cartella dei replay». Nella finestra incolla <path/> nella barra degli indirizzi, premi Invio, poi Carica, oppure trascina la cartella r da Esplora file nel riquadro qui sopra. Il browser chiede se caricare i file della cartella: dal computer escono solo le loro intestazioni.",
       "wait": "Aspetta la scansione. La pagina invia da sola i replay delle giocate perse e poi porta alla scansione."
     },
     "wine": "osu! con Wine su macOS o Linux: la cartella è drive_c/users/TUO_NOME/AppData/Local/osu!/Data/r dentro il prefisso di Wine.",
     "sentTitle": "Cosa viene inviato",
+    "sentHead": "Intestazione, circa 600 byte: inviata",
+    "sentRest": "Movimenti del cursore, circa 50 KB: restano sul computer",
     "sent": "Di ogni tuo replay solo l'intestazione: giocatore, mappa, mod, colpi, combo, punteggio, data e barra della salute, circa 600 byte, senza i movimenti del cursore. I replay di altri giocatori e modalità restano sul computer. Le intestazioni vengono cancellate alla fine della scansione. Dopo la scansione la pagina invia per intero i replay delle giocate perse nel Potential Top, come fa il programma."
   }
 }

@@ -171,7 +171,7 @@
   },
   "home": {
     "tagline": "See the <pp>pp</pp> peppy never gave you.",
-    "intro": "osu! Scans reads your osu!stable replays and shows what every rework did to your pp, when you first got each milestone and which plays osu! lost.",
+    "intro": "osu! Scans reads your osu!stable replays and finds what your profile forgot.",
     "downloadFor": "Download for {{system}}",
     "download": "Download",
     "version": "Version {{version}} · {{size}}",
@@ -183,8 +183,8 @@
     "howHint": "The first scan can take a few minutes while the maps load. After that it takes seconds.",
     "steps": [
       {
-        "title": "Point it at osu!",
-        "text": "The program finds your osu! folder and reads your replays. It never changes or deletes what is there."
+        "title": "Pick your replays",
+        "text": "The program finds your osu! folder by itself, or you pick the replay folder on the Scan page. It never changes or deletes what is there."
       },
       {
         "title": "Scan",
@@ -617,6 +617,14 @@
         ]
       },
       {
+        "id": "browser",
+        "question": "Can I scan without the program?",
+        "answer": [
+          "Yes. On the <scan>Scan</scan> page your browser reads the replay folder and sends only the headers of your own replays; the server makes the scan from them. Nothing to install.",
+          "It counts ranked, approved and loved maps in their current versions, the scan is always published, and each account gets a few scans a day. The <download>program</download> counts every map in your Songs folder and can keep a scan to yourself."
+        ]
+      },
+      {
         "id": "login",
         "question": "Why log in with osu!?",
         "answer": [
@@ -628,7 +636,8 @@
         "id": "who",
         "question": "Who sees my scans?",
         "answer": [
-          "When you log in, the program asks you to agree to the terms. After that every new scan goes up by itself: everyone sees it on your profile and in the <hall>Hall of Copium</hall>, with its pictures and the replays of the lost plays in your Potential Top. Scans made before you agreed stay private. You can unpublish or delete a scan on your profile page at any time."
+          "When you log in, the program asks you to agree to the terms. After that every new scan goes up by itself: everyone sees it on your profile and in the <hall>Hall of Copium</hall>, with its pictures and the replays of the lost plays in your Potential Top. Scans made before you agreed stay private. You can unpublish or delete a scan on your profile page at any time.",
+          "A scan made on the website is always published."
         ]
       },
       {
@@ -968,6 +977,8 @@
   "scan": {
     "title": "Scan in the browser",
     "subtitle": "No download: pick your replay folder and the server does the rest",
+    "pick": "Pick your replay folder",
+    "dropHint": "Choose it below, or drag the r folder from Explorer onto this box.",
     "checking": "Checking your login…",
     "logInFirst": "The scan is sent under your osu! account, so log in first.",
     "logIn": "Log in with osu!",
@@ -988,6 +999,14 @@
       "maps": "Loading maps: {{done}} of {{total}}",
       "scan": "Finding your lost scores and your Potential Top…",
       "pictures": "Drawing your pictures…"
+    },
+    "track": {
+      "read": "Read",
+      "send": "Send",
+      "maps": "Maps",
+      "scan": "Scan",
+      "pictures": "Pictures",
+      "replays": "Replays"
     },
     "replays": "Sending the replays of lost plays: {{done}} of {{total}}",
     "done": "Your scan is ready and published.",
@@ -1021,20 +1040,51 @@
       "budget": "Scans on the site are paused until the 1st of next month. The program still scans and publishes."
     },
     "differsTitle": "How it differs from the program",
-    "differs": [
-      "Only the replay folder is read. Maps come from the server's copy of the ranked, approved and loved maps of osu!, renewed every month. Plays on maps changed after you played them, on unranked maps and on maps ranked in the last weeks are left out.",
-      "The scan is always published, like a scan sent from the program after logging in: your page in the Hall of Copium, the pictures and the replays of lost plays in your Potential Top.",
-      "A few scans a day per account and five an hour, like the program. The server takes a minute or two, longer when many people scan at once."
+    "compareSite": "On the site",
+    "compareProgram": "In the program",
+    "compare": [
+      {
+        "what": "Install",
+        "site": "Nothing",
+        "program": "Windows, macOS or Linux"
+      },
+      {
+        "what": "Maps",
+        "site": "Ranked, approved and loved, from the server, renewed every month",
+        "program": "Your Songs folder and osu!.db"
+      },
+      {
+        "what": "Unranked maps and maps changed after the play",
+        "site": false,
+        "program": true
+      },
+      {
+        "what": "Scans without publishing",
+        "site": false,
+        "program": true
+      },
+      {
+        "what": "Scans",
+        "site": "A few a day, five an hour",
+        "program": "Any number, five an hour to the site"
+      },
+      {
+        "what": "Time",
+        "site": "A minute or two",
+        "program": "Seconds, the first a few minutes"
+      }
     ],
-    "program": "The <link>program</link> reads your own Songs folder and osu!.db, so it also counts unranked and changed maps and can scan without publishing.",
+    "program": "The <link>program</link> counts every map in your Songs folder and can keep a scan to yourself.",
     "stepsTitle": "How to scan",
     "steps": {
       "login": "Log in with osu! and tick the agreement above.",
-      "folder": "Press \"Choose the replay folder\". In the window, paste <path/> into the address bar, press Enter, then Upload. The browser asks whether to upload the files of the folder: only their headers leave your computer.",
+      "folder": "Press \"Choose the replay folder\". In the window, paste <path/> into the address bar, press Enter, then Upload, or drag the r folder from Explorer onto the box above. The browser asks whether to upload the files of the folder: only their headers leave your computer.",
       "wait": "Wait for the scan. The page sends the replays of your lost plays by itself and then links to your scan."
     },
     "wine": "osu! through Wine on macOS or Linux: the folder is drive_c/users/YOUR_NAME/AppData/Local/osu!/Data/r inside the Wine prefix.",
     "sentTitle": "What is sent",
+    "sentHead": "Header, about 600 bytes: sent",
+    "sentRest": "Cursor movement, about 50 KB: stays on your computer",
     "sent": "From each of your replays only the header: player, map, mods, hits, combo, score, date and the health bar, about 600 bytes, without the cursor movement. Replays of other players and other modes stay on your computer. The headers are deleted when the scan ends. After the scan the page sends the full replays of the lost plays in your Potential Top, the same as the program does."
   }
 }

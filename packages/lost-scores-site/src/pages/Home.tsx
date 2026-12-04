@@ -85,9 +85,9 @@ function useBanner(): Banner {
         }
       }
       const hall = await api.rankings({ top: "lost", gained: false }, 0, HALL_PICK, controller.signal);
-      const others = hall.rows.map((row) => row.user_id).filter((id) => id !== AUTHOR.id);
+      const others = hall.rows.filter((row) => row.user_id !== AUTHOR.id && row.lost_scores_count > 0).map((row) => row.user_id);
       const pool = others.length > 0 ? others : [AUTHOR.id];
-      return one(pool[Math.floor(Math.random() * pool.length)]);
+      return one(pool[Math.floor(Date.now() / 86_400_000) % pool.length]);
     };
     pick().then(
       (page) => setBanner(page),
@@ -174,12 +174,15 @@ export default function Home() {
       <section className="mx-auto w-full max-w-page px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
         <h2 className="text-3xl">{t("howTitle")}</h2>
         <p className="mt-1 text-muted">{t("howHint")}</p>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+        <ol className="relative mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+          <span aria-hidden className="slider-track absolute bottom-10 left-[27px] top-7 w-1.5 rounded-full md:bottom-auto md:left-[16.7%] md:right-[16.7%] md:top-[25px] md:h-1.5 md:w-auto" />
           {t.raw<{ title: string; text: string }[]>("steps").map((step, index) => (
-            <li key={step.title} className="rounded-2xl bg-card p-5 sm:p-6">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-btn font-semibold text-acc">{index + 1}</span>
-              <h3 className="mt-3 text-xl">{step.title}</h3>
-              <p className="mt-1 text-muted">{step.text}</p>
+            <li key={step.title} className="relative flex gap-5 md:flex-col md:items-center md:text-center">
+              <span className="hit-circle">{index + 1}</span>
+              <span className="md:max-w-xs">
+                <h3 className="text-xl">{step.title}</h3>
+                <p className="mt-1 text-muted">{step.text}</p>
+              </span>
             </li>
           ))}
         </ol>

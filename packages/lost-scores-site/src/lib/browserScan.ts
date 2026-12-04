@@ -154,3 +154,54 @@ export async function sendReplay(submission: string, row: number, file: File): P
   const body = (await response.json().catch(() => null)) as { error?: string; retry_after?: number } | null;
   return { ok: false, error: body?.error ?? `status_${response.status}`, retryAfter: body?.retry_after ?? null };
 }
+
+interface EntryLike {
+  name: string;
+  isFile: boolean;
+  isDirectory: boolean;
+}
+
+interface FileEntryLike extends EntryLike {
+  file: (done: (file: File) => void, failed: (error: unknown) => void) => void;
+}
+
+interface FolderEntryLike extends EntryLike {
+  createReader: () => { readEntries: (done: (entries: EntryLike[]) => void, failed: (error: unknown) => void) => void };
+}
+
+const WALKED = new Set(["data", "r"]);
+
+async function children(folder: FolderEntryLike): Promise<EntryLike[]> {
+  const reader = folder.createReader();
+  const all: EntryLike[] = [];
+  for (;;) {
+    const batch = await new Promise<EntryLike[]>((resolve, reject) => reader.readEntries(resolve, reject));
+    if (batch.length === 0) {
+      return all;
+    }
+    all.push(...batch);
+  }
+}
+
+export async function filesOfEntries(entries: EntryLike[]): Promise<File[]> {
+  const found: File[] = [];
+  const walk = async (entry: EntryLike, path: string, root: boolean): Promise<void> => {
+    if (entry.isFile) {
+      const file = await new Promise<File>((resolve, reject) => (entry as FileEntryLike).file(resolve, reject));
+      Object.defineProperty(file, "webkitRelativePath", { value: `${path}${file.name}` });
+      found.push(file);
+    } else if (entry.isDirectory && (root || WALKED.has(entry.name.toLowerCase()))) {
+      for (const child of await children(entry as FolderEntryLike)) {
+        await walk(child, `${path}${entry.name}/`, false);
+      }
+    }
+  };
+  for (const entry of entries) {
+    await walk(entry, "", true);
+  }
+  return found;
+}
+
+export function droppedEntries(items: DataTransferItemList): EntryLike[] {
+  return [...items].map((item) => item.webkitGetAsEntry()).filter((entry): entry is FileSystemEntry => entry !== null);
+}

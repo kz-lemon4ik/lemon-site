@@ -1,5 +1,21 @@
-import { Check, Copy, FolderOpen, LogIn } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileSearch,
+  FolderOpen,
+  Image as ImageIcon,
+  LogIn,
+  Map as MapIcon,
+  Minus,
+  Monitor,
+  Radar,
+  Send,
+  Upload,
+  type LucideIcon,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import Consent from "@/components/Consent";
 import { Cover, CoverTitle, PageShell, Section, Sheet } from "@/components/Layout";
@@ -8,6 +24,8 @@ import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import {
   bundleOf,
+  droppedEntries,
+  filesOfEntries,
   gzipped,
   readReplays,
   scanOf,
@@ -43,12 +61,88 @@ function waitingOf(scan: BrowserScan): WaitingReplay[] {
   return scan.replays.filter((replay) => !scan.sent.includes(replay.row));
 }
 
+const TRACK: [Track, LucideIcon][] = [
+  ["read", FileSearch],
+  ["send", Upload],
+  ["maps", MapIcon],
+  ["scan", Radar],
+  ["pictures", ImageIcon],
+  ["replays", Send],
+];
+
+type Track = "read" | "send" | "maps" | "scan" | "pictures" | "replays";
+
+function trackOf(phase: Phase): Track | null {
+  switch (phase.kind) {
+    case "reading":
+      return "read";
+    case "sending":
+      return "send";
+    case "scanning":
+      return phase.scan.state === "queued" ||
+        phase.scan.stage === "starting" ||
+        phase.scan.stage === "replays"
+        ? "send"
+        : phase.scan.stage === "maps"
+          ? "maps"
+          : phase.scan.stage === "pictures"
+            ? "pictures"
+            : "scan";
+    case "replays":
+      return "replays";
+    default:
+      return null;
+  }
+}
+
+function Stepper({ at, t }: { at: Track; t: Text }) {
+  const current = TRACK.findIndex(([step]) => step === at);
+  return (
+    <ol className="flex items-start justify-between gap-1">
+      {TRACK.map(([step, Icon], index) => {
+        const done = index < current;
+        const now = index === current;
+        return (
+          <li key={step} className="relative flex flex-1 flex-col items-center gap-1.5 text-center">
+            {index > 0 && (
+              <span
+                aria-hidden
+                className={`absolute right-1/2 top-[18px] z-0 h-0.5 w-full -translate-y-1/2 ${done || now ? "bg-acc/60" : "bg-divider"}`}
+              />
+            )}
+            <span
+              className={`relative z-10 grid h-9 w-9 place-items-center rounded-full transition-colors ${
+                now
+                  ? "bg-acc text-white ring-4 ring-acc/25"
+                  : done
+                    ? "bg-acc/20 text-acc"
+                    : "bg-btn text-faint"
+              }`}
+            >
+              {done ? (
+                <Check aria-hidden size={17} />
+              ) : (
+                <Icon aria-hidden size={17} className={now ? "animate-pulse" : ""} />
+              )}
+            </span>
+            <span className={`text-xs ${now ? "font-medium text-lbl" : "text-meta"}`}>
+              {t(`track.${step}`)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Bar({ value }: { value: number | null }) {
   return (
     <div className="mt-3 h-2 overflow-hidden rounded-full bg-btn">
       <div
         className={`h-full rounded-full bg-acc transition-[width] duration-500 ${value === null ? "w-1/3 animate-pulse" : ""}`}
-        style={value === null ? undefined : { width: `${Math.max(2, Math.min(100, value * 100))}%` }}
+        style={
+          value === null ? undefined : { width: `${Math.max(2, Math.min(100, value * 100))}%` }
+        }
       />
     </div>
   );
@@ -69,12 +163,16 @@ function CopyPath({ t }: { t: Text }) {
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             },
-            () => setCopied(false),
+            () => setCopied(false)
           )
         }
         className="grid h-6 w-6 place-items-center rounded text-muted transition-colors hover:bg-btn hover:text-lbl"
       >
-        {copied ? <Check aria-hidden size={15} className="text-acc" /> : <Copy aria-hidden size={15} />}
+        {copied ? (
+          <Check aria-hidden size={15} className="text-acc" />
+        ) : (
+          <Copy aria-hidden size={15} />
+        )}
       </button>
     </span>
   );
@@ -140,45 +238,42 @@ export default function Scan() {
         : seconds < 48 * 3600
           ? t("hours", { count: Math.ceil(seconds / 3600) })
           : t("days", { count: Math.ceil(seconds / 86_400) }),
-    [t],
+    [t]
   );
 
-  const sendReplays = useCallback(
-    async (scan: BrowserScan) => {
-      if (!scan.submission_id || sendingReplays.current) {
-        return;
+  const sendReplays = useCallback(async (scan: BrowserScan) => {
+    if (!scan.submission_id || sendingReplays.current) {
+      return;
+    }
+    const submission = scan.submission_id;
+    const left = waitingOf(scan);
+    const missing = left.filter((replay) => !files.current.has(replay.file));
+    const ready: WaitingReplay[] = left.filter((replay) => files.current.has(replay.file));
+    if (ready.length === 0) {
+      setPhase({ kind: "finished", scan, failed: 0, missing: missing.length });
+      return;
+    }
+    sendingReplays.current = true;
+    let failed = 0;
+    const sent = [...scan.sent];
+    setPhase({ kind: "replays", scan, done: 0, total: ready.length });
+    for (const [index, replay] of ready.entries()) {
+      const file = files.current.get(replay.file);
+      let answer = file ? await sendReplay(submission, replay.row, file).catch(() => null) : null;
+      if (answer && !answer.ok && answer.retryAfter && answer.retryAfter <= 30) {
+        await new Promise((resolve) => setTimeout(resolve, answer!.retryAfter! * 1000));
+        answer = file ? await sendReplay(submission, replay.row, file).catch(() => null) : null;
       }
-      const submission = scan.submission_id;
-      const left = waitingOf(scan);
-      const missing = left.filter((replay) => !files.current.has(replay.file));
-      const ready: WaitingReplay[] = left.filter((replay) => files.current.has(replay.file));
-      if (ready.length === 0) {
-        setPhase({ kind: "finished", scan, failed: 0, missing: missing.length });
-        return;
+      if (answer?.ok) {
+        sent.push(replay.row);
+      } else {
+        failed += 1;
       }
-      sendingReplays.current = true;
-      let failed = 0;
-      const sent = [...scan.sent];
-      setPhase({ kind: "replays", scan, done: 0, total: ready.length });
-      for (const [index, replay] of ready.entries()) {
-        const file = files.current.get(replay.file);
-        let answer = file ? await sendReplay(submission, replay.row, file).catch(() => null) : null;
-        if (answer && !answer.ok && answer.retryAfter && answer.retryAfter <= 30) {
-          await new Promise((resolve) => setTimeout(resolve, answer!.retryAfter! * 1000));
-          answer = file ? await sendReplay(submission, replay.row, file).catch(() => null) : null;
-        }
-        if (answer?.ok) {
-          sent.push(replay.row);
-        } else {
-          failed += 1;
-        }
-        setPhase({ kind: "replays", scan, done: index + 1, total: ready.length });
-      }
-      sendingReplays.current = false;
-      setPhase({ kind: "finished", scan: { ...scan, sent }, failed, missing: missing.length });
-    },
-    [],
-  );
+      setPhase({ kind: "replays", scan, done: index + 1, total: ready.length });
+    }
+    sendingReplays.current = false;
+    setPhase({ kind: "finished", scan: { ...scan, sent }, failed, missing: missing.length });
+  }, []);
 
   const follow = useCallback(
     (scan: BrowserScan) => {
@@ -190,7 +285,7 @@ export default function Scan() {
         setPhase({ kind: "scanning", scan });
       }
     },
-    [sendReplays, t],
+    [sendReplays, t]
   );
 
   useEffect(() => {
@@ -209,7 +304,12 @@ export default function Scan() {
         const scan = answer?.scan;
         if (scan && (scan.state === "queued" || scan.state === "running")) {
           setPhase({ kind: "scanning", scan });
-        } else if (scan?.state === "done" && scan.submission_id && Date.now() / 1000 - scan.created_at < 6 * 3600 && waitingOf(scan).length > 0) {
+        } else if (
+          scan?.state === "done" &&
+          scan.submission_id &&
+          Date.now() / 1000 - scan.created_at < 6 * 3600 &&
+          waitingOf(scan).length > 0
+        ) {
           setPhase({ kind: "finished", scan, failed: 0, missing: waitingOf(scan).length });
         } else {
           setPhase({ kind: "ready" });
@@ -219,7 +319,7 @@ export default function Scan() {
         if (!controller.signal.aborted) {
           setPhase({ kind: "failed", message: t("errors.other") });
         }
-      },
+      }
     );
     return () => controller.abort();
   }, [me, ready, t]);
@@ -238,7 +338,7 @@ export default function Scan() {
           }
           follow(scan);
         },
-        () => undefined,
+        () => undefined
       );
     }, POLL_MS);
     return () => {
@@ -248,7 +348,11 @@ export default function Scan() {
   }, [scanId, follow]);
 
   useEffect(() => {
-    const busy = phase.kind === "reading" || phase.kind === "sending" || phase.kind === "scanning" || phase.kind === "replays";
+    const busy =
+      phase.kind === "reading" ||
+      phase.kind === "sending" ||
+      phase.kind === "scanning" ||
+      phase.kind === "replays";
     if (!busy) {
       return;
     }
@@ -260,6 +364,10 @@ export default function Scan() {
   const chosen = async (event: ChangeEvent<HTMLInputElement>) => {
     const list = [...(event.target.files ?? [])];
     event.target.value = "";
+    await take(list);
+  };
+
+  const take = async (list: File[]) => {
     if (list.length === 0 || !state) {
       return;
     }
@@ -269,7 +377,9 @@ export default function Scan() {
       return;
     }
     setPhase({ kind: "reading", done: 0, total: list.length });
-    const reading = await readReplays(list, state.names, (done, total) => setPhase({ kind: "reading", done, total }));
+    const reading = await readReplays(list, state.names, (done, total) =>
+      setPhase({ kind: "reading", done, total })
+    );
     if (reading.picked.length === 0) {
       setPhase({ kind: "empty", reading });
       return;
@@ -281,7 +391,9 @@ export default function Scan() {
     }
     setPhase({ kind: "sending", sent: 0, total: packed.size });
     try {
-      const answer = await upload(packed, (sent, total) => setPhase({ kind: "sending", sent, total }));
+      const answer = await upload(packed, (sent, total) =>
+        setPhase({ kind: "sending", sent, total })
+      );
       if (answer.status === 202) {
         follow(answer.body as BrowserScan);
       } else if (answer.status === 409 && (answer.body as { scan?: BrowserScan } | null)?.scan) {
@@ -294,13 +406,29 @@ export default function Scan() {
     }
   };
 
-  const choose = () => picker.current?.click();
   const blocked =
     state?.limit != null
       ? t(`errors.${state.limit}`, { wait: later(state.retry_after ?? 3600) })
       : (state?.wait ?? 0) > 0
         ? t("errors.hourly_limit", { wait: later(state!.wait) })
         : null;
+  const [over, setOver] = useState(false);
+  const dropped = async (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setOver(false);
+    const open =
+      phase.kind === "ready" ||
+      phase.kind === "empty" ||
+      phase.kind === "failed" ||
+      phase.kind === "finished";
+    if (!open || !agreed || (blocked !== null && phase.kind !== "finished")) {
+      return;
+    }
+    const list = await filesOfEntries(droppedEntries(event.dataTransfer.items));
+    await take(list);
+  };
+  const choose = () => picker.current?.click();
+  const at = trackOf(phase);
 
   return (
     <PageShell>
@@ -309,18 +437,45 @@ export default function Scan() {
       </Cover>
       <Sheet>
         <div className="space-y-6 pt-4">
-          <div className="rounded-2xl bg-row p-5" aria-live="polite">
-            <input ref={picker} type="file" className="hidden" onChange={chosen} {...{ webkitdirectory: "", directory: "" }} multiple />
+          <div
+            aria-live="polite"
+            onDragOver={(event) => {
+              if (me && event.dataTransfer.types.includes("Files")) {
+                event.preventDefault();
+                setOver(true);
+              }
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={dropped}
+            className={`rounded-2xl border-2 border-dashed p-5 transition-colors sm:p-7 ${over ? "border-acc bg-row-hi" : "border-acc/30 bg-row"}`}
+          >
+            <input
+              ref={picker}
+              type="file"
+              className="hidden"
+              onChange={chosen}
+              {...{ webkitdirectory: "", directory: "" }}
+              multiple
+            />
+            {at && (
+              <div className="mb-6">
+                <Stepper at={at} t={t} />
+              </div>
+            )}
             {!ready ? (
               <p className="text-muted">{t("checking")}</p>
             ) : !me ? (
-              <div className="space-y-3">
-                <p className="text-muted">{t("logInFirst")}</p>
-                <a href={LOGIN_URL} onClick={rememberPage} className="btn-primary text-base">
-                  <LogIn aria-hidden size={18} />
-                  {t("logIn")}
-                </a>
-                <Consent />
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <FolderBadge />
+                <div className="space-y-3">
+                  <p className="text-xl font-medium text-lbl">{t("pick")}</p>
+                  <p className="text-muted">{t("logInFirst")}</p>
+                  <a href={LOGIN_URL} onClick={rememberPage} className="btn-primary text-base">
+                    <LogIn aria-hidden size={18} />
+                    {t("logIn")}
+                  </a>
+                  <Consent />
+                </div>
               </div>
             ) : (
               <Panel
@@ -337,15 +492,8 @@ export default function Scan() {
           </div>
 
           <Section title={t("differsTitle")}>
-            <ul className="space-y-2.5">
-              {t.raw<string[]>("differs").map((line) => (
-                <li key={line} className="flex gap-3 text-muted">
-                  <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-acc" />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-muted">
+            <Compare t={t} />
+            <p className="mt-4 text-muted">
               {t.rich("program", {
                 link: (text) => (
                   <Link to="/download" className="link">
@@ -357,11 +505,15 @@ export default function Scan() {
           </Section>
 
           <Section title={t("stepsTitle")}>
-            <ol className="space-y-2.5">
-              {[t("steps.login"), t.rich("steps.folder", { path: () => <CopyPath t={t} /> }), t("steps.wait")].map((line, index) => (
-                <li key={index} className="flex gap-3 text-muted">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-btn text-sm font-semibold text-acc">{index + 1}</span>
-                  <span className="pt-px">{line}</span>
+            <ol className="space-y-4">
+              {[
+                t("steps.login"),
+                t.rich("steps.folder", { path: () => <CopyPath t={t} /> }),
+                t("steps.wait"),
+              ].map((line, index) => (
+                <li key={index} className="flex items-start gap-4 text-muted">
+                  <span className="hit-circle hit-circle-sm">{index + 1}</span>
+                  <span className="pt-1">{line}</span>
                 </li>
               ))}
             </ol>
@@ -369,11 +521,83 @@ export default function Scan() {
           </Section>
 
           <Section title={t("sentTitle")}>
-            <p className="text-muted">{t("sent")}</p>
+            <div aria-hidden className="flex h-4 overflow-hidden rounded-full bg-btn">
+              <span className="w-[4%] min-w-3 bg-acc" />
+              <span className="flex-1 bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgb(var(--c-divider))_6px_8px)]" />
+            </div>
+            <div className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm">
+              <span className="font-medium text-acc">{t("sentHead")}</span>
+              <span className="text-meta">{t("sentRest")}</span>
+            </div>
+            <p className="mt-4 text-muted">{t("sent")}</p>
           </Section>
         </div>
       </Sheet>
     </PageShell>
+  );
+}
+
+function FolderBadge({ done = false, warn = false }: { done?: boolean; warn?: boolean }) {
+  const Icon = done ? CheckCircle2 : warn ? AlertTriangle : FolderOpen;
+  return (
+    <span
+      className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${done ? "bg-up/15 text-up" : warn ? "bg-down/15 text-down" : "bg-acc/15 text-acc"}`}
+    >
+      <Icon aria-hidden size={30} />
+    </span>
+  );
+}
+
+function Mark({ value }: { value: string | boolean }) {
+  if (value === true) {
+    return <Check aria-label="yes" size={18} className="text-up" />;
+  }
+  if (value === false) {
+    return <Minus aria-label="no" size={18} className="text-faint" />;
+  }
+  return <span>{value}</span>;
+}
+
+function Compare({ t }: { t: Text }) {
+  const rows =
+    t.raw<{ what: string; site: string | boolean; program: string | boolean }[]>("compare");
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[34rem] border-collapse text-left">
+        <thead>
+          <tr className="text-sm text-meta">
+            <th className="w-1/3 pb-2 font-normal" />
+            <th className="pb-2 font-medium">
+              <span className="inline-flex items-center gap-1.5 text-lbl">
+                <FileSearch aria-hidden size={15} className="text-acc" />
+                {t("compareSite")}
+              </span>
+            </th>
+            <th className="pb-2 font-medium">
+              <span className="inline-flex items-center gap-1.5 text-lbl">
+                <Monitor aria-hidden size={15} className="text-acc" />
+                {t("compareProgram")}
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.what} className="border-t border-divider align-top">
+              <th scope="row" className="py-2.5 pr-4 font-normal text-lbl">
+                {row.what}
+              </th>
+              <td className="py-2.5 pr-4 text-muted">
+                <Mark value={row.site} />
+              </td>
+              <td className="py-2.5 text-muted">
+                <Mark value={row.program} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -390,7 +614,12 @@ interface PanelProps {
 
 function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me }: PanelProps) {
   const chooseButton = (label: string, disabled = false) => (
-    <button type="button" onClick={choose} disabled={disabled} className="btn-primary text-base disabled:cursor-not-allowed disabled:opacity-50">
+    <button
+      type="button"
+      onClick={choose}
+      disabled={disabled}
+      className="btn-primary text-base disabled:cursor-not-allowed disabled:opacity-50"
+    >
       <FolderOpen aria-hidden size={18} />
       {label}
     </button>
@@ -401,14 +630,18 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me }: PanelPro
     case "reading":
       return (
         <div>
-          <p className="text-lbl">{t("reading", { done: f.whole(phase.done), total: f.whole(phase.total) })}</p>
+          <p className="text-lbl">
+            {t("reading", { done: f.whole(phase.done), total: f.whole(phase.total) })}
+          </p>
           <Bar value={phase.total ? phase.done / phase.total : null} />
         </div>
       );
     case "sending":
       return (
         <div>
-          <p className="text-lbl">{t("sending", { sent: f.size(phase.sent), total: f.size(phase.total) })}</p>
+          <p className="text-lbl">
+            {t("sending", { sent: f.size(phase.sent), total: f.size(phase.total) })}
+          </p>
           <Bar value={phase.total ? phase.sent / phase.total : null} />
         </div>
       );
@@ -430,64 +663,93 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me }: PanelPro
       );
     case "finished":
       return (
-        <div className="space-y-3">
-          <p className="text-lbl">{t("done")}</p>
-          {phase.scan.warning && <p className="text-sm text-meta">{t("picturesLater")}</p>}
-          {phase.failed > 0 && <p className="text-sm text-muted">{t("replaysFailed", { count: phase.failed })}</p>}
-          {phase.missing > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm text-muted">{t("replaysMissing", { count: phase.missing })}</p>
-              {chooseButton(t("chooseAgain"))}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <FolderBadge done />
+          <div className="space-y-3">
+            <p className="text-xl font-medium text-lbl">{t("done")}</p>
+            {phase.scan.warning && <p className="text-sm text-meta">{t("picturesLater")}</p>}
+            {phase.failed > 0 && (
+              <p className="text-sm text-muted">{t("replaysFailed", { count: phase.failed })}</p>
+            )}
+            {phase.missing > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm text-muted">
+                  {t("replaysMissing", { count: phase.missing })}
+                </p>
+                {chooseButton(t("chooseAgain"))}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <Link to={`/u/${me.id}`} className="btn-primary text-base">
+                {t("open")}
+              </Link>
+              <Link to={`/pictures/${me.id}`} className="btn-secondary text-base">
+                {t("pictures")}
+              </Link>
             </div>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <Link to={`/u/${me.id}`} className="btn-primary text-base">
-              {t("open")}
-            </Link>
-            <Link to={`/pictures/${me.id}`} className="btn-secondary text-base">
-              {t("pictures")}
-            </Link>
           </div>
         </div>
       );
     case "empty":
       return (
-        <div className="space-y-3">
-          <p className="text-lbl">{t("noneOfYours", { name: me.username })}</p>
-          <p className="text-sm text-muted">{t("emptyDetails", { replays: phase.reading.replays, others: phase.reading.others })}</p>
-          {chooseButton(t("chooseOther"))}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <FolderBadge warn />
+          <div className="space-y-3">
+            <p className="text-xl font-medium text-lbl">
+              {t("noneOfYours", { name: me.username })}
+            </p>
+            <p className="text-sm text-muted">
+              {t("emptyDetails", { replays: phase.reading.replays, others: phase.reading.others })}
+            </p>
+            {chooseButton(t("chooseOther"))}
+          </div>
         </div>
       );
     case "failed":
       return (
-        <div className="space-y-3">
-          <p className="text-lbl">{t("failed")}</p>
-          <p className="text-sm text-muted">{phase.message}</p>
-          {chooseButton(t("tryAgain"), !agreed || blocked !== null)}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <FolderBadge warn />
+          <div className="space-y-3">
+            <p className="text-xl font-medium text-lbl">{t("failed")}</p>
+            <p className="text-sm text-muted">{phase.message}</p>
+            {chooseButton(t("tryAgain"), !agreed || blocked !== null)}
+          </div>
         </div>
       );
     case "ready":
       return (
-        <div className="space-y-4">
-          <label className="flex cursor-pointer items-start gap-3 text-muted">
-            <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-acc" />
-            <span>
-              {t.rich("agree", {
-                terms: (text) => (
-                  <Link to="/terms" className="link">
-                    {text}
-                  </Link>
-                ),
-                privacy: (text) => (
-                  <Link to="/privacy" className="link">
-                    {text}
-                  </Link>
-                ),
-              })}
-            </span>
-          </label>
-          {blocked && <p className="text-sm text-muted">{blocked}</p>}
-          {chooseButton(t("choose"), !agreed || blocked !== null)}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <FolderBadge />
+          <div className="min-w-0 space-y-4">
+            <div>
+              <p className="text-xl font-medium text-lbl">{t("pick")}</p>
+              <p className="mt-1 text-sm text-meta">{t("dropHint")}</p>
+            </div>
+            <label className="flex cursor-pointer items-start gap-3 text-muted">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(event) => setAgreed(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-acc"
+              />
+              <span>
+                {t.rich("agree", {
+                  terms: (text) => (
+                    <Link to="/terms" className="link">
+                      {text}
+                    </Link>
+                  ),
+                  privacy: (text) => (
+                    <Link to="/privacy" className="link">
+                      {text}
+                    </Link>
+                  ),
+                })}
+              </span>
+            </label>
+            {blocked && <p className="text-sm text-muted">{blocked}</p>}
+            {chooseButton(t("choose"), !agreed || blocked !== null)}
+          </div>
         </div>
       );
   }
