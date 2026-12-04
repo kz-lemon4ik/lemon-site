@@ -1,4 +1,4 @@
-import { CheckCircle2, HelpCircle, XCircle } from "lucide-react";
+import { CheckCircle2, HelpCircle, Image as ImageIcon, XCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Avatar from "@/components/Avatar";
@@ -7,26 +7,40 @@ import Consent from "@/components/Consent";
 import FadeIn from "@/components/FadeIn";
 import FixedTable from "@/components/FixedTable";
 import Hint from "@/components/Hint";
+import { Cover, PageShell, Sheet } from "@/components/Layout";
+import { LostTop } from "@/components/LostTop";
 import Milestones from "@/components/Milestones";
 import Modes from "@/components/Modes";
-import UnrankedPp from "@/components/UnrankedPp";
-import { Cover, PageShell, Sheet } from "@/components/Layout";
-import ScansChart from "@/components/ScansChart";
 import ModeSwitch from "@/components/ModeSwitch";
 import { FixBar } from "@/components/Progress";
-import { LostTop } from "@/components/LostTop";
+import ScansChart from "@/components/ScansChart";
 import ScoreTable from "@/components/ScoreTable";
-import StatusTicks from "@/components/StatusTicks";
 import { Message, Rows } from "@/components/States";
+import StatusTicks from "@/components/StatusTicks";
 import Tabs from "@/components/Tabs";
-import { api, ApiError, type ExtraRow, type Fix, LOGIN_URL, LOST_STATUSES, type LostScore, type LostStatus, type Me, type OwnScan, type PotentialRow, type Progress, type ScanPage } from "@/lib/api";
-import { asLost } from "@/lib/combined";
+import UnrankedPp from "@/components/UnrankedPp";
+import {
+  api,
+  ApiError,
+  LOGIN_URL,
+  LOST_STATUSES,
+  type ExtraRow,
+  type Fix,
+  type LostScore,
+  type LostStatus,
+  type Me,
+  type OwnScan,
+  type PotentialRow,
+  type Progress,
+  type ScanPage,
+} from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
+import { asLost } from "@/lib/combined";
 import { useFormat } from "@/lib/format";
 import { bestPlace, linkTo, type Placed } from "@/lib/hall";
-import { shownHistory, summaryOf } from "@/lib/milestones";
 import { useSection, type Words } from "@/lib/i18n";
+import { shownHistory, summaryOf } from "@/lib/milestones";
 import { track } from "@/lib/progress";
 import { smoothly } from "@/lib/smooth";
 import { useTitle } from "@/lib/title";
@@ -42,9 +56,18 @@ type Load =
   | { status: "missing" }
   | { status: "error" };
 
-type Found = { rows: PotentialRow[]; online: PotentialRow[]; lost: PotentialRow[]; extras: ExtraRow[] };
+type Found = {
+  rows: PotentialRow[];
+  online: PotentialRow[];
+  lost: PotentialRow[];
+  extras: ExtraRow[];
+};
 
-type Top = { status: "idle" } | { status: "loading" } | ({ status: "ready" } & Found) | { status: "error" };
+type Top =
+  | { status: "idle" }
+  | { status: "loading" }
+  | ({ status: "ready" } & Found)
+  | { status: "error" };
 
 type View = "lost" | "milestones" | "unranked" | "scans";
 
@@ -62,19 +85,28 @@ export function HallTitle({ title, me }: { title: Placed; me: string }) {
   const t = useSection("profile");
   const f = useFormat();
   return (
-    <Link to={linkTo({ top: title.top, me })} className="chip max-w-full whitespace-normal rounded-xl bg-acc/15 text-acc transition-colors hover:bg-acc/25">
+    <Link
+      to={linkTo({ top: title.top, me })}
+      className="chip max-w-full whitespace-normal rounded-xl bg-acc/15 text-acc transition-colors hover:bg-acc/25"
+    >
       {t("hallTitle", { place: f.whole(title.place), top: t(`hallTop.${title.top}`) })}
     </Link>
   );
 }
 
-export function Summary({ page }: { page: Pick<ScanPage, "summary_stats" | "history" | "coverage"> }) {
+export function Summary({
+  page,
+}: {
+  page: Pick<ScanPage, "summary_stats" | "history" | "coverage">;
+}) {
   const t = useSection("profile");
   const f = useFormat();
   const summary = summaryOf(page, f);
   return (
     <div className="mt-5">
-      <dl className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+      <dl
+        className={`grid gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-12 ${summary.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}
+      >
         {summary.map((item) => (
           <div
             key={item.key}
@@ -101,7 +133,11 @@ function ScanState({ scan, t }: { scan: OwnScan; t: Text }) {
       ? [CheckCircle2, "text-up", `${t("verifiedState")}. ${check("verifiedHint")}`]
       : scan.status === "unverified"
         ? [HelpCircle, "text-meta", `${t("checkingState")}. ${check("checkingHint")}`]
-        : [XCircle, "text-down", `${scan.status === "failed" ? t("checkFailed") : t("hidden")}. ${t("hiddenHint")}`];
+        : [
+            XCircle,
+            "text-down",
+            `${scan.status === "failed" ? t("checkFailed") : t("hidden")}. ${t("hiddenHint")}`,
+          ];
   return (
     <span role="img" aria-label={label} title={label} className="grid place-items-center">
       <Icon aria-hidden size={20} className={tone} />
@@ -161,7 +197,8 @@ function OwnScans({
             <span className="font-semibold text-down">{f.lostPp(scan.lost_pp)}</span>
             <span className="text-muted">
               {t("scanLost", { count: scan.lost_ranked })}
-              {scan.lost_total > scan.lost_ranked && t("scanOf", { total: f.whole(scan.lost_total) })}
+              {scan.lost_total > scan.lost_ranked &&
+                t("scanOf", { total: f.whole(scan.lost_total) })}
             </span>
             <span className="ml-auto">
               <ScanState scan={scan} t={t} />
@@ -169,9 +206,19 @@ function OwnScans({
           </Link>
           <span className="flex w-full gap-2 pb-3 pl-4 sm:w-auto sm:pb-0 sm:pl-0">
             {scan.visibility === "public" && (
-              <ConfirmButton label={t("unpublish")} hint={t("unpublishHint")} confirmText={t("confirmAgain")} run={() => act(scan, "unpublish")} />
+              <ConfirmButton
+                label={t("unpublish")}
+                hint={t("unpublishHint")}
+                confirmText={t("confirmAgain")}
+                run={() => act(scan, "unpublish")}
+              />
             )}
-            <ConfirmButton label={t("delete")} hint={t("deleteHint")} confirmText={t("confirmAgain")} run={() => act(scan, "delete")} />
+            <ConfirmButton
+              label={t("delete")}
+              hint={t("deleteHint")}
+              confirmText={t("confirmAgain")}
+              run={() => act(scan, "delete")}
+            />
           </span>
         </li>
       ))}
@@ -229,15 +276,30 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   const [statuses, setStatuses] = useState<ReadonlySet<LostStatus>>(() => new Set(LOST_STATUSES));
   const picked = LOST_STATUSES.filter((status) => statuses.has(status)).join(",");
   const toggleStatus = (status: LostStatus) =>
-    setStatuses((current) => new Set(LOST_STATUSES.filter((each) => current.has(each) !== (each === status))));
+    setStatuses(
+      (current) => new Set(LOST_STATUSES.filter((each) => current.has(each) !== (each === status)))
+    );
 
   const fetchTop = useCallback(() => {
     if (!topRequest.current) {
-      const ask = (query: { offset: number; limit: number; potential?: boolean; extras?: boolean }) => (scan ? api.scan(scan, query) : api.player(id, query));
-      const request = ask({ offset: 0, limit: 100, potential: true, extras: true }).then(async (found) => {
-        const more = found.total_count > 100 ? (await ask({ offset: 100, limit: 100 })).lost_scores : [];
-        return { rows: found.potential_top ?? [], online: found.online_top ?? [], lost: [...found.lost_scores, ...more].map(asLost), extras: found.extras ?? [] };
-      });
+      const ask = (query: {
+        offset: number;
+        limit: number;
+        potential?: boolean;
+        extras?: boolean;
+      }) => (scan ? api.scan(scan, query) : api.player(id, query));
+      const request = ask({ offset: 0, limit: 100, potential: true, extras: true }).then(
+        async (found) => {
+          const more =
+            found.total_count > 100 ? (await ask({ offset: 100, limit: 100 })).lost_scores : [];
+          return {
+            rows: found.potential_top ?? [],
+            online: found.online_top ?? [],
+            lost: [...found.lost_scores, ...more].map(asLost),
+            extras: found.extras ?? [],
+          };
+        }
+      );
       topRequest.current = request;
       request.catch(() => {
         if (topRequest.current === request) {
@@ -267,7 +329,9 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     const controller = new AbortController();
     const ask = (sorted: boolean) => {
       const query = { offset: 0, limit: PAGE, gap: sorted, statuses: statusesOf(picked) };
-      return scan ? api.scan(scan, query, controller.signal) : api.player(id, query, controller.signal);
+      return scan
+        ? api.scan(scan, query, controller.signal)
+        : api.player(id, query, controller.signal);
     };
     track(ask(gap)).then(
       (page) => {
@@ -276,15 +340,17 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
         if (!pages.current.has(keyOf(!gap))) {
           ask(!gap).then(
             (other) => pages.current.set(keyOf(!gap), other),
-            () => undefined,
+            () => undefined
           );
         }
       },
       (error: unknown) => {
         if (!controller.signal.aborted) {
-          setLoad({ status: error instanceof ApiError && error.status === 404 ? "missing" : "error" });
+          setLoad({
+            status: error instanceof ApiError && error.status === 404 ? "missing" : "error",
+          });
         }
-      },
+      }
     );
     return () => controller.abort();
   }, [id, scan, gap, version, picked]);
@@ -300,7 +366,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
         if (!controller.signal.aborted) {
           setOwn([]);
         }
-      },
+      }
     );
     return () => controller.abort();
   }, [owner, version]);
@@ -333,7 +399,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     setTop({ status: "loading" });
     track(fetchTop()).then(
       (found) => setTop({ status: "ready", ...found }),
-      () => setTop({ status: "error" }),
+      () => setTop({ status: "error" })
     );
   };
 
@@ -345,7 +411,8 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   };
 
   const page = load.status === "ready" ? load.page : null;
-  const name = page?.metadata.user_identifier ?? (owner ? me.username : /^\d+$/.test(id) ? null : id);
+  const name =
+    page?.metadata.user_identifier ?? (owner ? me.username : /^\d+$/.test(id) ? null : id);
   const userId = page?.metadata.user_id ?? (owner ? me.id : /^\d+$/.test(id) ? Number(id) : null);
   useTitle(name ?? undefined);
   const early = scan === null && /^\d+$/.test(id) ? Number(id) : null;
@@ -369,7 +436,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           setProgress("failed");
           setFixes([]);
         }
-      },
+      }
     );
     return () => controller.abort();
   }, [wanted, progressId, version]);
@@ -382,8 +449,14 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     setFixesBusy(true);
     track(api.progress(progressId, fixes.length, FIX_PAGE))
       .then(
-        (next) => setFixes((current) => [...current, ...next.fixes.filter((fix) => !current.some((known) => known.beatmap_id === fix.beatmap_id))]),
-        () => undefined,
+        (next) =>
+          setFixes((current) => [
+            ...current,
+            ...next.fixes.filter(
+              (fix) => !current.some((known) => known.beatmap_id === fix.beatmap_id)
+            ),
+          ]),
+        () => undefined
       )
       .finally(() => {
         loadingFixes.current = false;
@@ -421,15 +494,32 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
   }
   tabs.push({ id: "lost", label: t("tool.lostTab") });
   const lostModes: { id: LostMode; label: string }[] = [
-    { id: "lost", label: page ? `${t("tool.lostPlays")} · ${f.whole(page.summary_stats.lost_scores_total)}` : t("tool.lostPlays") },
+    {
+      id: "lost",
+      label: page
+        ? `${t("tool.lostPlays")} · ${f.whole(page.summary_stats.lost_scores_total)}`
+        : t("tool.lostPlays"),
+    },
   ];
   if (page) {
-    lostModes.push({ id: "top", label: top.status === "ready" && top.rows.length > 0 ? `${t("tool.top")} · ${f.whole(top.rows.length)}` : t("tool.top") });
+    lostModes.push({
+      id: "top",
+      label:
+        top.status === "ready" && top.rows.length > 0
+          ? `${t("tool.top")} · ${f.whole(top.rows.length)}`
+          : t("tool.top"),
+    });
   }
   if (banded) {
-    lostModes.push({ id: "fixed", label: tracked ? `${fixedText("tabFixed")} · ${f.whole(tracked.fixed)}` : fixedText("tabFixed") });
+    lostModes.push({
+      id: "fixed",
+      label: tracked
+        ? `${fixedText("tabFixed")} · ${f.whole(tracked.fixed)}`
+        : fixedText("tabFixed"),
+    });
   }
-  const lostPool = top.status === "ready" ? [...top.rows.filter((row) => row.lost), ...top.lost] : [];
+  const lostPool =
+    top.status === "ready" ? [...top.rows.filter((row) => row.lost), ...top.lost] : [];
   if (owner) {
     tabs.push({ id: "scans", label: own ? `${t("tabScans")} · ${own.length}` : t("tabScans") });
   }
@@ -468,23 +558,52 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
         <div className="relative z-10 flex flex-wrap items-end gap-x-3 gap-y-2 pt-1 sm:gap-x-5">
           <div className="-mt-[54px] shrink-0 sm:-mt-[84px]">
             <span className="sm:hidden">
-              <Avatar id={userId} name={name ?? ""} size={80} square className="border-4 border-card" />
+              <Avatar
+                id={userId}
+                name={name ?? ""}
+                size={80}
+                square
+                className="border-4 border-card"
+              />
             </span>
             <span className="hidden sm:block">
-              <Avatar id={userId} name={name ?? ""} size={124} square className="border-4 border-card" />
+              <Avatar
+                id={userId}
+                name={name ?? ""}
+                size={124}
+                square
+                className="border-4 border-card"
+              />
             </span>
           </div>
-          <div className="min-w-0 flex-1 pb-1.5 pr-10 sm:pr-12">
+          <div className="min-w-0 flex-1 pb-1.5 pr-20 sm:pr-24">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1 title={name ?? undefined} className="truncate text-xl sm:text-4xl">
-                {name ?? <span aria-hidden className="inline-block h-[0.8em] w-40 animate-pulse rounded-lg bg-btn align-middle sm:w-56" />}
+                {name ?? (
+                  <span
+                    aria-hidden
+                    className="inline-block h-[0.8em] w-40 animate-pulse rounded-lg bg-btn align-middle sm:w-56"
+                  />
+                )}
               </h1>
-              {title && !viewing && userId && (
-                <HallTitle title={title} me={String(userId)} />
-              )}
+              {title && !viewing && userId && <HallTitle title={title} me={String(userId)} />}
             </div>
-            {page?.metadata.analysis_timestamp && <p className="mt-1 text-xs text-meta">{t("scannedOn", { date: f.day(page.metadata.analysis_timestamp) })}</p>}
+            {page?.metadata.analysis_timestamp && (
+              <p className="mt-1 text-xs text-meta">
+                {t("scannedOn", { date: f.day(page.metadata.analysis_timestamp) })}
+              </p>
+            )}
           </div>
+          {userId && (
+            <Link
+              to={`/pictures/${userId}`}
+              aria-label={t("pictures")}
+              title={t("pictures")}
+              className="absolute right-11 top-2 grid h-9 w-9 place-items-center rounded-full bg-btn text-lbl transition-colors hover:bg-acc hover:text-white"
+            >
+              <ImageIcon aria-hidden size={18} />
+            </Link>
+          )}
           {userId && (
             <a
               href={`https://osu.ppy.sh/users/${userId}`}
@@ -518,8 +637,15 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
         {currentView === "lost" && lostModes.length > 1 && (
           <FadeIn show={currentView}>
             <div className="flex flex-wrap items-center gap-2 pt-4">
-              <Modes label={t("tool.lostTab")} value={lostMode} onChange={openLost} options={lostModes} />
-              {lostMode === "top" && <Hint label={t("tool.topAbout")} text={t("tool.lostTopHint")} />}
+              <Modes
+                label={t("tool.lostTab")}
+                value={lostMode}
+                onChange={openLost}
+                options={lostModes}
+              />
+              {lostMode === "top" && (
+                <Hint label={t("tool.topAbout")} text={t("tool.lostTopHint")} />
+              )}
             </div>
           </FadeIn>
         )}
@@ -540,7 +666,12 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           {currentView === "lost" &&
             lostMode === "fixed" &&
             (tracked ? (
-              <FixedTable fixes={fixes} total={tracked.fixes_total} more={moreFixes} busy={fixesBusy} />
+              <FixedTable
+                fixes={fixes}
+                total={tracked.fixes_total}
+                more={moreFixes}
+                busy={fixesBusy}
+              />
             ) : progress === "failed" ? (
               <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>
             ) : (
@@ -551,7 +682,11 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           {currentView === "lost" &&
             lostMode === "top" &&
             page &&
-            (top.status === "ready" ? <LostTop rows={top.rows} /> : <PotentialTop top={top} retry={loadTop} t={t} />)}
+            (top.status === "ready" ? (
+              <LostTop rows={top.rows} />
+            ) : (
+              <PotentialTop top={top} retry={loadTop} t={t} />
+            ))}
           {currentView === "unranked" &&
             extrasCount > 0 &&
             page &&
@@ -570,7 +705,9 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
           {currentView === "lost" && lostMode === "lost" && (
             <>
               {load.status === "loading" && <Rows />}
-              {load.status === "error" && <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>}
+              {load.status === "error" && (
+                <Message title={t("loadFailedTitle")}>{t("loadFailed")}</Message>
+              )}
               {load.status === "missing" && owner && (
                 <Message
                   title={scan ? t("goneTitle") : t("nothingTitle")}
@@ -585,7 +722,11 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
               )}
               {load.status === "ready" && (
                 <>
-                  <StatusTicks counts={load.page.summary_stats.lost_by_status} on={statuses} toggle={toggleStatus} />
+                  <StatusTicks
+                    counts={load.page.summary_stats.lost_by_status}
+                    on={statuses}
+                    toggle={toggleStatus}
+                  />
                   {load.rows.length === 0 && statuses.size < LOST_STATUSES.length ? (
                     <Message title={t("nothingTicked")}>{t("nothingTickedText")}</Message>
                   ) : load.rows.length === 0 ? (
@@ -610,8 +751,17 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
                   )}
                   {load.rows.length < load.page.total_count && (
                     <div className="mt-4 text-center">
-                      <button type="button" className="btn-small px-5 py-2" disabled={more === "loading"} onClick={showMore}>
-                        {more === "loading" ? t("loading") : more === "error" ? t("tryAgain") : t("showMore")}
+                      <button
+                        type="button"
+                        className="btn-small px-5 py-2"
+                        disabled={more === "loading"}
+                        onClick={showMore}
+                      >
+                        {more === "loading"
+                          ? t("loading")
+                          : more === "error"
+                            ? t("tryAgain")
+                            : t("showMore")}
                       </button>
                     </div>
                   )}

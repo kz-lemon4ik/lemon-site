@@ -116,7 +116,7 @@ function Stepper({ at, t }: { at: Track; t: Text }) {
                 now
                   ? "bg-acc text-white ring-4 ring-acc/25"
                   : done
-                    ? "bg-acc/20 text-acc"
+                    ? "bg-row text-acc ring-2 ring-acc/60"
                     : "bg-btn text-faint"
               }`}
             >
@@ -181,7 +181,7 @@ function CopyPath({ t }: { t: Text }) {
 
 const STAGES = ["starting", "replays", "maps", "scan", "pictures"] as const;
 const ERRORS = ["scan_running", "busy", "too_big", "terms_required", "login_required"] as const;
-const WAITS = ["hourly_limit", "daily_limit", "daily_busy", "budget"] as const;
+const WAITS = ["hourly_limit", "daily_limit", "daily_busy", "budget", "library"] as const;
 
 function stageOf(scan: BrowserScan): (typeof STAGES)[number] {
   return STAGES.find((stage) => stage === scan.stage) ?? "starting";
@@ -349,11 +349,7 @@ export default function Scan() {
   }, [scanId, follow]);
 
   useEffect(() => {
-    const busy =
-      phase.kind === "reading" ||
-      phase.kind === "sending" ||
-      phase.kind === "scanning" ||
-      phase.kind === "replays";
+    const busy = phase.kind === "reading" || phase.kind === "sending" || phase.kind === "replays";
     if (!busy) {
       return;
     }
@@ -362,7 +358,16 @@ export default function Scan() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [phase.kind]);
 
+  const [picking, setPicking] = useState(false);
+  useEffect(() => {
+    const input = picker.current;
+    const stop = () => setPicking(false);
+    input?.addEventListener("cancel", stop);
+    return () => input?.removeEventListener("cancel", stop);
+  }, []);
+
   const chosen = async (event: ChangeEvent<HTMLInputElement>) => {
+    setPicking(false);
     const list = [...(event.target.files ?? [])];
     event.target.value = "";
     await take(list);
@@ -428,7 +433,10 @@ export default function Scan() {
     const list = await filesOfEntries(droppedEntries(event.dataTransfer.items));
     await take(list);
   };
-  const choose = () => picker.current?.click();
+  const choose = () => {
+    setPicking(true);
+    picker.current?.click();
+  };
   const at = trackOf(phase);
 
   return (
@@ -487,6 +495,7 @@ export default function Scan() {
                 setAgreed={setAgreed}
                 blocked={blocked}
                 choose={choose}
+                picking={picking}
                 me={me}
               />
             )}
@@ -615,20 +624,29 @@ interface PanelProps {
   setAgreed: (value: boolean) => void;
   blocked: string | null;
   choose: () => void;
+  picking: boolean;
   me: { id: number; username: string };
 }
 
-function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me }: PanelProps) {
+function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking }: PanelProps) {
   const chooseButton = (label: string, disabled = false) => (
-    <button
-      type="button"
-      onClick={choose}
-      disabled={disabled}
-      className="btn-primary text-base disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      <FolderOpen aria-hidden size={18} />
-      {label}
-    </button>
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={choose}
+        disabled={disabled || picking}
+        className="btn-primary text-base disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <FolderOpen aria-hidden size={18} />
+        {label}
+      </button>
+      {picking && (
+        <p className="flex items-start gap-2 text-sm text-muted">
+          <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-acc" />
+          {t("opening")}
+        </p>
+      )}
+    </div>
   );
   switch (phase.kind) {
     case "loading":
@@ -672,7 +690,10 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me }: PanelPro
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           <FolderBadge done />
           <div className="space-y-3">
-            <p className="text-xl font-medium text-lbl">{t("done")}</p>
+            <div>
+              <p className="text-xl font-medium text-lbl">{t("done")}</p>
+              <p className="mt-1 text-muted">{t("doneHint")}</p>
+            </div>
             {phase.scan.warning && <p className="text-sm text-meta">{t("picturesLater")}</p>}
             {phase.failed > 0 && (
               <p className="text-sm text-muted">{t("replaysFailed", { count: phase.failed })}</p>

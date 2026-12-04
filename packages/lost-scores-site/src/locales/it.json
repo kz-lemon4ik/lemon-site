@@ -496,7 +496,8 @@
       "loved": "Loved",
       "unranked": "Unranked",
       "lost": "Persi"
-    }
+    },
+    "pictures": "Immagini"
   },
   "progress": {
     "fixed": "Recuperati",
@@ -720,13 +721,14 @@
     "logIn": "Accedi con osu!",
     "agree": "Accetto i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>: la scansione, le sue immagini e i replay delle giocate perse nel mio Potential Top diventano pubblici su osu! Scans.",
     "choose": "Scegli la cartella dei replay",
+    "opening": "Apertura della cartella… Con migliaia di replay il browser può metterci un minuto e perfino dire che la pagina non risponde: aspetta, sta leggendo la cartella.",
     "chooseAgain": "Scegli di nuovo la cartella",
     "chooseOther": "Scegli un'altra cartella",
     "tryAgain": "Riprova",
     "copy": "Copia il percorso",
     "reading": "Lettura dei replay: {{done}} di {{total}}",
     "sending": "Invio delle intestazioni dei replay: {{sent}} di {{total}}",
-    "keepOpen": "Tieni aperta questa pagina: quando la scansione è pronta, invia i replay delle giocate perse dalla stessa cartella.",
+    "keepOpen": "Puoi chiudere questa pagina: il server finisce la scansione da solo. Solo i replay delle giocate perse li invia la pagina: torna più tardi e scegli di nuovo la cartella.",
     "keepOpenReplays": "Tieni aperta questa pagina finché i replay non sono inviati.",
     "stages": {
       "queued": "In coda: {{place}}",
@@ -746,12 +748,13 @@
     },
     "replays": "Invio dei replay delle giocate perse: {{done}} di {{total}}",
     "done": "La scansione è pronta e pubblicata.",
+    "doneHint": "È sul tuo profilo e nella Hall of Copium, e le sue immagini sono pronte da condividere.",
     "picturesLater": "Questa volta le immagini non sono state disegnate. Tutto il resto è a posto.",
     "replaysFailed_one": "Il server non ha accettato {{count}} replay.",
     "replaysFailed_other": "Il server non ha accettato {{count}} replay.",
     "replaysMissing_one": "{{count}} replay di una giocata persa aspetta ancora: scegli la stessa cartella per inviarlo.",
     "replaysMissing_other": "{{count}} replay di giocate perse aspettano ancora: scegli la stessa cartella per inviarli.",
-    "open": "Apri la scansione",
+    "open": "Apri il tuo profilo",
     "pictures": "Le tue immagini",
     "noneOfYours": "In questa cartella non ci sono replay osu!standard di {{name}}.",
     "emptyDetails": "Replay nella cartella: {{replays}}, di altri giocatori o modalità: {{others}}. Scegli Data\\r dentro la cartella di osu!.",
@@ -773,7 +776,8 @@
       "other": "Qualcosa è andato storto sul server. Riprova più tardi.",
       "daily_limit": "Le tue scansioni sul sito per oggi sono finite. Riprova tra {{wait}} o scansiona con il programma.",
       "daily_busy": "Il server ha fatto tutte le scansioni di oggi. Riprova tra {{wait}} o scansiona con il programma.",
-      "budget": "Le scansioni sul sito sono in pausa fino al 1° del mese prossimo. Il programma scansiona e pubblica come sempre."
+      "budget": "Le scansioni sul sito sono in pausa fino al 1° del mese prossimo. Il programma scansiona e pubblica come sempre.",
+      "library": "Il server sta ancora preparando la sua copia delle mappe di osu!. Le scansioni sul sito si aprono appena è pronta, di solito entro un'ora."
     },
     "differsTitle": "In cosa è diversa dal programma",
     "compareSite": "Sul sito",

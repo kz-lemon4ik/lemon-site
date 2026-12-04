@@ -19,7 +19,7 @@ export interface ScanState {
   terms: string;
   agreed: boolean;
   wait: number;
-  limit: "daily_limit" | "daily_busy" | "budget" | null;
+  limit: "daily_limit" | "daily_busy" | "budget" | "library" | null;
   retry_after: number | null;
   max_bytes: number;
   scan: BrowserScan | null;
@@ -63,13 +63,18 @@ export function inReplayFolder(file: File): boolean {
 
 const AT_ONCE = 8;
 
+const PROGRESS_MS = 120;
+
 export async function readReplays(files: File[], names: string[], progress: (done: number, total: number) => void): Promise<Reading> {
   const wanted = new Set(names.map(nameKey));
   const seen = new Set<string>();
   const replays = files.filter((file) => inReplayFolder(file) && !seen.has(file.name) && Boolean(seen.add(file.name)));
   const reading: Reading = { replays: replays.length, picked: [], others: 0, unreadable: 0 };
+  let shown = 0;
+  progress(0, replays.length);
   for (let start = 0; start < replays.length; start += AT_ONCE) {
-    if (start % 400 === 0) {
+    if (performance.now() - shown > PROGRESS_MS) {
+      shown = performance.now();
       progress(start, replays.length);
     }
     const batch = replays.slice(start, start + AT_ONCE);

@@ -525,7 +525,8 @@
       "loved": "Loved",
       "unranked": "Unranked",
       "lost": "Lost"
-    }
+    },
+    "pictures": "Pictures"
   },
   "progress": {
     "fixed": "Fixed",
@@ -985,13 +986,14 @@
     "logIn": "Log in with osu!",
     "agree": "I agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>: the scan, its pictures and the replays of lost plays in my Potential Top become public on osu! Scans.",
     "choose": "Choose the replay folder",
+    "opening": "Opening the folder… With thousands of replays the browser can take a minute and may even say the page is not responding: wait, it is reading the folder.",
     "chooseAgain": "Choose the folder again",
     "chooseOther": "Choose another folder",
     "tryAgain": "Try again",
     "copy": "Copy the path",
     "reading": "Reading replays: {{done}} of {{total}}",
     "sending": "Sending the replay headers: {{sent}} of {{total}}",
-    "keepOpen": "Keep this page open: when the scan is ready, it sends the replays of your lost plays from the same folder.",
+    "keepOpen": "You can close this page: the server finishes the scan by itself. Only the replays of lost plays need the page: come back later and pick the folder again to send them.",
     "keepOpenReplays": "Keep this page open until the replays are sent.",
     "stages": {
       "queued": "Waiting in the queue: {{place}}",
@@ -1011,12 +1013,13 @@
     },
     "replays": "Sending the replays of lost plays: {{done}} of {{total}}",
     "done": "Your scan is ready and published.",
+    "doneHint": "It is on your profile and in the Hall of Copium, and its pictures are ready to share.",
     "picturesLater": "The pictures could not be drawn this time. Everything else is in place.",
     "replaysFailed_one": "{{count}} replay was not taken by the server.",
     "replaysFailed_other": "{{count}} replays were not taken by the server.",
     "replaysMissing_one": "{{count}} replay of a lost play still waits: choose the same folder to send it.",
     "replaysMissing_other": "{{count}} replays of lost plays still wait: choose the same folder to send them.",
-    "open": "Open your scan",
+    "open": "Open your profile",
     "pictures": "Your pictures",
     "noneOfYours": "No osu!standard replays of {{name}} in this folder.",
     "emptyDetails": "Replays in the folder: {{replays}}, of other players or modes: {{others}}. Pick Data\\r inside the osu! folder.",
@@ -1038,7 +1041,8 @@
       "other": "Something went wrong on the server. Try again later.",
       "daily_limit": "Your scans on the site for today are used up. Try again in {{wait}}, or scan with the program.",
       "daily_busy": "The server has made all its scans for today. Try again in {{wait}}, or scan with the program.",
-      "budget": "Scans on the site are paused until the 1st of next month. The program still scans and publishes."
+      "budget": "Scans on the site are paused until the 1st of next month. The program still scans and publishes.",
+      "library": "The server is still building its copy of osu!'s maps. Scans on the site open as soon as it is done, usually within an hour."
     },
     "differsTitle": "How it differs from the program",
     "compareSite": "On the site",
