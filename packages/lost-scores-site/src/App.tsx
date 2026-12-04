@@ -17,6 +17,7 @@ const LoginResult = lazyPage(() => import("@/pages/LoginResult"));
 const NotFound = lazyPage(() => import("@/pages/NotFound"));
 const Admin = lazyPage(() => import("@/pages/Admin"));
 const Pictures = lazyPage(() => import("@/pages/Pictures"));
+const Scan = lazyPage(() => import("@/pages/Scan"));
 
 function OldProfile() {
   const { identifier = "" } = useParams();
@@ -47,6 +48,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/download" element={<Download />} />
+            <Route path="/scan" element={<Scan />} />
             <Route path="/rankings/:top?" element={<Rankings />} />
             <Route path="/u/:id" element={<Profile />} />
             <Route path="/pictures/:id" element={<Pictures />} />

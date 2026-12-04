@@ -28,6 +28,7 @@ const GUEST = "/images/avatar-guest.png";
 function navOf(t: Text) {
   return [
     { to: "/rankings", label: t("nav.rankings") },
+    { to: "/scan", label: t("nav.scan") },
     { to: "/download", label: t("nav.download") },
     { to: "/faq", label: t("nav.faq") },
   ];

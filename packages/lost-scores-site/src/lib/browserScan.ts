@@ -1,0 +1,156 @@
+import { readHead } from "@/lib/osr";
+
+export const TERMS_VERSION = "2026-12-01";
+
+export interface Picked {
+  file: File;
+  mini: Uint8Array;
+}
+
+export interface Reading {
+  replays: number;
+  picked: Picked[];
+  others: number;
+  unreadable: number;
+}
+
+export interface ScanState {
+  names: string[];
+  terms: string;
+  agreed: boolean;
+  wait: number;
+  limit: "daily_limit" | "daily_busy" | "budget" | null;
+  retry_after: number | null;
+  max_bytes: number;
+  scan: BrowserScan | null;
+}
+
+export interface WaitingReplay {
+  row: number;
+  file: string;
+}
+
+export interface BrowserScan {
+  id: string;
+  state: "queued" | "running" | "done" | "failed";
+  stage: string | null;
+  done: number | null;
+  total: number | null;
+  place: number | null;
+  error: string | null;
+  warning: string | null;
+  submission_id: string | null;
+  replays: WaitingReplay[];
+  sent: number[];
+  created_at: number;
+}
+
+export function nameKey(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+export function inReplayFolder(file: File): boolean {
+  if (!file.name.toLowerCase().endsWith(".osr")) {
+    return false;
+  }
+  const parts = (file.webkitRelativePath || file.name).split("/");
+  if (parts.length <= 2) {
+    return true;
+  }
+  const [folder, parent] = [parts.at(-2)?.toLowerCase(), parts.at(-3)?.toLowerCase()];
+  return folder === "r" && parent === "data";
+}
+
+const AT_ONCE = 8;
+
+export async function readReplays(files: File[], names: string[], progress: (done: number, total: number) => void): Promise<Reading> {
+  const wanted = new Set(names.map(nameKey));
+  const seen = new Set<string>();
+  const replays = files.filter((file) => inReplayFolder(file) && !seen.has(file.name) && Boolean(seen.add(file.name)));
+  const reading: Reading = { replays: replays.length, picked: [], others: 0, unreadable: 0 };
+  for (let start = 0; start < replays.length; start += AT_ONCE) {
+    if (start % 400 === 0) {
+      progress(start, replays.length);
+    }
+    const batch = replays.slice(start, start + AT_ONCE);
+    const heads = await Promise.all(batch.map((file) => readHead(file).catch(() => null)));
+    heads.forEach((head, index) => {
+      if (!head) {
+        reading.unreadable += 1;
+      } else if (head.mode === 0 && wanted.has(nameKey(head.player))) {
+        reading.picked.push({ file: batch[index], mini: head.mini });
+      } else {
+        reading.others += 1;
+      }
+    });
+  }
+  progress(replays.length, replays.length);
+  return reading;
+}
+
+export function bundleOf(picked: Picked[]): Blob {
+  const encoder = new TextEncoder();
+  const parts: BlobPart[] = [];
+  for (const { file, mini } of picked) {
+    const name = encoder.encode(file.name);
+    const head = new Uint8Array(2 + name.length + 4);
+    const view = new DataView(head.buffer);
+    view.setUint16(0, name.length, true);
+    head.set(name, 2);
+    view.setUint32(2 + name.length, mini.length, true);
+    parts.push(head, mini as Uint8Array<ArrayBuffer>);
+  }
+  return new Blob(parts);
+}
+
+export async function gzipped(blob: Blob): Promise<Blob> {
+  return new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+}
+
+export function upload(blob: Blob, progress: (sent: number, total: number) => void): Promise<{ status: number; body: unknown }> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", `/api/user/browser-scans?terms=${TERMS_VERSION}`);
+    request.setRequestHeader("content-type", "application/gzip");
+    request.upload.onprogress = (event) => progress(event.loaded, event.total || blob.size);
+    request.onload = () => {
+      let body: unknown = null;
+      try {
+        body = JSON.parse(request.responseText);
+      } catch {
+        body = null;
+      }
+      resolve({ status: request.status, body });
+    };
+    request.onerror = () => reject(new Error("network"));
+    request.send(blob);
+  });
+}
+
+export async function scanState(signal?: AbortSignal): Promise<ScanState | null> {
+  const response = await fetch("/api/user/browser-scans", { signal, headers: { accept: "application/json" } });
+  if (response.status === 401) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`The server answered ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function scanOf(id: string, signal?: AbortSignal): Promise<BrowserScan> {
+  const response = await fetch(`/api/user/browser-scans/${encodeURIComponent(id)}`, { signal, headers: { accept: "application/json" } });
+  if (!response.ok) {
+    throw new Error(`The server answered ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function sendReplay(submission: string, row: number, file: File): Promise<{ ok: boolean; error: string | null; retryAfter: number | null }> {
+  const response = await fetch(`/api/user/submissions/${encodeURIComponent(submission)}/replays/${row}`, { method: "PUT", body: file });
+  if (response.ok) {
+    return { ok: true, error: null, retryAfter: null };
+  }
+  const body = (await response.json().catch(() => null)) as { error?: string; retry_after?: number } | null;
+  return { ok: false, error: body?.error ?? `status_${response.status}`, retryAfter: body?.retry_after ?? null };
+}

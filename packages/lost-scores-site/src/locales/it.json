@@ -22,7 +22,8 @@
       "home": "Home",
       "rankings": "Hall of Copium",
       "download": "Download",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "scan": "Scansione"
     },
     "logIn": "Accedi",
     "logInOsu": "Accedi con osu!",
@@ -698,5 +699,77 @@
       "milestones": "Traguardi",
       "lost": "Punteggi persi"
     }
+  },
+  "scan": {
+    "title": "Scansione nel browser",
+    "subtitle": "Senza scaricare nulla: scegli la cartella dei replay, il resto lo fa il server",
+    "checking": "Controllo dell'accesso…",
+    "logInFirst": "La scansione viene inviata a nome del tuo account osu!, quindi accedi prima.",
+    "logIn": "Accedi con osu!",
+    "agree": "Accetto i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>: la scansione, le sue immagini e i replay delle giocate perse nel mio Potential Top diventano pubblici su osu! Scans.",
+    "choose": "Scegli la cartella dei replay",
+    "chooseAgain": "Scegli di nuovo la cartella",
+    "chooseOther": "Scegli un'altra cartella",
+    "tryAgain": "Riprova",
+    "copy": "Copia il percorso",
+    "reading": "Lettura dei replay: {{done}} di {{total}}",
+    "sending": "Invio delle intestazioni dei replay: {{sent}} di {{total}}",
+    "keepOpen": "Tieni aperta questa pagina: quando la scansione è pronta, invia i replay delle giocate perse dalla stessa cartella.",
+    "keepOpenReplays": "Tieni aperta questa pagina finché i replay non sono inviati.",
+    "stages": {
+      "queued": "In coda: {{place}}",
+      "starting": "Avvio della scansione…",
+      "replays": "Estrazione dei replay…",
+      "maps": "Caricamento delle mappe: {{done}} di {{total}}",
+      "scan": "Ricerca dei punteggi persi e del Potential Top…",
+      "pictures": "Disegno delle immagini…"
+    },
+    "replays": "Invio dei replay delle giocate perse: {{done}} di {{total}}",
+    "done": "La scansione è pronta e pubblicata.",
+    "picturesLater": "Questa volta le immagini non sono state disegnate. Tutto il resto è a posto.",
+    "replaysFailed_one": "Il server non ha accettato {{count}} replay.",
+    "replaysFailed_other": "Il server non ha accettato {{count}} replay.",
+    "replaysMissing_one": "{{count}} replay di una giocata persa aspetta ancora: scegli la stessa cartella per inviarlo.",
+    "replaysMissing_other": "{{count}} replay di giocate perse aspettano ancora: scegli la stessa cartella per inviarli.",
+    "open": "Apri la scansione",
+    "pictures": "Le tue immagini",
+    "noneOfYours": "In questa cartella non ci sono replay osu!standard di {{name}}.",
+    "emptyDetails": "Replay nella cartella: {{replays}}, di altri giocatori o modalità: {{others}}. Scegli Data\\r dentro la cartella di osu!.",
+    "failed": "La scansione non è andata a buon fine.",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minuti",
+    "hours_one": "{{count}} ora",
+    "hours_other": "{{count}} ore",
+    "days_one": "{{count}} giorno",
+    "days_other": "{{count}} giorni",
+    "errors": {
+      "hourly_limit": "Il limite è di cinque scansioni all'ora. Riprova tra {{wait}}.",
+      "scan_running": "Una tua scansione è già in corso.",
+      "busy": "Ci sono troppe scansioni in coda. Riprova tra qualche minuto.",
+      "too_big": "I replay sono troppi per inviarli in una volta.",
+      "terms_required": "Prima accetta i termini.",
+      "login_required": "L'accesso è scaduto. Accedi di nuovo.",
+      "network": "L'invio si è interrotto. Controlla la connessione e riprova.",
+      "other": "Qualcosa è andato storto sul server. Riprova più tardi.",
+      "daily_limit": "Le tue scansioni sul sito per oggi sono finite. Riprova tra {{wait}} o scansiona con il programma.",
+      "daily_busy": "Il server ha fatto tutte le scansioni di oggi. Riprova tra {{wait}} o scansiona con il programma.",
+      "budget": "Le scansioni sul sito sono in pausa fino al 1° del mese prossimo. Il programma scansiona e pubblica come sempre."
+    },
+    "differsTitle": "In cosa è diversa dal programma",
+    "differs": [
+      "Si legge solo la cartella dei replay. Le mappe vengono dalla copia sul server delle mappe ranked, approved e loved di osu!, aggiornata ogni mese. Le giocate su mappe cambiate dopo la partita, su mappe unranked e su mappe rankate nelle ultime settimane non vengono contate.",
+      "La scansione viene sempre pubblicata, come una scansione inviata dal programma dopo l'accesso: la tua pagina nella Hall of Copium, le immagini e i replay delle giocate perse nel Potential Top.",
+      "Poche scansioni al giorno per account e cinque all'ora, come dal programma. Il server impiega un minuto o due, di più quando molti scansionano insieme."
+    ],
+    "program": "Il <link>programma</link> legge la tua cartella Songs e osu!.db, quindi conta anche le mappe unranked e cambiate e può scansionare senza pubblicare.",
+    "stepsTitle": "Come scansionare",
+    "steps": {
+      "login": "Accedi con osu! e spunta l'accettazione qui sopra.",
+      "folder": "Premi «Scegli la cartella dei replay». Nella finestra incolla <path/> nella barra degli indirizzi, premi Invio, poi Carica. Il browser chiede se caricare i file della cartella: dal computer escono solo le loro intestazioni.",
+      "wait": "Aspetta la scansione. La pagina invia da sola i replay delle giocate perse e poi porta alla scansione."
+    },
+    "wine": "osu! con Wine su macOS o Linux: la cartella è drive_c/users/TUO_NOME/AppData/Local/osu!/Data/r dentro il prefisso di Wine.",
+    "sentTitle": "Cosa viene inviato",
+    "sent": "Di ogni tuo replay solo l'intestazione: giocatore, mappa, mod, colpi, combo, punteggio, data e barra della salute, circa 600 byte, senza i movimenti del cursore. I replay di altri giocatori e modalità restano sul computer. Le intestazioni vengono cancellate alla fine della scansione. Dopo la scansione la pagina invia per intero i replay delle giocate perse nel Potential Top, come fa il programma."
   }
 }

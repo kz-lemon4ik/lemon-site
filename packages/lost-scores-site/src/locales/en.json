@@ -22,7 +22,8 @@
       "home": "Home",
       "rankings": "Hall of Copium",
       "download": "Download",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "scan": "Scan"
     },
     "logIn": "Log in",
     "logInOsu": "Log in with osu!",
@@ -724,6 +725,7 @@
         "text": [
           "When you log in with osu!, osu! tells us who you are. We keep your osu! user id, your username, your earlier usernames, and when you first and last logged in. We do not receive your password or your email address, and the login does not let us do anything on your osu! account. When you agree to the terms in the program, we also keep which version you agreed to and when.",
           "After you log in and agree to the terms, every finished scan of your own is sent to our server and published: the lost plays, the Potential Top, the summary figures, your pp history with its milestones and reworks, and your Unranked PP: your best play on every Loved, unranked and practice map you played, with its pp, so the site can count your pp with any of them. With each published scan the program uploads the replay files of the lost plays that make it into your Potential Top.",
+          "You can also scan on this website, without the program. Your browser then reads the replays in the folder you choose and sends us only the headers of your own osu!standard replays: the player name, the beatmap, the mods, the hits, the combo, the score, the date and the health bar, without the cursor movement. Our server makes the scan from them the same way the program does and publishes it, and the page then sends the replay files of the lost plays that make it into your Potential Top. The headers are deleted when the scan ends, at the latest within an hour; a short record of the scan (when it ran, how it ended and which replays it asked for) is kept for 7 days.",
           "With every published scan the program also sends its pictures to our server: your badge, your lost plays, your Potential Top and, when the scan has a pp history, your Milestones, with the username, avatar and figures drawn on them. Copy link next to the pictures sends the pictures of an older scan. We keep only your newest picture of each kind.",
           "When a scan is published, we take from osu! your profile pp, global rank and accuracy, your top 200 plays and your online scores on the maps the check looks at, and keep them with the result of the check until the scan is deleted. We also keep counters that make the shared queue fair and limit uploads, and map information shared by all players.",
           "From your published scans we keep a list of your lost plays on ranked maps, and we ask osu! which of them you have since fixed: once a day we ask osu! for your recent plays, and now and then we look again at the maps on your list. We do this only while you have a published scan. For each play we keep the map, the pp of the lost play and of the play osu! kept, when you set it and, once fixed, the score that fixed it. From this list we work out your medals.",
@@ -829,7 +831,7 @@
         "title": "Your scans, replays and pictures",
         "text": [
           "You may send only your own scans and replays. The server checks that each scan is for the osu! account you logged in with and that each replay was played under one of that account's names.",
-          "You keep any rights you have in your scans and replays. You allow us, free of charge and only to run osu! Scans, to store and copy them on our server and check them against osu!, for as long as they are on the server. By agreeing to these terms when you log in, you have every new scan you make in the program published: you allow us to show it on your profile page and in the Hall of Copium, including its lists of plays, and to let anyone download the replays of its lost plays in your Potential Top, until you unpublish or delete the scan. Scans you made before agreeing stay private. People who downloaded a replay keep their copy, and we cannot take it back.",
+          "You keep any rights you have in your scans and replays. You allow us, free of charge and only to run osu! Scans, to store and copy them on our server and check them against osu!, for as long as they are on the server. By agreeing to these terms when you log in, you have every new scan you make in the program or on this website published: you allow us to show it on your profile page and in the Hall of Copium, including its lists of plays, and to let anyone download the replays of its lost plays in your Potential Top, until you unpublish or delete the scan. Scans you made before agreeing stay private. People who downloaded a replay keep their copy, and we cannot take it back.",
           "You may share only the pictures the program drew for your own scans. You allow us, free of charge and only to run osu! Scans, to store them and show them to anyone, until you share new ones or remove them."
         ]
       },
@@ -962,5 +964,77 @@
       "blockPictures": "Block",
       "unblockPictures": "Unblock"
     }
+  },
+  "scan": {
+    "title": "Scan in the browser",
+    "subtitle": "No download: pick your replay folder and the server does the rest",
+    "checking": "Checking your login…",
+    "logInFirst": "The scan is sent under your osu! account, so log in first.",
+    "logIn": "Log in with osu!",
+    "agree": "I agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>: the scan, its pictures and the replays of lost plays in my Potential Top become public on osu! Scans.",
+    "choose": "Choose the replay folder",
+    "chooseAgain": "Choose the folder again",
+    "chooseOther": "Choose another folder",
+    "tryAgain": "Try again",
+    "copy": "Copy the path",
+    "reading": "Reading replays: {{done}} of {{total}}",
+    "sending": "Sending the replay headers: {{sent}} of {{total}}",
+    "keepOpen": "Keep this page open: when the scan is ready, it sends the replays of your lost plays from the same folder.",
+    "keepOpenReplays": "Keep this page open until the replays are sent.",
+    "stages": {
+      "queued": "Waiting in the queue: {{place}}",
+      "starting": "Starting the scan…",
+      "replays": "Unpacking your replays…",
+      "maps": "Loading maps: {{done}} of {{total}}",
+      "scan": "Finding your lost scores and your Potential Top…",
+      "pictures": "Drawing your pictures…"
+    },
+    "replays": "Sending the replays of lost plays: {{done}} of {{total}}",
+    "done": "Your scan is ready and published.",
+    "picturesLater": "The pictures could not be drawn this time. Everything else is in place.",
+    "replaysFailed_one": "{{count}} replay was not taken by the server.",
+    "replaysFailed_other": "{{count}} replays were not taken by the server.",
+    "replaysMissing_one": "{{count}} replay of a lost play still waits: choose the same folder to send it.",
+    "replaysMissing_other": "{{count}} replays of lost plays still wait: choose the same folder to send them.",
+    "open": "Open your scan",
+    "pictures": "Your pictures",
+    "noneOfYours": "No osu!standard replays of {{name}} in this folder.",
+    "emptyDetails": "Replays in the folder: {{replays}}, of other players or modes: {{others}}. Pick Data\\r inside the osu! folder.",
+    "failed": "The scan did not go through.",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "errors": {
+      "hourly_limit": "Five scans an hour is the limit. Try again in {{wait}}.",
+      "scan_running": "A scan of yours is already running.",
+      "busy": "Too many scans are waiting right now. Try again in a few minutes.",
+      "too_big": "The replays are too many to send at once.",
+      "terms_required": "Agree to the terms first.",
+      "login_required": "Your login has ended. Log in again.",
+      "network": "The upload broke off. Check the connection and try again.",
+      "other": "Something went wrong on the server. Try again later.",
+      "daily_limit": "Your scans on the site for today are used up. Try again in {{wait}}, or scan with the program.",
+      "daily_busy": "The server has made all its scans for today. Try again in {{wait}}, or scan with the program.",
+      "budget": "Scans on the site are paused until the 1st of next month. The program still scans and publishes."
+    },
+    "differsTitle": "How it differs from the program",
+    "differs": [
+      "Only the replay folder is read. Maps come from the server's copy of the ranked, approved and loved maps of osu!, renewed every month. Plays on maps changed after you played them, on unranked maps and on maps ranked in the last weeks are left out.",
+      "The scan is always published, like a scan sent from the program after logging in: your page in the Hall of Copium, the pictures and the replays of lost plays in your Potential Top.",
+      "A few scans a day per account and five an hour, like the program. The server takes a minute or two, longer when many people scan at once."
+    ],
+    "program": "The <link>program</link> reads your own Songs folder and osu!.db, so it also counts unranked and changed maps and can scan without publishing.",
+    "stepsTitle": "How to scan",
+    "steps": {
+      "login": "Log in with osu! and tick the agreement above.",
+      "folder": "Press \"Choose the replay folder\". In the window, paste <path/> into the address bar, press Enter, then Upload. The browser asks whether to upload the files of the folder: only their headers leave your computer.",
+      "wait": "Wait for the scan. The page sends the replays of your lost plays by itself and then links to your scan."
+    },
+    "wine": "osu! through Wine on macOS or Linux: the folder is drive_c/users/YOUR_NAME/AppData/Local/osu!/Data/r inside the Wine prefix.",
+    "sentTitle": "What is sent",
+    "sent": "From each of your replays only the header: player, map, mods, hits, combo, score, date and the health bar, about 600 bytes, without the cursor movement. Replays of other players and other modes stay on your computer. The headers are deleted when the scan ends. After the scan the page sends the full replays of the lost plays in your Potential Top, the same as the program does."
   }
 }
