@@ -1107,6 +1107,11 @@
         "program": true
       },
       {
+        "what": "Unranked PP",
+        "site": "Loved-карты",
+        "program": "Loved-, unranked- и практис-карты"
+      },
+      {
         "what": "Сканы без публикации",
         "site": false,
         "program": true

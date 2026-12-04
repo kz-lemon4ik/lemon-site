@@ -1083,6 +1083,11 @@
         "program": true
       },
       {
+        "what": "Unranked PP",
+        "site": "Loved maps",
+        "program": "Loved, unranked and practice maps"
+      },
+      {
         "what": "Scans without publishing",
         "site": false,
         "program": true
