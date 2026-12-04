@@ -135,7 +135,6 @@ export default function Home() {
           <p className="mt-5 text-xl font-medium text-lbl sm:text-2xl">
             {t.rich("tagline", { pp: (text) => <span className="text-osu">{text}</span> })}
           </p>
-          <p className="mx-auto mt-3 max-w-xl text-balance text-hero-dim sm:text-lg">{t("intro")}</p>
           <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
             <DownloadButton platform={platform} t={t} />
             <Link to="/scan" className="btn-secondary">

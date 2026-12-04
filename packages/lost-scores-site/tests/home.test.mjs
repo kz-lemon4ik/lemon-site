@@ -55,7 +55,7 @@ export const html = page(<Home />);`);
 test("the home page keeps its line, names the program and says what it does", async () => {
   const text = textOf(await home());
   assert.match(text, /osu! Scans/);
-  assert.match(text, /The pp peppy never gave you\./);
+  assert.match(text, /Stats and history from your osu!stable replays\./);
   assert.match(text, /reworks?/);
   assert.match(text, /milestones?/i);
   assert.ok(text.indexOf("What it finds") < text.indexOf("How it works"));
@@ -77,7 +77,7 @@ test("the page a link preview reads says the same", () => {
   assert.match(html, /<title>osu! Scans<\/title>/);
   assert.match(html, /name="description"\s+content="(?=[^"]*rework)(?=[^"]*osu!stable)(?=[^"]*browser)[^"]*"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/osu\.scans\.moe\/" \/>/);
-  assert.match(html, /property="og:description" content="The pp peppy never gave you\."/);
+  assert.match(html, /property="og:description" content="Stats and history from your osu!stable replays\."/);
   assert.match(html, /property="og:url" content="https:\/\/osu\.scans\.moe\/"/);
 });
 
@@ -97,6 +97,11 @@ test("the policy and the terms carry the same day in every language that has the
   assert.equal(en.terms.subtitle, en.privacy.subtitle);
   assert.match(ru.privacy.subtitle, /4 декабря 2026/);
   assert.equal(ru.terms.subtitle, ru.privacy.subtitle);
+});
+
+test("the Discord link is our own address that forwards to the invite", () => {
+  const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8");
+  assert.match(redirects, /^\/discord https:\/\/discord\.gg\/\S+ 302$/m);
 });
 
 test("the map of the site and the robots name the new address", () => {

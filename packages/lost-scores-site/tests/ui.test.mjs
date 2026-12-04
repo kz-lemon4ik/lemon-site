@@ -773,7 +773,7 @@ export const html = page(<Header />) + "|||" + page(<MobilePanel close={() => un
   const [header, panel] = html.split("|||");
   const link = header.match(/<a[^>]*aria-label="Discord"[^>]*>/)[0];
   assert.match(link, /max-\[379px\]:hidden/);
-  const inMenu = panel.match(/<a[^>]*href="https:\/\/discord[^"]*"[^>]*>/);
+  const inMenu = panel.match(/<a[^>]*href="https:\/\/osu\.scans\.moe\/discord"[^>]*>/);
   assert.ok(inMenu, "the menu has Discord");
   assert.match(inMenu[0], /min-\[380px\]:hidden/);
 });

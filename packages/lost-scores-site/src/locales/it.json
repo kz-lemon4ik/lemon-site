@@ -141,8 +141,7 @@
     "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>."
   },
   "home": {
-    "tagline": "I <pp>pp</pp> che peppy non ti ha mai dato.",
-    "intro": "osu! Scans legge i tuoi replay di osu!stable e trova quello che il tuo profilo ha dimenticato.",
+    "tagline": "Statistiche e storia dai tuoi replay di osu!stable.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",
     "scanHere": "Scansione nel browser",
@@ -176,7 +175,7 @@
     "parts": {
       "milestones": {
         "name": "Milestones",
-        "about": "I tuoi pp negli anni con la formula di ogni giorno, quanto ha tolto o dato ogni rework e i play con cui hai raggiunto per la prima volta ogni 100 pp e ogni stella."
+        "about": "I tuoi pp negli anni con la formula di ogni giorno, quanto ha tolto o dato ogni rework e i play con cui hai raggiunto per la prima volta ogni 100 pp e passato una mappa a ogni nuova stella."
       },
       "unranked": {
         "name": "Unranked PP",
@@ -821,6 +820,7 @@
     ],
     "monthNote": "Le mappe rankate o loved dopo l'ultimo dump mensile dei dati di osu! non sono ancora sul server: le giocate su di esse contano dal dump successivo. Le giocate perse non ne risentono: osu! ha smesso di perderle nell'ottobre 2024.",
     "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs, può tenere una scansione solo per te e funziona senza accesso, con le tue chiavi delle API di osu!.",
+    "lazer": "I replay di osu!lazer non vengono ancora letti, né sul sito né nel programma: il supporto a lazer arriva dopo.",
     "stepsTitle": "Come scansionare",
     "steps": {
       "login": "Accedi con osu! e spunta l'accettazione qui sopra.",

@@ -516,6 +516,7 @@ export default function Scan() {
                 ),
               })}
             </p>
+            <p className="mt-2 text-sm text-meta">{t("lazer")}</p>
           </Section>
 
           <Section title={t("stepsTitle")}>
