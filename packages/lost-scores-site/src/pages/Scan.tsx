@@ -16,7 +16,16 @@ import {
   Upload,
   type LucideIcon,
 } from "lucide-react";
-import { Fragment, useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import { Link } from "react-router-dom";
 import Consent from "@/components/Consent";
 import { Cover, CoverTitle, PageShell, Section, Sheet } from "@/components/Layout";
@@ -565,6 +574,18 @@ export default function Scan() {
   );
 }
 
+function PanelHead({ badge, title, hint }: { badge: ReactNode; title: string; hint: string }) {
+  return (
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      {badge}
+      <div className="min-w-0">
+        <p className="text-xl font-medium text-lbl">{title}</p>
+        <p className="mt-1 text-sm text-meta">{hint}</p>
+      </div>
+    </div>
+  );
+}
+
 function FolderBadge({ done = false, warn = false }: { done?: boolean; warn?: boolean }) {
   const Icon = done ? CheckCircle2 : warn ? AlertTriangle : FolderOpen;
   return (
@@ -733,13 +754,9 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking }:
       );
     case "finished":
       return (
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <FolderBadge done />
-          <div className="space-y-3">
-            <div>
-              <p className="text-xl font-medium text-lbl">{t("done")}</p>
-              <p className="mt-1 text-muted">{t("doneHint")}</p>
-            </div>
+        <div>
+          <PanelHead badge={<FolderBadge done />} title={t("done")} hint={t("doneHint")} />
+          <div className="mt-4 space-y-3 sm:pl-[5.25rem]">
             {phase.scan.warning && <p className="text-sm text-meta">{t("picturesLater")}</p>}
             {phase.failed > 0 && (
               <p className="text-sm text-muted">{t("replaysFailed", { count: phase.failed })}</p>
@@ -765,39 +782,32 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking }:
       );
     case "empty":
       return (
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <FolderBadge warn />
-          <div className="space-y-3">
-            <p className="text-xl font-medium text-lbl">
-              {t("noneOfYours", { name: me.username })}
-            </p>
-            <p className="text-sm text-muted">
-              {t("emptyDetails", { replays: phase.reading.replays, others: phase.reading.others })}
-            </p>
-            {chooseButton(t("chooseOther"))}
-          </div>
+        <div>
+          <PanelHead
+            badge={<FolderBadge warn />}
+            title={t("noneOfYours", { name: me.username })}
+            hint={t("emptyDetails", {
+              replays: phase.reading.replays,
+              others: phase.reading.others,
+            })}
+          />
+          <div className="mt-4 sm:pl-[5.25rem]">{chooseButton(t("chooseOther"))}</div>
         </div>
       );
     case "failed":
       return (
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <FolderBadge warn />
-          <div className="space-y-3">
-            <p className="text-xl font-medium text-lbl">{t("failed")}</p>
-            <p className="text-sm text-muted">{phase.message}</p>
+        <div>
+          <PanelHead badge={<FolderBadge warn />} title={t("failed")} hint={phase.message} />
+          <div className="mt-4 sm:pl-[5.25rem]">
             {chooseButton(t("tryAgain"), !agreed || blocked !== null)}
           </div>
         </div>
       );
     case "ready":
       return (
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <FolderBadge />
-          <div className="min-w-0 space-y-4">
-            <div>
-              <p className="text-xl font-medium text-lbl">{t("pick")}</p>
-              <p className="mt-1 text-sm text-meta">{t("dropHint")}</p>
-            </div>
+        <div>
+          <PanelHead badge={<FolderBadge />} title={t("pick")} hint={t("dropHint")} />
+          <div className="mt-4 min-w-0 space-y-4 sm:pl-[5.25rem]">
             <label className="flex cursor-pointer items-start gap-3 text-muted">
               <input
                 type="checkbox"

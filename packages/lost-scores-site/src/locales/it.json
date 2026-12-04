@@ -727,7 +727,7 @@
     "copy": "Copia il percorso",
     "reading": "Lettura dei replay: {{done}} di {{total}}",
     "sending": "Invio delle intestazioni dei replay: {{sent}} di {{total}}",
-    "keepOpen": "Puoi chiudere questa pagina: il server finisce la scansione da solo. Solo i replay delle giocate perse li invia la pagina: torna più tardi e scegli di nuovo la cartella.",
+    "keepOpen": "La scansione richiede qualche minuto sul server. Tieni aperta questa pagina fino alla fine: poi invia i replay delle tue giocate perse. Se la chiudi, la scansione finisce lo stesso e i replay si possono aggiungere dopo: apri questa pagina e scegli la stessa cartella.",
     "keepOpenReplays": "Tieni aperta questa pagina finché i replay non sono inviati.",
     "stages": {
       "queued": "In coda: {{place}}",

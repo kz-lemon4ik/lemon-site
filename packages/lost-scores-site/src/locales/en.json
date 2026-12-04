@@ -992,7 +992,7 @@
     "copy": "Copy the path",
     "reading": "Reading replays: {{done}} of {{total}}",
     "sending": "Sending the replay headers: {{sent}} of {{total}}",
-    "keepOpen": "You can close this page: the server finishes the scan by itself. Only the replays of lost plays need the page: come back later and pick the folder again to send them.",
+    "keepOpen": "The scan takes a few minutes on the server. Keep this page open until it ends: then it sends the replays of your lost plays. If you close it, the scan still finishes, and the replays can be added later: open this page and pick the same folder.",
     "keepOpenReplays": "Keep this page open until the replays are sent.",
     "stages": {
       "queued": "Waiting in the queue: {{place}}",
