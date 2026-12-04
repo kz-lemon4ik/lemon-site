@@ -20,7 +20,7 @@ That is all: the language appears in the language menu.
 - `<link>text</link>` turns `text` into a link or styled text; `<mail/>` is replaced by the contact address. Translate the text between the tags, keep the tags.
 - Plurals use suffixes after the key, as in i18next: `_one`, `_few`, `_many`, `_other` (`_zero` and `_two` also exist). Use the forms your language has, following the Unicode CLDR plural rules. English needs `_one` and `_other`; Russian needs `_one`, `_few`, `_many` and `_other`.
 - `format.months` holds the 12 short month names used in dates, `format.mb` the unit for megabytes.
-- Names stay in English: osu!, osu! Scans, Hall of Copium, pp, Share, Potential Top labels of the program.
+- Names stay in English: osu!, osu!Scans, Hall of Copium, pp, Share, Potential Top labels of the program.
 
 ## Checking
 

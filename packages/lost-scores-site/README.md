@@ -1,6 +1,6 @@
-# osu! Scans site
+# osu!Scans site
 
-The site of [osu! Scans](https://github.com/kz-lemon4ik/osu-scans) at [osu.scans.moe](https://osu.scans.moe): what the program does, downloads, the Hall of Copium and player profiles.
+The site of [osu!Scans](https://github.com/kz-lemon4ik/osu-scans) at [osu.scans.moe](https://osu.scans.moe): what the program does, downloads, the Hall of Copium and player profiles.
 
 ## Pages
 

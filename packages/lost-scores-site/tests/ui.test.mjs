@@ -126,7 +126,7 @@ import Faq from "@/pages/Faq";
 export const html = pageAt("/faq", <Faq />) + pageAt("/faq#hall", <Faq />) + pageAt("/faq#safe", <Faq />);`);
   const text = textOf(html);
   assert.ok(html.indexOf('id="what"') < html.indexOf('id="lost"'));
-  assert.match(text, /What is osu! Scans\?/);
+  assert.match(text, /What is osu!Scans\?/);
   const soon = JSON.parse(await render(`import { SOON } from "@/lib/soon";\nexport const html = JSON.stringify([...SOON]);`));
   if (soon.includes("maps")) {
     assert.doesNotMatch(text, /you pick yourself in Restore maps/);
@@ -465,7 +465,7 @@ test("after a login from the program the page says where to go and nothing else"
 import LoginResult from "@/pages/LoginResult";
 export const html = pageAt("/oauth/success?source=desktop&username=Sample&user_id=2", <LoginResult />);`);
   const text = textOf(html);
-  assert.match(text, /Go back to osu! Scans: the program has your login\./);
+  assert.match(text, /Go back to osu!Scans: the program has your login\./);
   assert.doesNotMatch(text, /From now on/);
   assert.match(html, /href="\/privacy"/);
 });

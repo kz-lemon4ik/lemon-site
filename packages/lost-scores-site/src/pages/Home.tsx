@@ -144,7 +144,7 @@ export default function Home() {
         />
         <div className="page-enter mx-auto w-full max-w-3xl px-4 py-28 text-center">
           <h1 className="text-[clamp(2rem,9.4vw,2.6rem)] leading-[1.05] text-hero sm:text-6xl">
-            <span className="text-osu">osu!</span> Scans
+            <span className="text-osu">osu!</span>Scans
             <img
               src="/lemon.svg"
               alt=""

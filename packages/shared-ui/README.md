@@ -1,6 +1,6 @@
 # Shared UI
 
-Reusable component library for the Lemon Site monorepo. Exports atoms, molecules, organisms, contexts, and hooks shared between the portfolio and the osu! Scans documentation site.
+Reusable component library for the Lemon Site monorepo. Exports atoms, molecules, organisms, contexts, and hooks shared between the portfolio and the osu!Scans documentation site.
 
 ## What it provides
 
