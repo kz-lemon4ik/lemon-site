@@ -83,7 +83,6 @@
   --c-ppbox: 29 28 34;
   --c-tog-on: 47 42 63;
   --art-desktop: url("/art/background.webp");
-  --art-portrait: url("/art/background-portrait.webp");
   --art-hero-filter: blur(6px) brightness(0.45);
   --art-cover-filter: blur(3px) brightness(0.5);
   color-scheme: dark;
@@ -132,7 +131,6 @@
   --c-ppbox: 255 255 255;
   --c-tog-on: 255 255 255;
   --art-desktop: url("/art/background-light.webp");
-  --art-portrait: url("/art/background-light-portrait.webp");
   --art-hero-filter: blur(6px) brightness(1.04) saturate(0.95);
   --art-cover-filter: blur(3px) brightness(1.02);
   color-scheme: light;
@@ -251,15 +249,15 @@
 }
 
 .art {
-  background-image: var(--art-portrait);
+  background-image: var(--art-desktop);
   background-size: cover;
-  background-position: center;
+  background-position: 22% center;
   will-change: transform;
 }
 
 @media (min-width: 640px) {
   .art {
-    background-image: var(--art-desktop);
+    background-position: center;
   }
 }
 
