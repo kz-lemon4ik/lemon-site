@@ -786,7 +786,7 @@
       },
       {
         "what": "Mappe",
-        "site": "Ranked, approved e loved dal server, aggiornate ogni mese",
+        "site": "Ranked, approved e loved dall'ultimo dump mensile di osu!",
         "program": "La tua cartella Songs e osu!.db"
       },
       {
@@ -800,6 +800,11 @@
         "program": true
       },
       {
+        "what": "Senza accesso con osu!",
+        "site": false,
+        "program": "Con le tue chiavi delle API di osu!: non viene inviato nulla"
+      },
+      {
         "what": "Scansioni",
         "site": "Poche al giorno, cinque all'ora",
         "program": "Quante vuoi, cinque all'ora sul sito"
@@ -810,13 +815,15 @@
         "program": "Secondi, la prima qualche minuto"
       }
     ],
-    "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs e può tenere una scansione solo per te.",
+    "monthNote": "Le mappe rankate o loved dopo l'ultimo dump mensile dei dati di osu! non sono ancora sul server: le giocate su di esse contano dal dump successivo. Le giocate perse non ne risentono: osu! ha smesso di perderle nell'ottobre 2024.",
+    "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs, può tenere una scansione solo per te e funziona senza accesso, con le tue chiavi delle API di osu!.",
     "stepsTitle": "Come scansionare",
     "steps": {
       "login": "Accedi con osu! e spunta l'accettazione qui sopra.",
       "folder": "Premi «Scegli la cartella dei replay». Nella finestra incolla <path/> nella barra degli indirizzi, premi Invio, poi Carica, oppure trascina la cartella r da Esplora file nel riquadro qui sopra. Il browser chiede se caricare i file della cartella: dal computer escono solo le loro intestazioni.",
       "wait": "Aspetta la scansione. La pagina invia da sola i replay delle giocate perse e poi porta alla scansione."
     },
+    "elsewhere": "osu! è installato altrove? In osu! apri le Opzioni e premi Apri la cartella di osu!: i replay sono nella sua cartella Data\\r.",
     "wine": "osu! con Wine su macOS o Linux: la cartella è drive_c/users/TUO_NOME/AppData/Local/osu!/Data/r dentro il prefisso di Wine.",
     "sentTitle": "Cosa viene inviato",
     "sentHead": "Intestazione, circa 600 byte: inviata",

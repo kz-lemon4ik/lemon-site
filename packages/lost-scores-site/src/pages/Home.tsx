@@ -63,8 +63,6 @@ function OtherPlatforms({ platform, t }: { platform: Platform | null; t: Text })
 
 type Banner = ScanPage | "failed" | null;
 
-const HALL_PICK = 10;
-
 function useBanner(): Banner {
   const { me, ready } = useAuth();
   const [banner, setBanner] = useState<Banner>(null);
@@ -84,10 +82,7 @@ function useBanner(): Banner {
           }
         }
       }
-      const hall = await api.rankings({ top: "lost", gained: false }, 0, HALL_PICK, controller.signal);
-      const others = hall.rows.filter((row) => row.user_id !== AUTHOR.id && row.lost_scores_count > 0).map((row) => row.user_id);
-      const pool = others.length > 0 ? others : [AUTHOR.id];
-      return one(pool[Math.floor(Date.now() / 86_400_000) % pool.length]);
+      return one(AUTHOR.id);
     };
     pick().then(
       (page) => setBanner(page),

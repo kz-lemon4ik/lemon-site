@@ -105,11 +105,11 @@ export default function Download() {
           </div>
 
           <Section title={t("needTitle")}>
-            <ol className="space-y-2.5">
+            <ol className="space-y-4">
               {t.raw<string[]>("need").map((line, index) => (
-                <li key={line} className="flex gap-3 text-muted">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-btn text-sm font-semibold text-acc">{index + 1}</span>
-                  <span className="pt-px">{line}</span>
+                <li key={line} className="flex items-start gap-4 text-muted">
+                  <span className="hit-circle hit-circle-sm">{index + 1}</span>
+                  <span className="pt-1">{line}</span>
                 </li>
               ))}
             </ol>

@@ -1051,7 +1051,7 @@
       },
       {
         "what": "Maps",
-        "site": "Ranked, approved and loved, from the server, renewed every month",
+        "site": "Ranked, approved and loved from osu!'s last monthly dump",
         "program": "Your Songs folder and osu!.db"
       },
       {
@@ -1065,6 +1065,11 @@
         "program": true
       },
       {
+        "what": "Without an osu! login",
+        "site": false,
+        "program": "With your own osu! API keys: nothing is sent"
+      },
+      {
         "what": "Scans",
         "site": "A few a day, five an hour",
         "program": "Any number, five an hour to the site"
@@ -1075,13 +1080,15 @@
         "program": "Seconds, the first a few minutes"
       }
     ],
-    "program": "The <link>program</link> counts every map in your Songs folder and can keep a scan to yourself.",
+    "monthNote": "Maps ranked or loved after osu!'s last monthly data dump are not on the server yet: plays on them count from the next dump. Lost plays are not affected, since osu! stopped losing plays in October 2024.",
+    "program": "The <link>program</link> counts every map in your Songs folder, can keep a scan to yourself and works without a login, with your own osu! API keys.",
     "stepsTitle": "How to scan",
     "steps": {
       "login": "Log in with osu! and tick the agreement above.",
       "folder": "Press \"Choose the replay folder\". In the window, paste <path/> into the address bar, press Enter, then Upload, or drag the r folder from Explorer onto the box above. The browser asks whether to upload the files of the folder: only their headers leave your computer.",
       "wait": "Wait for the scan. The page sends the replays of your lost plays by itself and then links to your scan."
     },
+    "elsewhere": "osu! installed somewhere else? In osu!, open Options and press Open osu! folder: the replays are in its Data\\r folder.",
     "wine": "osu! through Wine on macOS or Linux: the folder is drive_c/users/YOUR_NAME/AppData/Local/osu!/Data/r inside the Wine prefix.",
     "sentTitle": "What is sent",
     "sentHead": "Header, about 600 bytes: sent",

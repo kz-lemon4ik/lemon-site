@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  CalendarClock,
   Check,
   CheckCircle2,
   Copy,
@@ -492,6 +493,10 @@ export default function Scan() {
           </div>
 
           <Section title={t("differsTitle")}>
+            <p className="mb-5 flex gap-3 rounded-xl bg-acc/10 px-4 py-3 text-lbl">
+              <CalendarClock aria-hidden size={20} className="mt-0.5 shrink-0 text-acc" />
+              <span>{t("monthNote")}</span>
+            </p>
             <Compare t={t} />
             <p className="mt-4 text-muted">
               {t.rich("program", {
@@ -517,7 +522,8 @@ export default function Scan() {
                 </li>
               ))}
             </ol>
-            <p className="mt-3 text-sm text-meta">{t("wine")}</p>
+            <p className="mt-4 text-sm text-meta">{t("elsewhere")}</p>
+            <p className="mt-1 text-sm text-meta">{t("wine")}</p>
           </Section>
 
           <Section title={t("sentTitle")}>
