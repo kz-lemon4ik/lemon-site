@@ -74,7 +74,9 @@ test("every window the home page can show is there in both themes and both sizes
 
 test("the page a link preview reads says the same", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /<title>osu!Scans<\/title>/);
+  const home = readFileSync(new URL("../src/lib/title.ts", import.meta.url), "utf8").match(/HOME_TITLE = "([^"]+)"/)[1];
+  assert.ok(home.startsWith("osu!Scans: "), home);
+  assert.ok(html.includes(`<title>${home}</title>`));
   assert.match(html, /name="description"\s+content="(?=[^"]*rework)(?=[^"]*osu!stable)(?=[^"]*browser)[^"]*"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/osu\.scans\.moe\/" \/>/);
   assert.match(html, /property="og:description" content="Stats and history from your osu!stable replays\."/);

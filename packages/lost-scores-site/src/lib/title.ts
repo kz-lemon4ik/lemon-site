@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 
+export const HOME_TITLE = "osu!Scans: lost scores and pp history for osu!stable";
+
 export function useTitle(title?: string): void {
   useEffect(() => {
-    document.title = title ? `${title} · osu!Scans` : "osu!Scans";
+    document.title = title ? `${title} · osu!Scans` : HOME_TITLE;
   }, [title]);
 }
 
