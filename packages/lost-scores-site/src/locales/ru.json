@@ -170,7 +170,7 @@
     "consent": "Входя, вы принимаете <terms>условия использования</terms> и <privacy>политику конфиденциальности</privacy>."
   },
   "home": {
-    "tagline": "Узнайте, сколько <pp>pp</pp> вам не засчитал peppy.",
+    "tagline": "<pp>pp</pp>, которые вам не засчитал peppy.",
     "intro": "osu! Scans читает ваши реплеи osu!stable и находит то, что забыл ваш профиль.",
     "downloadFor": "Скачать для {{system}}",
     "download": "Скачать",

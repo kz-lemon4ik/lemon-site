@@ -153,7 +153,7 @@
     "consent": "Кіре отырып, сіз <terms>пайдалану шарттарын</terms> және <privacy>құпиялылық саясатын</privacy> қабылдайсыз."
   },
   "home": {
-    "tagline": "peppy сізге қанша <pp>pp</pp> есептемегенін біліңіз.",
+    "tagline": "peppy сізге есептемеген <pp>pp</pp>.",
     "intro": "osu! Scans сіздің osu!stable реплейлеріңізді оқып, профиліңіз ұмытқанды табады.",
     "downloadFor": "{{system}} үшін жүктеп алу",
     "download": "Жүктеп алу",

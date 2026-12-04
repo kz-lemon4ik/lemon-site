@@ -141,7 +141,7 @@
     "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>."
   },
   "home": {
-    "tagline": "Scopri i <pp>pp</pp> che peppy non ti ha mai dato.",
+    "tagline": "I <pp>pp</pp> che peppy non ti ha mai dato.",
     "intro": "osu! Scans legge i tuoi replay di osu!stable e trova quello che il tuo profilo ha dimenticato.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",

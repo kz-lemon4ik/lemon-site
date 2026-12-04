@@ -55,7 +55,7 @@ export const html = page(<Home />);`);
 test("the home page keeps its line, names the program and says what it does", async () => {
   const text = textOf(await home());
   assert.match(text, /osu! Scans/);
-  assert.match(text, /See the pp peppy never gave you\./);
+  assert.match(text, /The pp peppy never gave you\./);
   assert.match(text, /reworks?/);
   assert.match(text, /milestones?/i);
   assert.ok(text.indexOf("What it finds") < text.indexOf("How it works"));
@@ -76,7 +76,7 @@ test("the page a link preview reads says the same", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /<title>osu! Scans<\/title>/);
   assert.match(html, /name="description"\s+content="[^"]*rework[^"]*osu!stable[^"]*"/);
-  assert.match(html, /property="og:description" content="See the pp peppy never gave you\."/);
+  assert.match(html, /property="og:description" content="The pp peppy never gave you\."/);
   assert.match(html, /property="og:url" content="https:\/\/osu\.scans\.moe\/"/);
 });
 

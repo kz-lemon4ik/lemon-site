@@ -170,7 +170,7 @@
     "consent": "By logging in, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>."
   },
   "home": {
-    "tagline": "See the <pp>pp</pp> peppy never gave you.",
+    "tagline": "The <pp>pp</pp> peppy never gave you.",
     "intro": "osu! Scans reads your osu!stable replays and finds what your profile forgot.",
     "downloadFor": "Download for {{system}}",
     "download": "Download",
