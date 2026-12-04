@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { FullArt } from "@/components/Layout";
 import { useSection } from "@/lib/i18n";
-import { useTitle } from "@/lib/title";
+import { useNoIndex, useTitle } from "@/lib/title";
 
 export default function NotFound() {
   const t = useSection("notFound");
   useTitle(t("title"));
+  useNoIndex();
   return (
     <FullArt>
       <div className="mx-auto max-w-lg rounded-2xl bg-card/95 px-6 py-12 text-center shadow-2xl sm:px-10">

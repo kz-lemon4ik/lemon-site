@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ProgressBar from "@/components/ProgressBar";
 import { lazyPage } from "@/lib/lazyPage";
+import { useCanonical } from "@/lib/title";
 import { startProgress } from "@/lib/progress";
 import Home from "@/pages/Home";
 
@@ -31,6 +32,7 @@ function RouteLoading() {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
+  useCanonical(pathname);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);

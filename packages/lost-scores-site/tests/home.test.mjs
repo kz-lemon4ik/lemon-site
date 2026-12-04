@@ -75,7 +75,8 @@ test("every window the home page can show is there in both themes and both sizes
 test("the page a link preview reads says the same", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /<title>osu! Scans<\/title>/);
-  assert.match(html, /name="description"\s+content="[^"]*rework[^"]*osu!stable[^"]*"/);
+  assert.match(html, /name="description"\s+content="(?=[^"]*rework)(?=[^"]*osu!stable)(?=[^"]*browser)[^"]*"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/osu\.scans\.moe\/" \/>/);
   assert.match(html, /property="og:description" content="The pp peppy never gave you\."/);
   assert.match(html, /property="og:url" content="https:\/\/osu\.scans\.moe\/"/);
 });
@@ -103,4 +104,7 @@ test("the map of the site and the robots name the new address", () => {
   const pages = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((found) => found[1]);
   assert.deepEqual(pages, ["", "scan", "download", "rankings", "faq", "privacy", "terms"].map((page) => `https://osu.scans.moe/${page}`));
   assert.match(readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8"), /Sitemap: https:\/\/osu\.scans\.moe\/sitemap\.xml/);
+  const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
+  assert.doesNotMatch(robots, /^Disallow: \/api\/$/m);
+  assert.match(robots, /^Disallow: \/api\/user\/$/m);
 });
