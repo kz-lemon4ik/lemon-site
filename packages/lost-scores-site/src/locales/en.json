@@ -899,8 +899,13 @@
     ]
   },
   "admin": {
+    "osuProfile": "Open the osu! profile",
+    "sitePage": "Open the page on osu!Scans",
+    "account": {"firstSeen": "First login {{when}}", "lastSeen": "Last seen {{when}}", "files": "Pictures: {{pictures}} · replays: {{replays}}, {{size}}", "picturesBlocked": "pictures blocked", "sessions": "Logged in:", "none": "none", "kinds": {"app": "program", "web": "site", "scan": "site scan", "other": "other"}, "until": "until {{day}}", "scans": "Scans", "public": "public", "private": "private", "replays": "replays: {{count}}"},
+    "site": {"empty": "No scans on the site yet.", "states": {"queued": "queued", "running": "running", "done": "done", "failed": "failed"}, "upload": "upload {{size}}", "took": "took {{time}}"},
+    "overview": {"accounts": "Accounts", "accountsTotal": "{{count}} in all", "newDay": "{{count}} new in 24 h", "seenDay": "{{count}} seen in 24 h", "scans": "Scans", "scansTotal": "{{count}} in all", "scansDay": "{{count}} in 24 h", "public": "{{count}} public", "siteDay": "{{count}} of {{daily}} in 24 h, {{each}} each", "queue": "{{queued}} queued · {{running}} running · {{failed}} failed in 24 h", "month": "This month: {{scans}} scans, ${{usd}} of ${{budget}}", "storage": "Storage", "storageSize": "{{size}} stored", "storageCost": "${{usd}} a month of ${{budget}}", "files": "{{pictures}} pictures · {{replays}} replay files"},
     "title": "Admin",
-    "subtitle": "Published scans, checks and actions",
+    "subtitle": "Accounts, scans, site scans and money",
     "published": "published",
     "waiting": "waiting for a check",
     "flagged": "flagged",
@@ -909,7 +914,8 @@
     "tabs": {
       "scans": "Scans",
       "accounts": "Accounts",
-      "log": "Log"
+      "log": "Log",
+      "site": "Site scans"
     },
     "views": {
       "all": "All",

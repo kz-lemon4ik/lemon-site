@@ -913,8 +913,13 @@
     ]
   },
   "admin": {
+    "osuProfile": "Открыть профиль osu!",
+    "sitePage": "Открыть страницу на osu!Scans",
+    "account": {"firstSeen": "Первый вход {{when}}", "lastSeen": "Последний раз {{when}}", "files": "Картинки: {{pictures}} · реплеи: {{replays}}, {{size}}", "picturesBlocked": "картинки заблокированы", "sessions": "Вход:", "none": "нет", "kinds": {"app": "программа", "web": "сайт", "scan": "скан с сайта", "other": "другое"}, "until": "до {{day}}", "scans": "Сканы", "public": "публичный", "private": "приватный", "replays": "реплеев: {{count}}"},
+    "site": {"empty": "Сканов с сайта пока нет.", "states": {"queued": "в очереди", "running": "идёт", "done": "готов", "failed": "ошибка"}, "upload": "загрузка {{size}}", "took": "шёл {{time}}"},
+    "overview": {"accounts": "Аккаунты", "accountsTotal": "всего {{count}}", "newDay": "новых за сутки: {{count}}", "seenDay": "заходили за сутки: {{count}}", "scans": "Сканы", "scansTotal": "всего {{count}}", "scansDay": "за сутки: {{count}}", "public": "публичных: {{count}}", "siteDay": "за сутки {{count}} из {{daily}}, по {{each}} на игрока", "queue": "в очереди {{queued}} · идут {{running}} · ошибок за сутки {{failed}}", "month": "За месяц: {{scans}} сканов, ${{usd}} из ${{budget}}", "storage": "Хранилище", "storageSize": "занято {{size}}", "storageCost": "${{usd}} в месяц из ${{budget}}", "files": "картинок {{pictures}} · файлов реплеев {{replays}}"},
     "title": "Админка",
-    "subtitle": "Опубликованные сканы, проверки и действия",
+    "subtitle": "Аккаунты, сканы, сканы с сайта и деньги",
     "published": "опубликовано",
     "waiting": "ждут проверки",
     "flagged": "с флагами",
@@ -923,7 +928,8 @@
     "tabs": {
       "scans": "Сканы",
       "accounts": "Аккаунты",
-      "log": "Журнал"
+      "log": "Журнал",
+      "site": "Сканы с сайта"
     },
     "views": {
       "all": "Все",

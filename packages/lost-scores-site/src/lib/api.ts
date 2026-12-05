@@ -380,6 +380,43 @@ export interface AdminAccounts {
   rows: AdminAccount[];
 }
 
+export interface AdminOverview {
+  accounts: { total: number; new_day: number; seen_day: number };
+  scans: { total: number; day: number; public: number };
+  site: { day: number; failed_day: number; daily: number; per_account: number; queued: number; running: number; month_scans: number; month_usd: number; budget: number };
+  storage: { bytes: number; class_a: number; usd: number; budget: number; pictures: number; replays: number };
+}
+
+export interface AdminSiteScan {
+  id: string;
+  osu_id: number;
+  username: string | null;
+  created_at: number;
+  state: string;
+  stage: string | null;
+  done: number | null;
+  total: number | null;
+  size: number;
+  started_at: number | null;
+  finished_at: number | null;
+  error: string | null;
+  submission_id: string | null;
+  usd: number | null;
+}
+
+export interface AdminSiteScans {
+  total: number;
+  rows: AdminSiteScan[];
+}
+
+export interface AdminAccountDetail {
+  account: { osu_id: number; username: string; previous_names: string | null; created_at: number; seen_at: number };
+  scans: { id: string; created_at: number; made_at: number; published_at: number | null; visibility: string; status: string; current_pp: number | null; lost_pp: number | null; app: string; formula: string; replays: number }[];
+  site_scans: { id: string; created_at: number; state: string; stage: string | null; started_at: number | null; finished_at: number | null; error: string | null; submission_id: string | null }[];
+  sessions: { kind: string; count: number; last_created: number; expires: number }[];
+  files: { pictures: number; pictures_blocked: boolean; replay_files: number; replay_bytes: number };
+}
+
 export interface AdminLogEntry {
   at: number;
   osu_id: number;
@@ -410,6 +447,9 @@ export const admin = {
   replays: (id: string) => post<{ id: string; removed: number }>(`/api/admin/scans/${encodeURIComponent(id)}/replays`),
   accounts: (offset: number, signal?: AbortSignal) => get<AdminAccounts>(`/api/admin/accounts?offset=${offset}`, signal),
   log: (signal?: AbortSignal) => get<AdminLogEntry[]>("/api/admin/log", signal),
+  overview: (signal?: AbortSignal) => get<AdminOverview>("/api/admin/overview", signal),
+  siteScans: (offset: number, signal?: AbortSignal) => get<AdminSiteScans>(`/api/admin/site-scans?offset=${offset}`, signal),
+  account: (osuId: number, signal?: AbortSignal) => get<AdminAccountDetail>(`/api/admin/accounts/${osuId}`, signal),
   notify: () => post<{ sent: boolean }>("/api/admin/notify"),
   pictures: (osuId: number, action: "remove" | "block" | "unblock") => post<{ osu_id: number; removed?: number; blocked?: boolean }>(`/api/admin/pictures/${osuId}/${action}`),
 };
