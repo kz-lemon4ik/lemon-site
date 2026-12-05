@@ -530,21 +530,31 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
       <PageShell>
         <Cover />
         <Sheet>
+          {userId !== null && (
+            <div className="flex flex-col items-center gap-2 pt-6">
+              <Avatar id={userId} name="" size={88} square />
+              <a href={`https://osu.ppy.sh/users/${userId}`} target="_blank" rel="noreferrer" className="link text-sm">
+                {t("osuProfile")}
+              </a>
+            </div>
+          )}
           <Message
             title={t("noScanTitle")}
             action={
               <>
-                <a href={LOGIN_URL} onClick={rememberPage} className="btn-login">
-                  {t("logIn")}
-                </a>
+                {!me && (
+                  <a href={LOGIN_URL} onClick={rememberPage} className="btn-login">
+                    {t("logIn")}
+                  </a>
+                )}
                 <Link to="/rankings" className="btn-small px-4 py-2">
                   Hall of Copium
                 </Link>
-                <Consent className="basis-full" />
+                {!me && <Consent className="basis-full" />}
               </>
             }
           >
-            {t("noScan")}
+            {me ? t("noScanOther") : t("noScan")}
           </Message>
         </Sheet>
       </PageShell>

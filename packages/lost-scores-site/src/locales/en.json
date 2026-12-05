@@ -366,6 +366,8 @@
     "noTop": "This scan was made without the online top.",
     "noScanTitle": "No published scan yet",
     "noScan": "If this is you, log in to see the scans the program saved.",
+    "osuProfile": "osu! profile",
+    "noScanOther": "No scan of this player is published here yet.",
     "logIn": "Log in",
     "sortLabel": "Order of the lost plays",
     "byPp": "Highest pp",
