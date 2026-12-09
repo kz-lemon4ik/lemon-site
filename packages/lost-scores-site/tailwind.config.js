@@ -13,6 +13,7 @@ const TOKENS = [
   "row-hover",
   "row-lost-hover",
   "ranked",
+  "lazer",
   "loved",
   "band",
   "divider",

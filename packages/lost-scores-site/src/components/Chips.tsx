@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronsUp, Dumbbell, ExternalLink, Heart, HelpCircle, Hourglass } from "lucide-react";
+import { CheckCircle2, ChevronsUp, Dumbbell, ExternalLink, Heart, HelpCircle, Hourglass, Zap } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useSection, type SectionKey } from "@/lib/i18n";
@@ -130,6 +130,31 @@ export function StatusIcon({ status, practice = false }: { status: string | null
   return (
     <span role="img" aria-label={label} title={label} className="grid place-items-center">
       <StatusGlyph name={name} />
+    </span>
+  );
+}
+
+export function LazerIcon({ mark, size = 15 }: { mark: 0 | 1 | 2; size?: number }) {
+  const t = useSection("table");
+  if (mark === 0) {
+    return null;
+  }
+  const label = t(mark === 1 ? "lazer" : "lazerEarly");
+  return (
+    <span role="img" aria-label={label} title={label} className={`grid place-items-center ${mark === 1 ? "text-lazer" : "text-meta"}`}>
+      <Zap aria-hidden size={size} fill="currentColor" strokeWidth={1.5} />
+    </span>
+  );
+}
+
+export function StatusMarks({ status, practice = false, lazer }: { status: string | null; practice?: boolean; lazer: 0 | 1 | 2 }) {
+  if (lazer === 0) {
+    return <StatusIcon status={status} practice={practice} />;
+  }
+  return (
+    <span className="flex flex-col items-center gap-0.5">
+      <StatusIcon status={status} practice={practice} />
+      <LazerIcon mark={lazer} size={12} />
     </span>
   );
 }

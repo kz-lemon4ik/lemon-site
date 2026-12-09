@@ -198,6 +198,27 @@ export const html = page(<Milestones history={${JSON.stringify(history)}} />);`)
   assert.match(text, /no play worth it today/);
 });
 
+test("lazer plays carry a bolt, grey before lazer gave pp, the chart marks the first one and the stats say since when", async () => {
+  const lazerHistory = {
+    ...history,
+    firsts_now: [play(400, 1_700_000_000, { lazer: true }), play(600, 1_720_000_000, { lazer: true })],
+    first_lazer: 1_700_000_000,
+    lazer_since: 1_711_929_600,
+  };
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+import ScoreTable from "@/components/ScoreTable";
+const row = ${JSON.stringify(lost("Granat"))};
+export const html = page(<Milestones history={${JSON.stringify(lazerHistory)}} />) + "|||" + page(<ScoreTable kind="potential" rows={[{ ...row, place: 1, weight: 1, weighted: 415, lost: false, lazer: true, score_time: "2025-01-01T00:00:00Z" }, { ...row, place: 2, weight: 0.95, weighted: 300, lost: false, score_time: "2025-01-02T00:00:00Z" }]} />) + "|||" + page(<Milestones history={${JSON.stringify(history)}} />);`);
+  const [milestones, table, stable] = html.split("|||");
+  assert.match(milestones, /aria-label="Played on osu!lazer before it gave pp"/);
+  assert.match(milestones, /aria-label="Played on osu!lazer"/);
+  assert.match(textOf(milestones), /on lazer since Apr 2024/);
+  assert.match(milestones, /First osu!lazer play: /);
+  assert.equal((table.match(/aria-label="Played on osu!lazer"/g) ?? []).length, 2, "one row, phone and desktop");
+  assert.doesNotMatch(stable, /osu!lazer|on lazer since/);
+});
+
 test("milestones of a part of the replays say where they start and call nothing first", async () => {
   const page = { ...scanPage, coverage: { kind: "partial", first: 1_625_140_800, missing: 0.4, late: true } };
   const html = await render(`${providers}

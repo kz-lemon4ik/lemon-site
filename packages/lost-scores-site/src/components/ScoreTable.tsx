@@ -3,10 +3,10 @@ import { TrendingDown } from "lucide-react";
 import { useRef, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import Avatar from "@/components/Avatar";
-import { Grade, MOD_WIDTH, MapLink, Mods, StatusIcon } from "@/components/Chips";
+import { Grade, MOD_WIDTH, MapLink, Mods, StatusMarks } from "@/components/Chips";
 import MobileScore from "@/components/MobileScore";
 import ScoreMenu, { type MenuHandle } from "@/components/ScoreMenu";
-import { countedNow, countedPp, lostGap, mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
+import { countedNow, countedPp, lazerMark, lostGap, mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
 import { useMotion } from "@/lib/motion";
 import { useFormat, type Format } from "@/lib/format";
 import { useSection, type Words } from "@/lib/i18n";
@@ -101,6 +101,7 @@ function Row({
   const map = mapUrl(score.beatmap_id);
   const title = score.title ?? t("unknown");
   const when = score.score_time ? Date.parse(score.score_time) : Number.NaN;
+  const lazer = "lazer" in score && Number.isFinite(when) ? lazerMark(score.lazer, when / 1000) : 0;
   const gap = lostGap(score);
   const keptCaption = keptText(score, t, f);
   const shownAsLost = kind !== "potential" || lost;
@@ -157,7 +158,7 @@ function Row({
           )
         }
         mods={score.mods}
-        status={<StatusIcon status={score.status} practice={"extra" in score && score.extra === "practice"} />}
+        status={<StatusMarks status={score.status} practice={"extra" in score && score.extra === "practice"} lazer={lazer} />}
         pp={score.pp}
         lost={lost}
         menu={<ScoreMenu ref={phone} row={score} lost={shownAsLost} />}
@@ -172,7 +173,7 @@ function Row({
           {(top || kind === "lost") && (
             <span className="text-right text-sm font-semibold tabular-nums text-muted">{top ? (top.place ?? "") : (place ?? "")}</span>
           )}
-          <StatusIcon status={score.status} practice={"extra" in score && score.extra === "practice"} />
+          <StatusMarks status={score.status} practice={"extra" in score && score.extra === "practice"} lazer={lazer} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
             <p className="flex min-w-0 items-baseline gap-2">

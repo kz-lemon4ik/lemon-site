@@ -98,6 +98,8 @@
     },
     "weightHint": "weighted {{percent}}% → {{pp}} pp",
     "practice": "practice",
+    "lazer": "Played on osu!lazer",
+    "lazerEarly": "Played on osu!lazer before it gave pp",
     "lovedLoss": "osu! gives no pp on Loved maps, so the loss counts as if it did"
   },
   "chart": {
@@ -420,6 +422,12 @@
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
       "fair": "first without overweighted",
+      "lazer": "played on osu!lazer",
+      "lazerEarly": "played on osu!lazer before it gave pp",
+      "lazerLabel": "lazer",
+      "firstLazer": "First osu!lazer play: {{day}}",
+      "lazerSince": "on lazer since",
+      "lazerSinceHint": "From this month on, most of your plays are on osu!lazer. First lazer play: {{day}}",
       "lovedMap": "Loved map",
       "unrankedMap": "Unranked map",
       "fromProfile": "from the osu! profile",
@@ -599,7 +607,7 @@
         "id": "marks",
         "question": "What do the small icons next to plays mean?",
         "answer": [
-          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the question mark an unranked one.",
+          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the question mark an unranked one. The lightning bolt is a play on osu!lazer; it is grey for a play from before 30 January 2024, when lazer gave no pp yet.",
           "\"Deleted by osu!\" is a lost play. \"From the osu! profile\" is a play of your online top whose replay is not on this computer. ≈ stands next to numbers by the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them."
         ]
       },
@@ -691,7 +699,7 @@
         "id": "lazer",
         "question": "Does it work with lazer or other modes?",
         "answer": [
-          "With lazer, yes, since version 7.27.1: the program and the site scan read the osu!lazer folder too, alone or next to the osu! one. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer at their default settings, and lazer plays from before 30 January 2024, when lazer started giving pp, count by today's formula only. Other modes: not yet, only osu!standard plays are read."
+          "With lazer, yes, since version 7.27.1: the program and the site scan read the osu!lazer folder too, alone or next to the osu! one. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer at their default settings, and lazer plays from before 30 January 2024, when lazer started giving pp, count by today's formula only. Other modes: not yet, only osu!standard plays are read. Lazer plays carry a lightning bolt, the chart marks your first lazer play, and \"on lazer since\" is the month from which most of your plays are on lazer."
         ]
       },
       {

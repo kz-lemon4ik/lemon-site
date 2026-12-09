@@ -98,6 +98,8 @@
     },
     "weightHint": "peso {{percent}}% → {{pp}} pp",
     "practice": "practice",
+    "lazer": "Giocato su osu!lazer",
+    "lazerEarly": "Giocato su osu!lazer quando non dava ancora pp",
     "lovedLoss": "osu! non dà pp sulle mappe Loved, la perdita è calcolata come se li desse"
   },
   "chart": {
@@ -389,6 +391,12 @@
       "deleted": "cancellato da osu!",
       "overweighted": "mappa sovrastimata",
       "fair": "primo senza sovrastimate",
+      "lazer": "giocato su osu!lazer",
+      "lazerEarly": "giocato su osu!lazer quando non dava ancora pp",
+      "lazerLabel": "lazer",
+      "firstLazer": "Primo play su osu!lazer: {{day}}",
+      "lazerSince": "su lazer dal",
+      "lazerSinceHint": "Da questo mese in poi la maggior parte dei tuoi play è su osu!lazer. Primo play su lazer: {{day}}",
       "lovedMap": "mappa Loved",
       "unrankedMap": "mappa Unranked",
       "fromProfile": "dal profilo osu!",
@@ -568,7 +576,7 @@
         "id": "marks",
         "question": "Cosa vogliono dire le piccole icone accanto ai play?",
         "answer": [
-          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il punto interrogativo una mappa unranked.",
+          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il punto interrogativo una mappa unranked. Il fulmine è un play su osu!lazer; è grigio per un play di prima del 30 gennaio 2024, quando lazer non dava ancora pp.",
           "«Cancellato da osu!» è un play perso. «Dal profilo osu!» è un play della tua top online il cui replay non è su questo computer. ≈ sta accanto ai numeri delle formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa."
         ]
       },
@@ -660,7 +668,7 @@
         "id": "lazer",
         "question": "Funziona con lazer o con altre modalità?",
         "answer": [
-          "Con lazer sì, dalla versione 7.27.1: il programma e la scansione sul sito leggono anche la cartella di osu!lazer, da sola o insieme a quella di osu!. osu! non ha mai cancellato un play di lazer, quindi i play di lazer non sono mai persi, ma contano nei Traguardi, nelle Stelle, nei rework e in Unranked PP. Un play di lazer conta solo con mod che in lazer danno pp con le impostazioni predefinite, e i play di lazer precedenti al 30 gennaio 2024, quando lazer ha iniziato a dare pp, contano solo con la formula di oggi. Le altre modalità non ancora: vengono letti solo i play di osu!standard."
+          "Con lazer sì, dalla versione 7.27.1: il programma e la scansione sul sito leggono anche la cartella di osu!lazer, da sola o insieme a quella di osu!. osu! non ha mai cancellato un play di lazer, quindi i play di lazer non sono mai persi, ma contano nei Traguardi, nelle Stelle, nei rework e in Unranked PP. Un play di lazer conta solo con mod che in lazer danno pp con le impostazioni predefinite, e i play di lazer precedenti al 30 gennaio 2024, quando lazer ha iniziato a dare pp, contano solo con la formula di oggi. Le altre modalità non ancora: vengono letti solo i play di osu!standard. I play di lazer hanno un fulmine, il grafico segna il tuo primo play su lazer e «su lazer dal» è il mese da cui la maggior parte dei tuoi play è su lazer."
         ]
       },
       {

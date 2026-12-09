@@ -1,4 +1,4 @@
-import { Heart, HelpCircle } from "lucide-react";
+import { Heart, HelpCircle, Zap } from "lucide-react";
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
@@ -6,7 +6,7 @@ import Hint from "@/components/Hint";
 import Modes from "@/components/Modes";
 import { ScoreDialog } from "@/components/ScoreMenu";
 import SourceTicks from "@/components/SourceTicks";
-import type { History, HistoryFirst } from "@/lib/api";
+import { lazerMark, type History, type HistoryFirst } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 import {
@@ -132,9 +132,16 @@ function CornerMarks({ play, fair, open }: { play: HistoryFirst; fair: boolean; 
   const first = fair && sentence(t("milestones.fair"));
   const loved = play.details?.loved && sentence(t("milestones.lovedMap"));
   const unranked = play.details?.unranked && sentence(t("milestones.unrankedMap"));
+  const lazer = lazerMark(play.lazer, play.time);
+  const lazerName = lazer > 0 && sentence(t(lazer === 1 ? "milestones.lazer" : "milestones.lazerEarly"));
   const mark = (name: string) => ({ role: "img", "aria-label": name, title: name, onClick: open ?? undefined });
   return (
     <span className={`absolute right-2.5 top-2 z-[2] flex gap-1 ${open ? "cursor-pointer" : ""}`}>
+      {lazerName && (
+        <span {...mark(lazerName)} className={lazer === 1 ? "text-lazer" : "text-meta"}>
+          <Zap aria-hidden size={15} fill="currentColor" strokeWidth={1.5} />
+        </span>
+      )}
       {overweighted && (
         <span
           {...mark(overweighted)}
@@ -238,6 +245,7 @@ function Chart({
   const taken: Taken = { above: [], below: [], boxes: [], dots, line: curve.yAt, end: width };
   const floor = height - PAD.bottom;
   const plays = playsArea(months, start, end, x, y);
+  const lazerAt = history.first_lazer !== undefined && history.first_lazer >= start && history.first_lazer <= end ? x(history.first_lazer) : null;
   const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
   const again = marksOf(
     back,
@@ -440,6 +448,16 @@ function Chart({
               )}
             </g>
           ))}
+          {lazerAt !== null && history.first_lazer !== undefined && (
+            <g>
+              <title>{t("milestones.firstLazer", { day: f.day(history.first_lazer * 1000) })}</title>
+              <line x1={lazerAt} x2={lazerAt} y1={PAD.top} y2={floor} className="stroke-lazer/55" strokeWidth={1.5} />
+              <path d={`M${lazerAt + 9} ${floor - 17} l-6 7 h4 l-1 5 l6 -8 h-4 z`} className="fill-lazer" />
+              <text x={lazerAt + 17} y={floor - 6} className="fill-lazer text-[12px] font-semibold">
+                {t("milestones.lazerLabel")}
+              </text>
+            </g>
+          )}
           {again.map((mark) => (
             <g key={`again-${mark.x}`}>
               {dot(mark, back, false)}
@@ -525,7 +543,7 @@ function PlayCard({
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
   const notes = useNotes()(play, false, card.fair);
-  const marks = [play.overweighted, card.fair, play.details?.unranked, play.details?.loved].filter(Boolean).length;
+  const marks = [play.overweighted, card.fair, play.details?.unranked, play.details?.loved, lazerMark(play.lazer, play.time) > 0].filter(Boolean).length;
   const corner = { paddingRight: `${marks * 1.2}rem` };
   const open = useOpen(stars)(play, card.fair);
   const aside = { paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined };
@@ -615,6 +633,16 @@ function Stats({ history }: { history: ShownHistory }) {
       label: t("milestones.since"),
       tone: "text-hero",
     },
+    ...(history.lazer_since !== undefined
+      ? [
+          {
+            value: f.month(history.lazer_since * 1000),
+            label: t("milestones.lazerSince"),
+            tone: "text-lazer",
+            hint: t("milestones.lazerSinceHint", { day: history.first_lazer !== undefined ? f.day(history.first_lazer * 1000) : "" }),
+          },
+        ]
+      : []),
     {
       value: `${peakMark}${f.whole(numbers.peak)}`,
       label: t("milestones.peak"),

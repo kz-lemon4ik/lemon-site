@@ -99,6 +99,7 @@ export interface HistoryFirst {
   mods?: string;
   earlier?: { time: number; pp: number; title: string; version: string };
   details?: FirstDetails;
+  lazer?: boolean;
 }
 
 export interface FirstDetails {
@@ -124,6 +125,8 @@ export interface StarFirsts {
 export interface History {
   made_at: number;
   first_play?: number;
+  first_lazer?: number;
+  lazer_since?: number;
   systems: { start: number; name: string; approximate: boolean }[];
   points: { time: number; kept: number; all: number; today?: number }[];
   reworks: { system: number; time: number; before: number; after: number; moved?: { title: string; version: string; creator?: string; before: number; after: number }[] }[];
@@ -159,6 +162,7 @@ export interface PlayRow extends LostScore {
   user_id: number;
   username: string;
   place: number | null;
+  lazer?: boolean;
 }
 
 export interface Plays {
@@ -236,6 +240,13 @@ export interface PotentialRow extends LostScore {
   weight: number | null;
   weighted: number | null;
   lost: boolean;
+  lazer?: boolean;
+}
+
+export const LAZER_PP_SINCE = 1_706_616_000;
+
+export function lazerMark(lazer: boolean | undefined, time: number): 0 | 1 | 2 {
+  return !lazer ? 0 : time < LAZER_PP_SINCE ? 2 : 1;
 }
 
 export type Extra = "loved" | "unranked" | "practice";
