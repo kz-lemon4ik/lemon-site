@@ -61,8 +61,10 @@ test("in Russian a play is a скор, and only the game itself is an игра",
   assert.deepEqual(wrong.map(([key, text]) => `${key}: ${text}`), []);
 });
 
-test("the way to the first scan promises nothing that is not there", () => {
+test("the way to the first scan names both clients it reads", () => {
   for (const name of ["en", "ru", "it", "kk"]) {
-    assert.doesNotMatch(read(name).download.need.join(" "), /lazer/i, name);
+    const need = read(name).download.need.join(" ");
+    assert.match(need, /osu!stable/, name);
+    assert.match(need, /osu!lazer/, name);
   }
 });

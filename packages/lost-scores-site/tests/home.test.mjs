@@ -55,7 +55,7 @@ export const html = page(<Home />);`);
 test("the home page keeps its line, names the program and says what it does", async () => {
   const text = textOf(await home());
   assert.match(text, /osu!Scans/);
-  assert.match(text, /Stats and history from your osu!stable replays\./);
+  assert.match(text, /Stats and history from your osu!stable and osu!lazer replays\./);
   assert.match(text, /reworks?/);
   assert.match(text, /milestones?/i);
   assert.ok(text.indexOf("What it finds") < text.indexOf("How it works"));
@@ -79,7 +79,7 @@ test("the page a link preview reads says the same", () => {
   assert.ok(html.includes(`<title>${home}</title>`));
   assert.match(html, /name="description"\s+content="(?=[^"]*rework)(?=[^"]*osu!stable)(?=[^"]*browser)[^"]*"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/osu\.scans\.moe\/" \/>/);
-  assert.match(html, /property="og:description" content="Stats and history from your osu!stable replays\."/);
+  assert.match(html, /property="og:description" content="Stats and history from your osu!stable and osu!lazer replays\."/);
   assert.match(html, /property="og:url" content="https:\/\/osu\.scans\.moe\/"/);
 });
 

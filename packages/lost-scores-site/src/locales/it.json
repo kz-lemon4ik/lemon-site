@@ -142,7 +142,7 @@
     "consent": "Accedendo accetti i <terms>termini d'uso</terms> e l'<privacy>informativa sulla privacy</privacy>."
   },
   "home": {
-    "tagline": "Statistiche e storia dai tuoi replay di osu!stable.",
+    "tagline": "Statistiche e storia dai tuoi replay di osu!stable e osu!lazer.",
     "downloadFor": "Scarica per {{system}}",
     "download": "Scarica",
     "scanHere": "Scansione nel browser",
@@ -218,7 +218,7 @@
     "notYet": "Non ancora disponibile",
     "needTitle": "Cosa serve",
     "need": [
-      "osu!stable con i tuoi replay. Il programma legge la cartella di osu! e non modifica né cancella mai quello che c'è dentro.",
+      "I tuoi replay di osu!stable, di osu!lazer o di entrambi. Il programma legge le cartelle di osu! e non modifica né cancella mai quello che c'è dentro.",
       "Il tuo account osu! per accedere, oppure le chiavi di una tua applicazione OAuth di osu!."
     ],
     "firstTitle": "Primo avvio",
@@ -522,7 +522,7 @@
         "id": "what",
         "question": "Cos'è osu!Scans?",
         "answer": [
-          "Un programma gratuito per i giocatori di osu!stable. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo, quanto valgono i tuoi play Loved e unranked e quali play osu! ha buttato anche se valevano più pp. Restore maps arriva nella prossima versione.",
+          "Un programma gratuito per i giocatori di osu!, su stable e su lazer. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo, quanto valgono i tuoi play Loved e unranked e quali play osu! ha buttato anche se valevano più pp. Restore maps arriva nella prossima versione.",
           "Questo sito conserva le scansioni che pubblichi: una pagina per ogni giocatore, le immagini e la Hall of Copium."
         ]
       },
@@ -660,7 +660,7 @@
         "id": "lazer",
         "question": "Funziona con lazer o con altre modalità?",
         "answer": [
-          "Non ancora. Legge i replay di osu!stable dalla cartella di osu!, e solo i play di osu!standard. Il supporto per lazer è il prossimo passo."
+          "Con lazer sì, dalla versione 7.27.1: il programma e la scansione sul sito leggono anche la cartella di osu!lazer, da sola o insieme a quella di osu!. osu! non ha mai cancellato un play di lazer, quindi i play di lazer non sono mai persi, ma contano nei Traguardi, nelle Stelle, nei rework e in Unranked PP. Un play di lazer conta solo con mod che in lazer danno pp con le impostazioni predefinite, e i play di lazer precedenti al 30 gennaio 2024, quando lazer ha iniziato a dare pp, contano solo con la formula di oggi. Le altre modalità non ancora: vengono letti solo i play di osu!standard."
         ]
       },
       {
@@ -839,7 +839,7 @@
     ],
     "monthNote": "Le mappe rankate o loved dopo l'ultimo dump mensile dei dati di osu! non sono ancora sul server: le giocate su di esse contano dal dump successivo. Le giocate perse non ne risentono: osu! ha smesso di perderle nell'ottobre 2024.",
     "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs, può tenere una scansione solo per te e funziona senza accesso, con le tue chiavi delle API di osu!.",
-    "lazer": "I replay di osu!lazer non vengono ancora letti, né sul sito né nel programma: il supporto a lazer arriva dopo.",
+    "lazer": "Giochi a osu!lazer? Scegli invece la sua cartella: %appdata%\\osu su Windows, ~/.local/share/osu su Linux, ~/Library/Application Support/osu su macOS. Dei suoi file vengono letti solo i replay.",
     "stepsTitle": "Come scansionare",
     "steps": {
       "login": "Accedi con osu! e spunta l'accettazione qui sopra.",

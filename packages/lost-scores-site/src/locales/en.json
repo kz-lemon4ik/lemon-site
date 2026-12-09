@@ -173,7 +173,7 @@
     "consent": "By logging in, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>."
   },
   "home": {
-    "tagline": "Stats and history from your osu!stable replays.",
+    "tagline": "Stats and history from your osu!stable and osu!lazer replays.",
     "downloadFor": "Download for {{system}}",
     "download": "Download",
     "scanHere": "Scan in the browser",
@@ -249,7 +249,7 @@
     "notYet": "Not available yet",
     "needTitle": "What you need",
     "need": [
-      "osu!stable with your replays. The program reads the osu! folder and never changes or deletes what is there.",
+      "Your replays from osu!stable, osu!lazer or both. The program reads the osu! folders and never changes or deletes what is there.",
       "Your osu! account to log in, or the keys of your own osu! OAuth application."
     ],
     "firstTitle": "First launch",
@@ -553,7 +553,7 @@
         "id": "what",
         "question": "What is osu!Scans?",
         "answer": [
-          "A free program for osu!stable players. It reads the replays on your computer and shows what your osu! profile cannot: what every rework did to your pp and when you first got each milestone, what your Loved and unranked plays are worth, and the plays osu! threw away although they were worth more pp. Restore maps comes in the next version.",
+          "A free program for osu! players, on stable and on lazer. It reads the replays on your computer and shows what your osu! profile cannot: what every rework did to your pp and when you first got each milestone, what your Loved and unranked plays are worth, and the plays osu! threw away although they were worth more pp. Restore maps comes in the next version.",
           "This site keeps the scans you publish: a page for every player, their pictures and the Hall of Copium."
         ]
       },
@@ -691,7 +691,7 @@
         "id": "lazer",
         "question": "Does it work with lazer or other modes?",
         "answer": [
-          "Not yet. It reads osu!stable replays from the osu! folder, and only osu!standard plays. Lazer support is next."
+          "With lazer, yes, since version 7.27.1: the program and the site scan read the osu!lazer folder too, alone or next to the osu! one. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer at their default settings, and lazer plays from before 30 January 2024, when lazer started giving pp, count by today's formula only. Other modes: not yet, only osu!standard plays are read."
         ]
       },
       {
@@ -1110,7 +1110,7 @@
     ],
     "monthNote": "Maps ranked or loved after osu!'s last monthly data dump are not on the server yet: plays on them count from the next dump. Lost plays are not affected, since osu! stopped losing plays in October 2024.",
     "program": "The <link>program</link> counts every map in your Songs folder, can keep a scan to yourself and works without a login, with your own osu! API keys.",
-    "lazer": "osu!lazer replays are not read yet, on the site or in the program: lazer support comes next.",
+    "lazer": "Playing osu!lazer? Choose its folder instead: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read.",
     "stepsTitle": "How to scan",
     "steps": {
       "login": "Log in with osu! and tick the agreement above.",
