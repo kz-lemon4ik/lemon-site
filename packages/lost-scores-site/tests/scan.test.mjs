@@ -134,3 +134,63 @@ export const html = (async () => {
     ["r/d.osr", true],
   ]);
 });
+
+test("a lazer folder gives its replays from files/ under their hash names and skips everything else", async () => {
+  const reading = JSON.parse(
+    await render(`${replays}
+import { lazerHash, readReplays, uploadName } from "@/lib/browserScan";
+const lazer = (player) => {
+  const whole = replay(player);
+  const bytes = new Uint8Array(whole);
+  new DataView(bytes.buffer).setInt32(1, 30_000_019, true);
+  return new Uint8Array([...bytes, 3, 0, 0, 0, 7, 7, 7]);
+};
+export const html = (async () => {
+  const a = "a".repeat(64), b = "b".repeat(64), c = "c".repeat(64), d = "d".repeat(64);
+  const files = [
+    fileAt(\`osu/files/a/aa/\${a}\`, lazer("Lemon")),
+    fileAt(\`osu/files/b/bb/\${b}\`, new TextEncoder().encode("osu file format v14")),
+    fileAt(\`osu/files/c/cc/\${c}\`, new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, 0, 0])),
+    fileAt(\`osu/files/d/dd/\${d}\`, replay("Someone")),
+    fileAt(\`osu/files/e/ee/\${a}\`, lazer("Lemon")),
+    fileAt("osu/files/x.osr", replay("Lemon")),
+  ];
+  const read = await readReplays(files, ["lemon"], () => {});
+  return JSON.stringify({
+    hashes: files.map((file) => lazerHash(file) !== null),
+    picked: read.picked.map(({ file, mini }) => [uploadName(file), [...mini.slice(-7)]]),
+    counts: [read.replays, read.others, read.unreadable],
+  });
+})();`),
+  );
+  assert.deepEqual(reading.hashes, [true, true, true, true, false, false]);
+  assert.deepEqual(reading.picked, [[`${"a".repeat(64)}.osr`, [3, 0, 0, 0, 7, 7, 7]]]);
+  assert.deepEqual(reading.counts, [2, 1, 0]);
+});
+
+test("a dropped lazer folder is walked into files and its hash folders only", async () => {
+  const paths = JSON.parse(
+    await render(`
+import { filesOfEntries } from "@/lib/browserScan";
+const file = (name) => ({ name, isFile: true, isDirectory: false, file: (done) => done(new File([""], name)) });
+const folder = (name, inside) => ({
+  name,
+  isFile: false,
+  isDirectory: true,
+  createReader: () => {
+    let given = false;
+    return { readEntries: (done) => { done(given ? [] : inside); given = true; } };
+  },
+});
+const hash = "ab" + "0".repeat(62);
+const osu = folder("osu", [
+  folder("files", [folder("a", [folder("ab", [file(hash)]), folder("cd", [file("x")])]), folder("zz", [file("y")])]),
+  folder("screenshots", [file("s.png")]),
+  folder("rulesets", [folder("a", [folder("ab", [file("z")])])]),
+  file("client.realm"),
+]);
+export const html = (async () => JSON.stringify((await filesOfEntries([osu])).map((item) => item.webkitRelativePath)))();`),
+  );
+  assert.deepEqual(paths, [`osu/files/a/ab/${"ab" + "0".repeat(62)}`, "osu/client.realm"]);
+});
+

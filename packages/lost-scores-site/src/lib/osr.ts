@@ -1,6 +1,11 @@
 const LONG_ID_VERSION = 20_140_721;
 const INT_ID_VERSION = 20_121_008;
+const LAZER_INFO_VERSION = 30_000_001;
+const OLDEST_REPLAY = 20_000_000;
+const NEWEST_REPLAY = 39_999_999;
+const MAX_LAZER_INFO = 1024 * 1024;
 const HEAD_READ = 8 * 1024;
+export const SNIFFED = 7;
 
 export interface ReplayHead {
   player: string;
@@ -75,12 +80,37 @@ export function idLength(version: number): number {
   return version >= LONG_ID_VERSION ? 8 : version >= INT_ID_VERSION ? 4 : 0;
 }
 
-export function miniOf(head: Uint8Array, id: Uint8Array): Uint8Array {
-  const mini = new Uint8Array(head.length + 4 + id.length);
+export function miniOf(head: Uint8Array, id: Uint8Array, lazer: Uint8Array = new Uint8Array()): Uint8Array {
+  const mini = new Uint8Array(head.length + 4 + id.length + lazer.length);
   mini.set(head, 0);
   new DataView(mini.buffer).setInt32(head.length, 0, true);
   mini.set(id, head.length + 4);
+  mini.set(lazer, head.length + 4 + id.length);
   return mini;
+}
+
+export function isReplayStart(start: Uint8Array): boolean {
+  if (start.length < SNIFFED || start[0] > 3 || start[5] !== 0x0b || start[6] !== 32) {
+    return false;
+  }
+  const version = new DataView(start.buffer, start.byteOffset + 1, 4).getInt32(0, true);
+  return version >= OLDEST_REPLAY && version <= NEWEST_REPLAY;
+}
+
+async function lazerPart(file: Blob, at: number): Promise<Uint8Array> {
+  const sized = new Uint8Array(await file.slice(at, at + 4).arrayBuffer());
+  if (sized.length < 4) {
+    throw new RangeError("truncated");
+  }
+  const length = new DataView(sized.buffer).getInt32(0, true);
+  if (length < 0 || length > MAX_LAZER_INFO) {
+    throw new RangeError("bad lazer part");
+  }
+  const part = new Uint8Array(await file.slice(at, at + 4 + length).arrayBuffer());
+  if (part.length !== 4 + length) {
+    throw new RangeError("truncated");
+  }
+  return part;
 }
 
 export async function readHead(file: Blob): Promise<ReplayHead> {
@@ -98,7 +128,8 @@ export async function readHead(file: Blob): Promise<ReplayHead> {
       const wanted = idLength(version);
       const idAt = framesAt + 4 + frames;
       const id = frames >= 0 && wanted > 0 ? new Uint8Array(await file.slice(idAt, idAt + wanted).arrayBuffer()) : new Uint8Array();
-      return { player, mode, mini: miniOf(start.subarray(0, end), id.length === wanted ? id : new Uint8Array()) };
+      const lazer = version >= LAZER_INFO_VERSION ? await lazerPart(file, idAt + wanted) : new Uint8Array();
+      return { player, mode, mini: miniOf(start.subarray(0, end), id.length === wanted ? id : new Uint8Array(), lazer) };
     } catch (error) {
       if (error instanceof RangeError && size < file.size) {
         size = Math.min(file.size, size * 4);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { headOf, readHead } from "../src/lib/osr.ts";
+import { headOf, isReplayStart, readHead } from "../src/lib/osr.ts";
 
 const uleb = (value) => {
   const out = [];
@@ -76,4 +76,25 @@ test("a broken frame length or a cut file leaves the score id out", async () => 
 test("a file that ends inside the header is refused", async () => {
   const { head } = replay();
   await assert.rejects(readHead(new Blob([head.slice(0, 20)])), RangeError);
+});
+
+test("a lazer replay keeps its lazer part after the score id", async () => {
+  const { head, whole, idBytes } = replay({ version: 30_000_019, id: -1 });
+  const part = [5, 0, 0, 0, 9, 8, 7, 6, 5];
+  const read = await readHead(new Blob([whole, new Uint8Array(part)]));
+  assert.deepEqual([...read.mini], [...head, 0, 0, 0, 0, ...idBytes, ...part]);
+  await assert.rejects(readHead(new Blob([whole, new Uint8Array([5, 0, 0, 0, 9])])));
+  await assert.rejects(readHead(new Blob([whole, new Uint8Array([255, 255, 255, 127])])));
+  const first = replay({ version: 30_000_000 });
+  assert.equal((await readHead(new Blob([first.whole]))).mini.length, first.head.length + 4 + 8);
+});
+
+test("a replay is told from other files by its first bytes", () => {
+  const { whole } = replay();
+  assert.equal(isReplayStart(whole.subarray(0, 7)), true);
+  assert.equal(isReplayStart(replay({ version: 30_000_019 }).whole.subarray(0, 7)), true);
+  assert.equal(isReplayStart(new TextEncoder().encode("osu file format v14")), false);
+  assert.equal(isReplayStart(new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, 0])), false);
+  assert.equal(isReplayStart(replay({ version: 1_000 }).whole.subarray(0, 7)), false);
+  assert.equal(isReplayStart(whole.subarray(0, 5)), false);
 });

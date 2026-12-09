@@ -1,4 +1,4 @@
-import { readHead } from "@/lib/osr";
+import { SNIFFED, isReplayStart, readHead } from "@/lib/osr";
 
 export const TERMS_VERSION = "2026-12-01";
 
@@ -61,6 +61,26 @@ export function inReplayFolder(file: File): boolean {
   return folder === "r" && parent === "data";
 }
 
+const LAZER_HASH = /^[0-9a-f]{64}$/;
+
+export function lazerHash(file: File): string | null {
+  const parts = (file.webkitRelativePath || file.name).split("/");
+  const [store, first, pair, hash] = parts.slice(-4);
+  if (parts.length < 4 || store?.toLowerCase() !== "files" || !hash || !LAZER_HASH.test(hash)) {
+    return null;
+  }
+  return first === hash[0] && pair === hash.slice(0, 2) ? hash : null;
+}
+
+export function uploadName(file: File): string {
+  const hash = lazerHash(file);
+  return hash ? `${hash}.osr` : file.name;
+}
+
+async function isReplay(file: File): Promise<boolean> {
+  return isReplayStart(new Uint8Array(await file.slice(0, SNIFFED).arrayBuffer()));
+}
+
 const AT_ONCE = 8;
 
 const PROGRESS_MS = 120;
@@ -68,18 +88,32 @@ const PROGRESS_MS = 120;
 export async function readReplays(files: File[], names: string[], progress: (done: number, total: number) => void): Promise<Reading> {
   const wanted = new Set(names.map(nameKey));
   const seen = new Set<string>();
-  const replays = files.filter((file) => inReplayFolder(file) && !seen.has(file.name) && Boolean(seen.add(file.name)));
-  const reading: Reading = { replays: replays.length, picked: [], others: 0, unreadable: 0 };
+  const candidates = files.filter((file) => {
+    const name = uploadName(file);
+    return (inReplayFolder(file) || lazerHash(file) !== null) && !seen.has(name) && Boolean(seen.add(name));
+  });
+  const reading: Reading = { replays: 0, picked: [], others: 0, unreadable: 0 };
   let shown = 0;
-  progress(0, replays.length);
-  for (let start = 0; start < replays.length; start += AT_ONCE) {
+  progress(0, candidates.length);
+  for (let start = 0; start < candidates.length; start += AT_ONCE) {
     if (performance.now() - shown > PROGRESS_MS) {
       shown = performance.now();
-      progress(start, replays.length);
+      progress(start, candidates.length);
     }
-    const batch = replays.slice(start, start + AT_ONCE);
-    const heads = await Promise.all(batch.map((file) => readHead(file).catch(() => null)));
+    const batch = candidates.slice(start, start + AT_ONCE);
+    const heads = await Promise.all(
+      batch.map(async (file) => {
+        if (lazerHash(file) !== null && !(await isReplay(file).catch(() => false))) {
+          return "skipped" as const;
+        }
+        return readHead(file).catch(() => null);
+      }),
+    );
     heads.forEach((head, index) => {
+      if (head === "skipped") {
+        return;
+      }
+      reading.replays += 1;
       if (!head) {
         reading.unreadable += 1;
       } else if (head.mode === 0 && wanted.has(nameKey(head.player))) {
@@ -89,7 +123,7 @@ export async function readReplays(files: File[], names: string[], progress: (don
       }
     });
   }
-  progress(replays.length, replays.length);
+  progress(candidates.length, candidates.length);
   return reading;
 }
 
@@ -97,7 +131,7 @@ export function bundleOf(picked: Picked[]): Blob {
   const encoder = new TextEncoder();
   const parts: BlobPart[] = [];
   for (const { file, mini } of picked) {
-    const name = encoder.encode(file.name);
+    const name = encoder.encode(uploadName(file));
     const head = new Uint8Array(2 + name.length + 4);
     const view = new DataView(head.buffer);
     view.setUint16(0, name.length, true);
@@ -174,7 +208,20 @@ interface FolderEntryLike extends EntryLike {
   createReader: () => { readEntries: (done: (entries: EntryLike[]) => void, failed: (error: unknown) => void) => void };
 }
 
-const WALKED = new Set(["data", "r"]);
+const WALKED = new Set(["data", "r", "files"]);
+
+function walked(path: string, name: string): boolean {
+  const lower = name.toLowerCase();
+  if (WALKED.has(lower)) {
+    return true;
+  }
+  const parts = path.toLowerCase().split("/").filter(Boolean);
+  const [store, first] = parts.slice(-2);
+  if (parts.at(-1) === "files") {
+    return /^[0-9a-f]$/.test(lower);
+  }
+  return store === "files" && /^[0-9a-f]$/.test(first ?? "") && lower.length === 2 && lower.startsWith(first) && /^[0-9a-f]{2}$/.test(lower);
+}
 
 async function children(folder: FolderEntryLike): Promise<EntryLike[]> {
   const reader = folder.createReader();
@@ -195,7 +242,7 @@ export async function filesOfEntries(entries: EntryLike[]): Promise<File[]> {
       const file = await new Promise<File>((resolve, reject) => (entry as FileEntryLike).file(resolve, reject));
       Object.defineProperty(file, "webkitRelativePath", { value: `${path}${file.name}` });
       found.push(file);
-    } else if (entry.isDirectory && (root || WALKED.has(entry.name.toLowerCase()))) {
+    } else if (entry.isDirectory && (root || walked(path, entry.name))) {
       for (const child of await children(entry as FolderEntryLike)) {
         await walk(child, `${path}${entry.name}/`, false);
       }

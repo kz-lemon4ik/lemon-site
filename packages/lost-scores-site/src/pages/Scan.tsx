@@ -42,6 +42,7 @@ import {
   scanState,
   sendReplay,
   upload,
+  uploadName,
   type BrowserScan,
   type Reading,
   type ScanState,
@@ -398,7 +399,7 @@ export default function Scan() {
     if (list.length === 0 || !state) {
       return;
     }
-    files.current = new Map(list.map((file) => [file.name, file]));
+    files.current = new Map(list.map((file) => [uploadName(file), file]));
     if (phase.kind === "finished") {
       void sendReplays(phase.scan);
       return;
