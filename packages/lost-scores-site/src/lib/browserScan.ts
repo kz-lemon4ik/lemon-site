@@ -85,6 +85,16 @@ const AT_ONCE = 8;
 
 const PROGRESS_MS = 120;
 
+export function joinedReadings(first: Reading, second: Reading): Reading {
+  const names = new Set(first.picked.map((item) => uploadName(item.file)));
+  return {
+    replays: first.replays + second.replays,
+    picked: [...first.picked, ...second.picked.filter((item) => !names.has(uploadName(item.file)))],
+    others: first.others + second.others,
+    unreadable: first.unreadable + second.unreadable,
+  };
+}
+
 export async function readReplays(files: File[], names: string[], progress: (done: number, total: number) => void): Promise<Reading> {
   const wanted = new Set(names.map(nameKey));
   const seen = new Set<string>();

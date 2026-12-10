@@ -245,6 +245,7 @@ function Chart({
   const dots = [...reached, ...back].map((play) => at(play.time));
   const floor = height - PAD.bottom;
   const lazerAt = history.first_lazer !== undefined && history.first_lazer >= start && history.first_lazer <= end ? x(history.first_lazer) : null;
+  const lazerTone = lazerMark(true, history.first_lazer ?? 0) === 2 ? "meta" : "lazer";
   const taken: Taken = { above: [], below: [], boxes: lazerAt === null ? [] : [lazerBox(lazerAt, floor)], dots, line: curve.yAt, end: width };
   const plays = playsArea(months, start, end, x, y);
   const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
@@ -452,9 +453,9 @@ function Chart({
           {lazerAt !== null && history.first_lazer !== undefined && (
             <g>
               <title>{t("milestones.firstLazer", { day: f.day(history.first_lazer * 1000) })}</title>
-              <line x1={lazerAt} x2={lazerAt} y1={PAD.top} y2={floor} className="stroke-lazer/55" strokeWidth={1.5} />
-              <path d={`M${lazerAt + 9} ${floor - 17} l-6 7 h4 l-1 5 l6 -8 h-4 z`} className="fill-lazer" />
-              <text x={lazerAt + 17} y={floor - 6} className="fill-lazer text-[12px] font-semibold">
+              <line x1={lazerAt} x2={lazerAt} y1={PAD.top} y2={floor} className={lazerTone === "meta" ? "stroke-meta/55" : "stroke-lazer/55"} strokeWidth={1.5} />
+              <path d={`M${lazerAt + 9} ${floor - 17} l-6 7 h4 l-1 5 l6 -8 h-4 z`} className={lazerTone === "meta" ? "fill-meta" : "fill-lazer"} />
+              <text x={lazerAt + 17} y={floor - 6} className={`${lazerTone === "meta" ? "fill-meta" : "fill-lazer"} text-[12px] font-semibold`}>
                 {t("milestones.lazerLabel")}
               </text>
             </g>
@@ -597,8 +598,7 @@ function PlayCard({
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold tabular-nums">
           <span className="text-hero">
-            {estimated}
-            {show(play.then)}
+            {lazerMark(play.lazer, play.time) === 2 ? "\u2014" : `${estimated}${show(play.then)}`}
           </span>
           <span aria-hidden className="text-xs font-normal text-meta">
             →

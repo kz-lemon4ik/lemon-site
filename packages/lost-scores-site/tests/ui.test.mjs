@@ -213,10 +213,13 @@ export const html = page(<Milestones history={${JSON.stringify(lazerHistory)}} /
   const [milestones, table, stable] = html.split("|||");
   assert.match(milestones, /aria-label="Played on osu!lazer before it gave pp"/);
   assert.match(milestones, /aria-label="Played on osu!lazer"/);
-  assert.match(textOf(milestones), /on lazer since Apr 2024/);
+  assert.match(textOf(milestones), /mostly lazer since Apr 2024/);
   assert.match(milestones, /First osu!lazer play: /);
+  assert.match(textOf(milestones), /first lazer play/);
+  assert.match(milestones, /class="stroke-meta\/55"/, "a first lazer play from before lazer gave pp draws a grey line");
+  assert.match(textOf(milestones), / — → 100 /, "a lazer play from before lazer gave pp had no pp that day");
   assert.equal((table.match(/aria-label="Played on osu!lazer"/g) ?? []).length, 2, "one row, phone and desktop");
-  assert.doesNotMatch(stable, /osu!lazer|on lazer since/);
+  assert.doesNotMatch(stable, /osu!lazer|lazer since|first lazer play/);
 });
 
 test("milestones of a part of the replays say where they start and call nothing first", async () => {

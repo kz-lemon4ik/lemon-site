@@ -35,7 +35,7 @@ test("sections and pictures have the names of the program", () => {
     stars: "Stars",
     lost: "Lost scores",
     potential: "Potential Top",
-    unranked: "Potential Top",
+    unranked: "Unranked PP",
   });
   assert.equal(texts.profile.tool.lostTab, "Lost scores");
   assert.equal(texts.profile.tool.top, "Potential Top");

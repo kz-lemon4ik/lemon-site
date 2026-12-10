@@ -119,7 +119,7 @@
       "stars": "Stars",
       "lost": "Lost scores",
       "potential": "Potential Top",
-      "unranked": "Potential Top"
+      "unranked": "Unranked PP"
     },
     "copy": "Copy link",
     "copied": "Link copied",
@@ -235,7 +235,7 @@
       },
       "macos": {
         "needs": "macOS 11 or newer on Apple Silicon",
-        "how": "Unpack it and move osu!Scans to Applications. osu! runs on a Mac through Wine, so pick its osu! folder with the folder button."
+        "how": "Unpack it and move osu!Scans to Applications. osu!lazer runs natively and its folder is found by itself; osu!stable runs through Wine, so pick its osu! folder with the folder button."
       },
       "linux": {
         "needs": "64-bit, glibc 2.35 or newer",
@@ -389,7 +389,7 @@
     "nothingTicked": "Nothing is ticked",
     "nothingTickedText": "Tick a map status above to see its lost plays.",
     "noLostTitle": "No lost plays",
-    "noLost": "This scan found no plays that a higher score replaced.",
+    "noLost": "This scan found no plays that a higher score replaced. osu!lazer never dropped plays, so lazer plays are never lost.",
     "loading": "Loading…",
     "showMore": "Show more",
     "scanLost_one": "{{count}} lost play",
@@ -424,10 +424,10 @@
       "fair": "first without overweighted",
       "lazer": "played on osu!lazer",
       "lazerEarly": "played on osu!lazer before it gave pp",
-      "lazerLabel": "lazer",
+      "lazerLabel": "first lazer play",
       "firstLazer": "First osu!lazer play: {{day}}",
-      "lazerSince": "on lazer since",
-      "lazerSinceHint": "From this month on, most of your plays are on osu!lazer. First lazer play: {{day}}",
+      "lazerSince": "mostly lazer since",
+      "lazerSinceHint": "From this month on, osu!lazer plays never fell behind osu!stable ones. First lazer play: {{day}}",
       "lovedMap": "Loved map",
       "unrankedMap": "Unranked map",
       "fromProfile": "from the osu! profile",
@@ -629,7 +629,7 @@
         "id": "pictures",
         "question": "What are the pictures?",
         "answer": [
-          "After a scan the program draws six: your badge, your milestones by plays, account and stars, your lost scores and your Potential Top. You can save or copy each one. If the scan is published, the pictures are also on your pictures page here, and Copy link in the program copies its address."
+          "After a scan the program draws seven: your badge, your milestones by plays, account and stars, your lost scores, your Potential Top and your Unranked PP. You can save or copy each one. If the scan is published, the pictures are also on your pictures page here, and Copy link in the program copies its address."
         ]
       },
       {
@@ -699,7 +699,7 @@
         "id": "lazer",
         "question": "Does it work with lazer or other modes?",
         "answer": [
-          "With lazer, yes, since version 7.27.1: the program and the site scan read the osu!lazer folder too, alone or next to the osu! one. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer at their default settings, and lazer plays from before 30 January 2024, when lazer started giving pp, count by today's formula only. Other modes: not yet, only osu!standard plays are read. Lazer plays carry a lightning bolt, the chart marks your first lazer play, and \"on lazer since\" is the month from which most of your plays are on lazer."
+          "With lazer, yes, since version 7.27.1: the program reads the osu!lazer folder too, alone or next to the osu! one, and the site scan takes either folder or both, one after the other. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer: Classic, a changed speed or changed settings of mods like Hard Rock give none, while Accuracy Challenge and a few others give pp with any setting. Lazer plays from before 30 January 2024, when lazer started giving pp, still give no pp on osu!: they show by today's formula with a grey bolt and stay out of your totals. Other modes: not yet, only osu!standard plays are read. Lazer plays carry a lightning bolt, the chart marks your first lazer play, and \"mostly lazer since\" is the month from which lazer plays never fell behind stable ones."
         ]
       },
       {
@@ -1016,6 +1016,12 @@
     "opening": "Opening the folder… With thousands of replays the browser can take a minute and may even say the page is not responding: wait, it is reading the folder.",
     "chooseAgain": "Choose the folder again",
     "chooseOther": "Choose another folder",
+    "both": "I play osu!stable and osu!lazer: scan both folders",
+    "secondFound": "Replays of yours found: {{count}}.",
+    "secondStable": "Now choose the osu!stable folder: %localappdata%\\osu!\\Data\\r.",
+    "secondLazer": "Now choose the osu!lazer folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS.",
+    "chooseSecond": "Choose the second folder",
+    "skipSecond": "Scan without it",
     "tryAgain": "Try again",
     "copy": "Copy the path",
     "reading": "Reading replays: {{done}} of {{total}}",
@@ -1027,7 +1033,7 @@
       "starting": "Starting the scan…",
       "replays": "Unpacking your replays…",
       "maps": "Loading maps: {{done}} of {{total}}",
-      "scan": "Finding your lost scores and your Potential Top…",
+      "scan": "Counting your milestones, Unranked PP and lost scores…",
       "pictures": "Drawing your pictures…"
     },
     "track": {
@@ -1049,7 +1055,7 @@
     "open": "Open your profile",
     "pictures": "Your pictures",
     "noneOfYours": "No osu!standard replays of {{name}} in this folder.",
-    "emptyDetails": "Replays in the folder: {{replays}}, of other players or modes: {{others}}. Pick Data\\r inside the osu! folder.",
+    "emptyDetails": "Replays in the folder: {{replays}}, of other players or modes: {{others}}. Pick Data\\r inside the osu! folder, or the osu!lazer folder.",
     "failed": "The scan did not go through.",
     "minutes_one": "{{count}} minute",
     "minutes_other": "{{count}} minutes",
@@ -1118,7 +1124,7 @@
     ],
     "monthNote": "Maps ranked or loved after osu!'s last monthly data dump are not on the server yet: plays on them count from the next dump. Lost plays are not affected, since osu! stopped losing plays in October 2024.",
     "program": "The <link>program</link> counts every map in your Songs folder, can keep a scan to yourself and works without a login, with your own osu! API keys.",
-    "lazer": "Playing osu!lazer? Choose its folder instead: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read.",
+    "lazer": "Playing osu!lazer? Choose its folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read. Playing both? Tick “I play osu!stable and osu!lazer” and choose both folders, one after the other: they go out as one scan.",
     "stepsTitle": "How to scan",
     "steps": {
       "login": "Log in with osu! and tick the agreement above.",

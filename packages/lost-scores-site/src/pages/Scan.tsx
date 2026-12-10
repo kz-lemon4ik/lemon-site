@@ -37,6 +37,9 @@ import {
   droppedEntries,
   filesOfEntries,
   gzipped,
+  inReplayFolder,
+  joinedReadings,
+  lazerHash,
   readReplays,
   scanOf,
   scanState,
@@ -62,6 +65,7 @@ type Phase =
   | { kind: "ready" }
   | { kind: "reading"; done: number; total: number }
   | { kind: "empty"; reading: Reading }
+  | { kind: "second"; first: Reading; lazer: boolean }
   | { kind: "sending"; sent: number; total: number }
   | { kind: "scanning"; scan: BrowserScan }
   | { kind: "replays"; scan: BrowserScan; done: number; total: number }
@@ -395,19 +399,50 @@ export default function Scan() {
     await take(list);
   };
 
+  const [both, setBoth] = useState(false);
+  const pending = useRef<{ reading: Reading; files: Map<string, File> } | null>(null);
+
   const take = async (list: File[]) => {
     if (list.length === 0 || !state) {
       return;
     }
-    files.current = new Map(list.map((file) => [uploadName(file), file]));
+    const named = new Map(list.map((file) => [uploadName(file), file]));
     if (phase.kind === "finished") {
+      files.current = named;
       void sendReplays(phase.scan);
       return;
     }
     setPhase({ kind: "reading", done: 0, total: list.length });
-    const reading = await readReplays(list, state.names, (done, total) =>
+    const read = await readReplays(list, state.names, (done, total) =>
       setPhase({ kind: "reading", done, total })
     );
+    const earlier = pending.current;
+    pending.current = null;
+    const reading = earlier ? joinedReadings(earlier.reading, read) : read;
+    files.current = earlier ? new Map([...earlier.files, ...named]) : named;
+    const lazer = list.some((file) => lazerHash(file) !== null);
+    const stable = list.some((file) => lazerHash(file) === null && inReplayFolder(file));
+    if (both && !earlier && !(lazer && stable)) {
+      pending.current = { reading, files: files.current };
+      setPhase({ kind: "second", first: reading, lazer });
+      return;
+    }
+    await send(reading);
+  };
+
+  const skipSecond = () => {
+    const earlier = pending.current;
+    pending.current = null;
+    if (earlier) {
+      files.current = earlier.files;
+      void send(earlier.reading);
+    }
+  };
+
+  const send = async (reading: Reading) => {
+    if (!state) {
+      return;
+    }
     if (reading.picked.length === 0) {
       setPhase({ kind: "empty", reading });
       return;
@@ -446,6 +481,7 @@ export default function Scan() {
     setOver(false);
     const open =
       phase.kind === "ready" ||
+      phase.kind === "second" ||
       phase.kind === "empty" ||
       phase.kind === "failed" ||
       phase.kind === "finished";
@@ -519,6 +555,9 @@ export default function Scan() {
                 choose={choose}
                 picking={picking}
                 me={me}
+                both={both}
+                setBoth={setBoth}
+                skipSecond={skipSecond}
               />
             )}
           </div>
@@ -694,9 +733,12 @@ interface PanelProps {
   choose: () => void;
   picking: boolean;
   me: { id: number; username: string };
+  both: boolean;
+  setBoth: (value: boolean) => void;
+  skipSecond: () => void;
 }
 
-function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking }: PanelProps) {
+function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking, both, setBoth, skipSecond }: PanelProps) {
   const chooseButton = (label: string, disabled = false) => (
     <div className="space-y-2">
       <button
@@ -781,6 +823,22 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking }:
           </div>
         </div>
       );
+    case "second":
+      return (
+        <div>
+          <PanelHead
+            badge={<FolderBadge done />}
+            title={t("secondFound", { count: phase.first.picked.length })}
+            hint={t(phase.lazer ? "secondStable" : "secondLazer")}
+          />
+          <div className="mt-4 flex flex-wrap items-start gap-3 sm:pl-[5.25rem]">
+            {chooseButton(t("chooseSecond"))}
+            <button type="button" onClick={skipSecond} disabled={picking} className="btn-secondary text-base">
+              {t("skipSecond")}
+            </button>
+          </div>
+        </div>
+      );
     case "empty":
       return (
         <div>
@@ -830,6 +888,15 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking }:
                   ),
                 })}
               </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3 text-muted">
+              <input
+                type="checkbox"
+                checked={both}
+                onChange={(event) => setBoth(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-acc"
+              />
+              <span>{t("both")}</span>
             </label>
             {blocked && <p className="text-sm text-muted">{blocked}</p>}
             {chooseButton(t("choose"), !agreed || blocked !== null)}

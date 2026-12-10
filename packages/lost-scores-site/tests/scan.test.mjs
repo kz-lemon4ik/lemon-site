@@ -68,6 +68,21 @@ export const html = (async () => {
   assert.deepEqual([reading.replays, reading.others, reading.unreadable, reading.last], [6, 2, 1, [6, 6]]);
 });
 
+test("a stable folder and a lazer folder read one after the other go out as one scan, each replay once", async () => {
+  const joined = JSON.parse(
+    await render(`${replays}
+import { joinedReadings, readReplays } from "@/lib/browserScan";
+export const html = (async () => {
+  const stable = await readReplays([fileAt("r/1.osr", replay("Lemon")), fileAt("r/2.osr", replay("Someone"))], ["lemon"], () => {});
+  const lazer = await readReplays([fileAt("r/3.osr", replay("Lemon")), fileAt("r/1.osr", replay("Lemon"))], ["lemon"], () => {});
+  const both = joinedReadings(stable, lazer);
+  return JSON.stringify({ picked: both.picked.map(({ file }) => file.name), replays: both.replays, others: both.others });
+})();`),
+  );
+  assert.deepEqual(joined.picked, ["1.osr", "3.osr"]);
+  assert.deepEqual([joined.replays, joined.others], [4, 1]);
+});
+
 test("the upload packs each replay as its name and head, both with their lengths", async () => {
   const bytes = JSON.parse(
     await render(`

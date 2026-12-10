@@ -204,7 +204,7 @@
       },
       "macos": {
         "needs": "macOS 11 o successivo su Apple Silicon",
-        "how": "Estrai l'archivio e sposta osu!Scans in Applicazioni. Su Mac osu! gira con Wine, quindi scegli la sua cartella di osu! con il pulsante della cartella."
+        "how": "Estrai l'archivio e sposta osu!Scans in Applicazioni. osu!lazer gira sul Mac da solo e la sua cartella viene trovata da sola; osu!stable gira con Wine, quindi scegli la sua cartella di osu! con il pulsante della cartella."
       },
       "linux": {
         "needs": "64 bit, glibc 2.35 o successiva",
@@ -356,7 +356,7 @@
     "nothingTicked": "Niente di selezionato",
     "nothingTickedText": "Seleziona sopra uno stato delle mappe per vederne i punteggi persi.",
     "noLostTitle": "Nessun play perso",
-    "noLost": "Questa scansione non ha trovato play sostituiti da uno con un punteggio più alto.",
+    "noLost": "Questa scansione non ha trovato play sostituiti da uno con un punteggio più alto. osu!lazer non ha mai cancellato un play, quindi i play di lazer non sono mai persi.",
     "loading": "Caricamento…",
     "showMore": "Mostra altri",
     "scanLost_one": "{{count}} play perso",
@@ -393,10 +393,10 @@
       "fair": "primo senza sovrastimate",
       "lazer": "giocato su osu!lazer",
       "lazerEarly": "giocato su osu!lazer quando non dava ancora pp",
-      "lazerLabel": "lazer",
+      "lazerLabel": "primo play su lazer",
       "firstLazer": "Primo play su osu!lazer: {{day}}",
-      "lazerSince": "su lazer dal",
-      "lazerSinceHint": "Da questo mese in poi la maggior parte dei tuoi play è su osu!lazer. Primo play su lazer: {{day}}",
+      "lazerSince": "soprattutto lazer dal",
+      "lazerSinceHint": "Da questo mese in poi i play di osu!lazer non sono mai rimasti indietro rispetto a quelli di osu!stable. Primo play su lazer: {{day}}",
       "lovedMap": "mappa Loved",
       "unrankedMap": "mappa Unranked",
       "fromProfile": "dal profilo osu!",
@@ -598,7 +598,7 @@
         "id": "pictures",
         "question": "Cosa sono le immagini?",
         "answer": [
-          "Dopo una scansione il programma ne disegna sei: il badge, i traguardi per play, account e stelle, i punteggi persi e la Potential Top. Puoi salvare o copiare ognuna. Se la scansione è pubblicata, le immagini sono anche sulla tua pagina delle immagini qui, e Copy link nel programma ne copia l'indirizzo."
+          "Dopo una scansione il programma ne disegna sette: il badge, i traguardi per play, account e stelle, i punteggi persi, la Potential Top e Unranked PP. Puoi salvare o copiare ognuna. Se la scansione è pubblicata, le immagini sono anche sulla tua pagina delle immagini qui, e Copy link nel programma ne copia l'indirizzo."
         ]
       },
       {
@@ -668,7 +668,7 @@
         "id": "lazer",
         "question": "Funziona con lazer o con altre modalità?",
         "answer": [
-          "Con lazer sì, dalla versione 7.27.1: il programma e la scansione sul sito leggono anche la cartella di osu!lazer, da sola o insieme a quella di osu!. osu! non ha mai cancellato un play di lazer, quindi i play di lazer non sono mai persi, ma contano nei Traguardi, nelle Stelle, nei rework e in Unranked PP. Un play di lazer conta solo con mod che in lazer danno pp con le impostazioni predefinite, e i play di lazer precedenti al 30 gennaio 2024, quando lazer ha iniziato a dare pp, contano solo con la formula di oggi. Le altre modalità non ancora: vengono letti solo i play di osu!standard. I play di lazer hanno un fulmine, il grafico segna il tuo primo play su lazer e «su lazer dal» è il mese da cui la maggior parte dei tuoi play è su lazer."
+          "Con lazer sì, dalla versione 7.27.1: il programma legge anche la cartella di osu!lazer, da sola o insieme a quella di osu!, e la scansione sul sito prende l'una, l'altra o entrambe una dopo l'altra. osu! non ha mai cancellato un play di lazer, quindi i play di lazer non sono mai persi, ma contano nei Traguardi, nelle Stelle, nei rework e in Unranked PP. Un play di lazer conta solo con mod che in lazer danno pp: Classic, una velocità cambiata o impostazioni cambiate di mod come Hard Rock non ne danno, mentre Accuracy Challenge e pochi altri danno pp con qualsiasi impostazione. I play di lazer precedenti al 30 gennaio 2024, quando lazer ha iniziato a dare pp, su osu! non danno pp nemmeno oggi: si vedono con la formula di oggi e un fulmine grigio e restano fuori dai tuoi totali. Le altre modalità non ancora: vengono letti solo i play di osu!standard. I play di lazer hanno un fulmine, il grafico segna il tuo primo play su lazer e «soprattutto lazer dal» è il mese da cui i play di lazer non sono mai rimasti indietro rispetto a quelli di stable."
         ]
       },
       {
@@ -712,7 +712,7 @@
       "stars": "Stelle",
       "lost": "Punteggi persi",
       "potential": "Potential Top",
-      "unranked": "Potential Top"
+      "unranked": "Unranked PP"
     },
     "copy": "Copia link",
     "copied": "Link copiato",
@@ -745,6 +745,12 @@
     "opening": "Apertura della cartella… Con migliaia di replay il browser può metterci un minuto e perfino dire che la pagina non risponde: aspetta, sta leggendo la cartella.",
     "chooseAgain": "Scegli di nuovo la cartella",
     "chooseOther": "Scegli un'altra cartella",
+    "both": "Gioco a osu!stable e a osu!lazer: scansiona entrambe le cartelle",
+    "secondFound": "Tuoi replay trovati: {{count}}.",
+    "secondStable": "Ora scegli la cartella di osu!stable: %localappdata%\\osu!\\Data\\r.",
+    "secondLazer": "Ora scegli la cartella di osu!lazer: %appdata%\\osu su Windows, ~/.local/share/osu su Linux, ~/Library/Application Support/osu su macOS.",
+    "chooseSecond": "Scegli la seconda cartella",
+    "skipSecond": "Scansiona senza",
     "tryAgain": "Riprova",
     "copy": "Copia il percorso",
     "reading": "Lettura dei replay: {{done}} di {{total}}",
@@ -756,7 +762,7 @@
       "starting": "Avvio della scansione…",
       "replays": "Estrazione dei replay…",
       "maps": "Caricamento delle mappe: {{done}} di {{total}}",
-      "scan": "Ricerca dei punteggi persi e del Potential Top…",
+      "scan": "Calcolo di traguardi, Unranked PP e punteggi persi…",
       "pictures": "Disegno delle immagini…"
     },
     "track": {
@@ -778,7 +784,7 @@
     "open": "Apri il tuo profilo",
     "pictures": "Le tue immagini",
     "noneOfYours": "In questa cartella non ci sono replay osu!standard di {{name}}.",
-    "emptyDetails": "Replay nella cartella: {{replays}}, di altri giocatori o modalità: {{others}}. Scegli Data\\r dentro la cartella di osu!.",
+    "emptyDetails": "Replay nella cartella: {{replays}}, di altri giocatori o modalità: {{others}}. Scegli Data\\r dentro la cartella di osu!, oppure la cartella di osu!lazer.",
     "failed": "La scansione non è andata a buon fine.",
     "minutes_one": "{{count}} minuto",
     "minutes_other": "{{count}} minuti",
@@ -847,7 +853,7 @@
     ],
     "monthNote": "Le mappe rankate o loved dopo l'ultimo dump mensile dei dati di osu! non sono ancora sul server: le giocate su di esse contano dal dump successivo. Le giocate perse non ne risentono: osu! ha smesso di perderle nell'ottobre 2024.",
     "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs, può tenere una scansione solo per te e funziona senza accesso, con le tue chiavi delle API di osu!.",
-    "lazer": "Giochi a osu!lazer? Scegli invece la sua cartella: %appdata%\\osu su Windows, ~/.local/share/osu su Linux, ~/Library/Application Support/osu su macOS. Dei suoi file vengono letti solo i replay.",
+    "lazer": "Giochi a osu!lazer? Scegli la sua cartella: %appdata%\\osu su Windows, ~/.local/share/osu su Linux, ~/Library/Application Support/osu su macOS. Dei suoi file vengono letti solo i replay. Giochi a entrambi? Spunta «Gioco a osu!stable e a osu!lazer» e scegli le due cartelle una dopo l'altra: partono come un'unica scansione.",
     "stepsTitle": "Come scansionare",
     "steps": {
       "login": "Accedi con osu! e spunta l'accettazione qui sopra.",
