@@ -94,7 +94,7 @@
       "wip": "Work in progress",
       "graveyard": "Graveyard",
       "practice": "Practice map: not on osu!",
-      "unknown": "Unknown status"
+      "unknown": "This version of the map is not on osu!"
     },
     "weightHint": "weighted {{percent}}% → {{pp}} pp",
     "classic": "Classic: played on osu!stable",
@@ -612,7 +612,7 @@
         "id": "marks",
         "question": "What do the small icons next to plays mean?",
         "answer": [
-          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the question mark an unranked one. Where a list holds plays of both clients, osu!stable plays carry the Classic mod (CL), the way osu! itself shows them; pp of an osu!lazer play from before 30 January 2024, when lazer gave no pp yet, are dimmed.",
+          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the dashed circle an unranked one. Where a list holds plays of both clients, osu!stable plays carry the Classic mod (CL), the way osu! itself shows them; pp of an osu!lazer play from before 30 January 2024, when lazer gave no pp yet, are dimmed.",
           "\"Deleted by osu!\" is a lost play. \"From the osu! profile\" is a play of your online top whose replay is not on this computer. ≈ stands next to numbers by the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them."
         ]
       },

@@ -94,7 +94,7 @@
       "wip": "WIP",
       "graveyard": "Abbandonata",
       "practice": "Mappa di pratica: non è su osu!",
-      "unknown": "Stato sconosciuto"
+      "unknown": "Questa versione della mappa non è su osu!"
     },
     "weightHint": "peso {{percent}}% → {{pp}} pp",
     "classic": "Classic: giocato su osu!stable",
@@ -581,7 +581,7 @@
         "id": "marks",
         "question": "Cosa vogliono dire le piccole icone accanto ai play?",
         "answer": [
-          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il punto interrogativo una mappa unranked. Dove una lista ha play di entrambi i client, i play di osu!stable hanno la mod Classic (CL), come li mostra osu! stesso; i pp di un play su osu!lazer di prima del 30 gennaio 2024, quando lazer non dava ancora pp, sono attenuati.",
+          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il cerchio tratteggiato una mappa unranked. Dove una lista ha play di entrambi i client, i play di osu!stable hanno la mod Classic (CL), come li mostra osu! stesso; i pp di un play su osu!lazer di prima del 30 gennaio 2024, quando lazer non dava ancora pp, sono attenuati.",
           "«Cancellato da osu!» è un play perso. «Dal profilo osu!» è un play della tua top online il cui replay non è su questo computer. ≈ sta accanto ai numeri delle formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa."
         ]
       },

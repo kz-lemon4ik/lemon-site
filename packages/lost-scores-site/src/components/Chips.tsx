@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronsUp, Dumbbell, ExternalLink, Heart, HelpCircle, Hourglass } from "lucide-react";
+import { CheckCircle2, ChevronsUp, CircleDashed, Dumbbell, ExternalLink, Heart, Hourglass } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useSection, type SectionKey } from "@/lib/i18n";
@@ -114,7 +114,7 @@ function statusName(status: string | null): string {
 }
 
 function StatusGlyph({ name }: { name: string }) {
-  if (name === "ranked" || name === "approved") {
+  if (name === "ranked" || name === "approved" || name === "qualified") {
     return <ChevronsUp aria-hidden size={19} strokeWidth={2.6} className="text-ranked" />;
   }
   if (name === "loved") {
@@ -123,7 +123,7 @@ function StatusGlyph({ name }: { name: string }) {
   if (name === "practice") {
     return <Dumbbell aria-hidden size={17} className="text-meta" />;
   }
-  return <HelpCircle aria-hidden size={17} className="text-meta" />;
+  return <CircleDashed aria-hidden size={16} strokeWidth={2.2} className="text-meta" />;
 }
 
 export function StatusIcon({ status, practice = false }: { status: string | null; practice?: boolean }) {

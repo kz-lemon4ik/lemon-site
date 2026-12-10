@@ -857,7 +857,7 @@ export const html = JSON.stringify(bestStarPlays(${JSON.stringify({ ...history, 
   assert.equal(picked.full_combo, undefined);
 });
 
-test("a practice play has its own icon and an unranked one keeps the question mark", async () => {
+test("a practice play has its own icon and an unranked one a dashed circle, never the help mark", async () => {
   const html = await render(`${providers}
 import ScoreTable from "@/components/ScoreTable";
 const row = ${JSON.stringify(lost("Granat"))};
@@ -866,6 +866,6 @@ export const html = top("practice") + "|||" + top("unranked");`);
   const [practice, unranked] = html.split("|||");
   assert.match(practice, /<span role="img" aria-label="Practice map: not on osu!"[^>]*>\s*<svg[^>]*lucide-dumbbell/);
   assert.doesNotMatch(practice, /lucide-circle-help|lucide-help-circle/);
-  assert.doesNotMatch(unranked, /lucide-dumbbell/);
-  assert.match(unranked, /aria-label="Graveyard"/);
+  assert.doesNotMatch(unranked, /lucide-dumbbell|lucide-circle-help|lucide-help-circle/);
+  assert.match(unranked, /aria-label="Graveyard"[^>]*>\s*<svg[^>]*lucide-circle-dashed/);
 });

@@ -1,4 +1,4 @@
-import { Heart, HelpCircle } from "lucide-react";
+import { CircleDashed, Heart } from "lucide-react";
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
@@ -150,7 +150,7 @@ function CornerMarks({ play, fair, open }: { play: HistoryFirst; fair: boolean; 
       )}
       {unranked && (
         <span {...mark(unranked)} className="text-meta">
-          <HelpCircle aria-hidden size={15} strokeWidth={2.5} />
+          <CircleDashed aria-hidden size={15} strokeWidth={2.5} />
         </span>
       )}
       {loved && (
