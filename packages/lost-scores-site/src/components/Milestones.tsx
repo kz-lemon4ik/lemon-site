@@ -541,6 +541,7 @@ function PlayCard({
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
   const notes = useNotes()(play, false, card.fair);
   const lazer = lazerMark(play.lazer, play.time, mixed);
+  const early = lazer === 2 && !stars;
   const mods = withClassic(play.mods?.match(/.{2}/g) ?? [], lazer);
   const marks = [play.overweighted, card.fair, play.details?.unranked, play.details?.loved].filter(Boolean).length;
   const corner = { paddingRight: `${marks * 1.2}rem` };
@@ -595,12 +596,12 @@ function PlayCard({
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold tabular-nums">
           <span className="text-hero">
-            {lazer === 2 ? "\u2014" : `${estimated}${show(play.then)}`}
+            {early ? "\u2014" : `${estimated}${show(play.then)}`}
           </span>
           <span aria-hidden className="text-xs font-normal text-meta">
             →
           </span>
-          <span title={lazer === 2 ? t("milestones.lazerEarly") : undefined} className={`${below ? "text-down" : "text-hero"} ${lazer === 2 ? "opacity-50" : ""}`}>
+          <span title={early ? t("milestones.lazerEarly") : undefined} className={`${below ? "text-down" : "text-hero"} ${early ? "opacity-50" : ""}`}>
             {show(play.now)}
           </span>
         </span>

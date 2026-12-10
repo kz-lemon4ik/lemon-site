@@ -613,7 +613,7 @@ export const html = [
   assert.equal(has, "false");
 });
 
-test("stars can leave out EZ, HT and SO, alone and with the other ticks", async () => {
+test("stars can count as osu! medals, alone and with the other ticks", async () => {
   const star = (milestone, title, time, more = {}) => play(milestone, time, { then: milestone + 0.2, now: milestone + 0.3, title, details: details(more) });
   const side = (...pass) => ({ pass, full_combo: [], perfect: [] });
   const empty = side();
@@ -659,9 +659,10 @@ export const html = [
   [plain, none, strict].map(hasStrictStars).join(),
 ].join("|||");`);
   const [without, empties, withTick, alone, loved, grave, all, any, older, noStrict, has] = html.split("|||");
-  assert.doesNotMatch(textOf(without), /Without EZ/);
-  assert.doesNotMatch(textOf(empties), /Without EZ/);
-  assert.match(textOf(withTick), /Without EZ, HT and SO With Loved With Unranked/);
+  assert.doesNotMatch(textOf(without), /As osu! medals/);
+  assert.doesNotMatch(textOf(empties), /As osu! medals/);
+  assert.match(textOf(withTick), /As osu! medals .*With Loved With Unranked/);
+  assert.match(withTick, /aria-label="What is As osu! medals\?"/);
   assert.deepEqual([alone, loved, grave, all, any], ["Strict 6", "Loved 6", "Strict 6,Grave 8", "Loved 6,Grave 8", "Any 7,Grave 9"]);
   assert.deepEqual([older, noStrict, has], ["Any 7", "Any 7", "false,false,true"]);
 });

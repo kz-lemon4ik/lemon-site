@@ -467,7 +467,9 @@
       },
       "stars": {
         "lanes": "Milestones by star rating",
-        "strict": "Without EZ, HT and SO",
+        "strict": "As osu! medals",
+        "medalsAbout": "What is As osu! medals?",
+        "medalsHint": "Ranked maps only, with With Loved and With Unranked off; no Easy, No Fail or Half Time; and osu!lazer plays only from 11 March 2024, when osu!lazer began to give medals.",
         "withLoved": "With Loved",
         "withUnranked": "With Unranked",
         "kinds": {

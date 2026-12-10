@@ -436,7 +436,9 @@
       },
       "stars": {
         "lanes": "Traguardi per difficoltà in stelle",
-        "strict": "Senza EZ, HT e SO",
+        "strict": "Come le medaglie di osu!",
+        "medalsAbout": "Che cosa vuol dire «Come le medaglie di osu!»?",
+        "medalsHint": "Solo mappe ranked, con «Con Loved» e «Con Unranked» spenti; niente Easy, No Fail o Half Time; e i play di osu!lazer solo dall'11 marzo 2024, quando osu!lazer ha iniziato a dare medaglie.",
         "withLoved": "Con Loved",
         "withUnranked": "Con Unranked",
         "kinds": {

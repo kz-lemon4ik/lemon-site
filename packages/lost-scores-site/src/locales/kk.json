@@ -448,7 +448,9 @@
       },
       "stars": {
         "lanes": "Жұлдыз саны бойынша межелер",
-        "strict": "EZ, HT және SO-сыз",
+        "strict": "osu! медальдары сияқты",
+        "medalsAbout": "«osu! медальдары сияқты» деген не?",
+        "medalsHint": "Тек ranked карталар, «Loved қоса» мен «Unranked қоса» өшірулі; Easy, No Fail және Half Time-сыз; osu!lazer скорлары тек osu!lazer медаль бере бастаған 2024 жылғы 11 наурыздан бастап.",
         "withLoved": "Loved қоса",
         "withUnranked": "Unranked қоса",
         "kinds": {

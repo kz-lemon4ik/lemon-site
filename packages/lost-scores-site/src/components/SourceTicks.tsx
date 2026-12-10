@@ -36,6 +36,7 @@ export default function SourceTicks<T extends string>({
           </button>
           {option.id === "practice" && <Hint label={t("tool.practiceAbout")} text={t("tool.practiceHint")} />}
           {option.id === "lost" && <Hint label={t("tool.lostAbout")} text={t("tool.lostHint")} />}
+          {option.id === "strict" && <Hint label={t("milestones.stars.medalsAbout")} text={t("milestones.stars.medalsHint")} />}
         </span>
       ))}
     </div>

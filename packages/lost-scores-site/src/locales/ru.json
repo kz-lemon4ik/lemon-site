@@ -481,7 +481,9 @@
       },
       "stars": {
         "lanes": "Рубежи по звёздам",
-        "strict": "Без EZ, HT и SO",
+        "strict": "Как медали osu!",
+        "medalsAbout": "Что значит «Как медали osu!»?",
+        "medalsHint": "Только ранкнутые карты, без «Вместе с Loved» и «Вместе с Unranked»; без Easy, No Fail и Half Time; скоры osu!lazer — только с 11 марта 2024 года, когда osu!lazer начал давать медали.",
         "withLoved": "Вместе с Loved",
         "withUnranked": "Вместе с Unranked",
         "kinds": {
