@@ -10,8 +10,30 @@ export interface MilestoneCard {
 
 export interface MilestoneLane {
   milestone: number;
+  low: number;
   cards: MilestoneCard[];
   held: boolean;
+}
+
+function laneKey(lane: MilestoneLane, stars: boolean): string {
+  const below = (now: number) => (stars ? cutStars(now) < lane.milestone : now + 0.5 < lane.milestone);
+  return JSON.stringify([
+    lane.held,
+    lane.cards.map(({ play, ring, fair }) => [ring, !!fair, play.time, play.beatmap_id, play.title, play.then, play.now, play.mods ?? "", !!play.lazer, below(play.now)]),
+  ]);
+}
+
+function merged(lanes: MilestoneLane[], stars: boolean): MilestoneLane[] {
+  const out: MilestoneLane[] = [];
+  for (const lane of lanes) {
+    const last = out[out.length - 1];
+    if (last && laneKey(last, stars) === laneKey(lane, stars)) {
+      out[out.length - 1] = { ...last, low: lane.milestone };
+    } else {
+      out.push(lane);
+    }
+  }
+  return out;
 }
 
 export interface Mark {
@@ -61,12 +83,13 @@ export function lanesOf(history: History): MilestoneLane[] {
 export function lanesFrom(
   firstsThen: HistoryFirst[],
   regains: HistoryFirst[],
-  firstsNow: HistoryFirst[]
+  firstsNow: HistoryFirst[],
+  stars = false
 ): MilestoneLane[] {
   const milestones = [
     ...new Set([...firstsThen, ...regains, ...firstsNow].map((play) => play.milestone)),
   ].sort((a, b) => b - a);
-  return milestones.map((milestone) => {
+  return merged(milestones.map((milestone) => {
     const first = firstsThen.find((play) => play.milestone === milestone);
     const again = regains
       .filter((play) => play.milestone === milestone)
@@ -96,8 +119,8 @@ export function lanesFrom(
         cards.push({ play: today, ring: "today" });
       }
     }
-    return { milestone, cards, held: today !== undefined };
-  });
+    return { milestone, low: milestone, cards, held: today !== undefined };
+  }), stars);
 }
 
 export interface NoteWords {
@@ -588,7 +611,7 @@ export interface SummaryItem {
   value: string;
   tone: string;
   apart: boolean;
-  hint?: "summary.earnedHint";
+  hint?: "summary.earnedHint" | "summary.unrankedHint" | "summary.lostHint";
 }
 
 interface Numbers {
@@ -626,9 +649,10 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
     items.push({
       key: "unranked",
       label: "summary.unranked",
-      value: `${loved < 0 ? "−" : ""}${f.whole(Math.abs(loved))}`,
+      value: `${loved < 0 ? "−" : "+"}${f.tenths(Math.abs(loved))}`,
       tone: "text-acc",
       apart: !!numbers,
+      hint: "summary.unrankedHint",
     });
   }
   items.push({
@@ -637,6 +661,7 @@ export function summaryOf(page: Pick<ScanPage, "summary_stats" | "history" | "co
     value: stats.delta_pp < 0.05 ? "0" : f.tenths(stats.delta_pp),
     tone: "text-acc",
     apart: !!numbers && items[items.length - 1].key !== "unranked",
+    hint: "summary.lostHint",
   });
   return items;
 }

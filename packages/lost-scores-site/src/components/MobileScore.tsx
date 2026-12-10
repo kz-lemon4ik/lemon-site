@@ -1,3 +1,4 @@
+import { useFormat } from "@/lib/format";
 import type { MouseEvent, ReactNode } from "react";
 import { Grade, Mods } from "@/components/Chips";
 
@@ -9,7 +10,6 @@ interface Props {
   open?: (event: MouseEvent<HTMLElement>) => void;
   version: ReactNode;
   when: ReactNode;
-  mark?: ReactNode;
   grade: string | null;
   accuracy: string;
   extra?: ReactNode;
@@ -23,7 +23,8 @@ interface Props {
   menu: ReactNode;
 }
 
-export default function MobileScore({ title, artist, by, link, open, version, when, mark, grade, accuracy, extra, sub, who, mods, status, pp, ppHint, lost = false, menu }: Props) {
+export default function MobileScore({ title, artist, by, link, open, version, when, grade, accuracy, extra, sub, who, mods, status, pp, ppHint, lost = false, menu }: Props) {
+  const f = useFormat();
   return (
     <div className={`sm:hidden ${open ? "cursor-pointer" : ""}`} onClick={open}>
       <div className={`rounded-t-lg px-3 pb-2 pt-2.5 ${lost ? "bg-row-lost-hover" : "bg-row-hi"}`}>
@@ -40,7 +41,6 @@ export default function MobileScore({ title, artist, by, link, open, version, wh
           <p className="mt-0.5 flex items-baseline gap-3 text-[13px]">
             <span className="flex min-w-0 flex-1 items-center gap-2">
               {version}
-              {mark}
             </span>
             {when}
           </p>
@@ -64,7 +64,7 @@ export default function MobileScore({ title, artist, by, link, open, version, wh
             {who}
             {status}
             <span title={ppHint} className={`text-[22px] font-semibold leading-none tabular-nums ${lost ? "text-lost" : "text-lbl"} ${ppHint ? "opacity-50" : ""}`}>
-              {pp !== null ? Math.round(pp) : "–"}
+              {pp !== null ? f.whole(pp) : "–"}
               <span className={`ml-0.5 text-sm font-normal ${lost ? "text-lost" : "text-muted"}`}>pp</span>
             </span>
           </span>

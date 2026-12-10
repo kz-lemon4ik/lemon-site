@@ -49,9 +49,9 @@ test("a scan with Loved plays adds what they would give before lost pp", () => {
   withLoved.summary_stats = { ...withLoved.summary_stats, unranked_gain: 220.5 };
   const items = summaryOf(withLoved, format);
   assert.deepEqual(items.map((item) => item.key), ["earned", "reworks", "unranked", "lost"]);
-  assert.deepEqual([items[2].value, items[2].label, items[2].tone], ["221", "summary.unranked", "text-acc"]);
+  assert.deepEqual([items[2].value, items[2].label, items[2].tone], ["+220.5", "summary.unranked", "text-acc"]);
   assert.deepEqual(items.map((item) => item.apart), [false, false, true, false]);
-  assert.deepEqual(items.map((item) => item.hint ?? null), ["summary.earnedHint", null, null, null]);
+  assert.deepEqual(items.map((item) => item.hint ?? null), ["summary.earnedHint", null, "summary.unrankedHint", "summary.lostHint"]);
   assert.deepEqual(items.map((item) => item.label), ["summary.earned", "summary.reworks", "summary.unranked", "summary.lost"]);
   const without = page(history);
   without.summary_stats = { ...without.summary_stats, unranked_gain: null };
@@ -78,14 +78,16 @@ test("lost pp has no sign", () => {
   assert.deepEqual([lost(0), lost(0.04), lost(-3), lost(0.1)], ["0", "0", "0", "0.1"]);
 });
 
-test("every number of the player is named in one word", async () => {
+test("every number of the player is named and explained like on the program card", async () => {
   const { default: en } = await import("../src/locales/en.json", { with: { type: "json" } });
   assert.deepEqual(en.profile.summary, {
     earned: "earned",
     earnedHint: "What your plays brought, by the formulas of their day. Earned plus reworks is your pp now.",
     reworks: "reworks",
-    unranked: "unranked",
-    lost: "lost",
+    unranked: "pp with Loved",
+    lost: "pp lost",
+    unrankedHint: "What your Loved plays would add to your pp if they counted, by today's formula. Unranked PP shows the other kinds too.",
+    lostHint: "What your lost plays would add to your pp if osu! had kept them. Lost scores lists them.",
   });
   const { peak, earned, fromReworks, ppNow } = en.profile.milestones;
   assert.deepEqual([peak, earned, fromReworks, ppNow], ["peak pp", "pp earned", "pp from reworks", "pp now"]);

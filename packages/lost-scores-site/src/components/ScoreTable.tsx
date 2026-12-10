@@ -22,10 +22,11 @@ const GRID: Record<Kind, string> = {
 };
 
 function PpBox({ pp, lost, children, hint, dim = false }: { pp: number | null; lost: boolean; children?: ReactNode; hint?: string; dim?: boolean }) {
+  const f = useFormat();
   return (
     <span title={hint} className="flex flex-col items-center justify-center self-stretch rounded-md bg-ppbox px-1 py-1.5">
       <span className={`text-lg font-semibold leading-tight tabular-nums ${lost ? "text-lost" : "text-lbl"} ${dim ? "opacity-50" : ""}`}>
-        {pp !== null ? Math.round(pp) : "–"}
+        {pp !== null ? f.whole(pp) : "–"}
         <span className={`ml-0.5 text-xs font-normal ${lost ? "text-lost" : "text-muted"}`}>pp</span>
       </span>
       {children}
@@ -121,11 +122,10 @@ function Row({
       </button>
     );
   const time = Number.isFinite(when) && (
-    <time dateTime={score.score_time ?? undefined} title={f.moment(when)} className="shrink-0 text-meta">
-      {f.ago(when)}
+    <time dateTime={score.score_time ?? undefined} title={`${f.ago(when)} · ${f.moment(when)}`} className="shrink-0 text-meta">
+      {f.day(when)}
     </time>
   );
-  const practice = "extra" in score && score.extra === "practice" && <span className="chip shrink-0 bg-btn px-2 text-meta">{t("practice")}</span>;
   const link = <MapLink map={map} />;
   const details = (handle: RefObject<MenuHandle | null>) => (event: MouseEvent<HTMLElement>) => {
     if (!(event.target as HTMLElement).closest("a,button")) {
@@ -148,7 +148,6 @@ function Row({
         open={details(phone)}
         version={version(phone)}
         when={time}
-        mark={practice}
         grade={score.rank}
         accuracy={accuracy}
         extra={extra}
@@ -198,7 +197,6 @@ function Row({
               )}
               {version(menu)}
               {time}
-              {practice}
               {lost && keptCaption !== null && <span className="hidden shrink-0 text-lost xl:inline">{keptCaption}</span>}
             </p>
           </div>

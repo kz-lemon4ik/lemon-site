@@ -17,9 +17,9 @@ export const html = page(<Parts start="${start}" soon={new Set(${JSON.stringify(
 
 const tabsOf = (html) => [...html.matchAll(/role="tab"[^>]*>(.*?)<\/button>/gs)].map((found) => textOf(found[1]).trim());
 
-test("the parts of the program stand as their tiles do in the window, and what is not out yet says soon", async () => {
-  assert.deepEqual(tabsOf(await parts("milestones", ["unranked", "maps"])), ["Milestones", "Unranked PP soon", "Lost scores", "Restore maps soon"]);
-  assert.deepEqual(tabsOf(await parts("milestones", ["maps"])), ["Milestones", "Unranked PP", "Lost scores", "Restore maps soon"]);
+test("the parts of the program stand as their tiles do in the window, and what is not out yet waits off the page", async () => {
+  assert.deepEqual(tabsOf(await parts("milestones", ["unranked", "maps"])), ["Milestones", "Lost scores"]);
+  assert.deepEqual(tabsOf(await parts("milestones", ["maps"])), ["Milestones", "Unranked PP", "Lost scores"]);
   assert.deepEqual(tabsOf(await parts("milestones", [])), ["Milestones", "Unranked PP", "Lost scores", "Restore maps"]);
 });
 
@@ -34,16 +34,10 @@ test("a part shows its own window and says what it is", async () => {
   assert.doesNotMatch(lost, /src="\/images\/window-milestones\.webp"/);
 });
 
-test("a part that is not out yet says what it will be and has no window", async () => {
-  for (const [part, word] of [
-    ["unranked", /Loved.* unranked/],
-    ["maps", /no longer have/],
-  ]) {
-    const html = await parts(part, ["unranked", "maps"]);
-    assert.match(textOf(html), word);
-    assert.doesNotMatch(html, /<img/);
-    assert.match(html, new RegExp(`data-soon="${part}"`));
-  }
+test("a part that is not out yet has no tab and no window", async () => {
+  const html = await parts("milestones", ["maps"]);
+  assert.doesNotMatch(textOf(html), /Restore maps|no longer have/);
+  assert.doesNotMatch(html, /window-maps|data-soon/);
   assert.match(await parts("unranked", ["maps"]), /window-unranked\.webp/);
 });
 

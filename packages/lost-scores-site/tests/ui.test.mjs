@@ -153,7 +153,7 @@ export const html = page(<Privacy />);`);
   assert.match(html, /aria-label="Contents"/);
 });
 
-test("lost plays are numbered, open their score and map, and mark practice plays", async () => {
+test("lost plays are numbered, open their score and map, and mark practice plays once", async () => {
   const html = await render(`${providers}
 import ScoreTable from "@/components/ScoreTable";
 const row = ${JSON.stringify(lost("Granat"))};
@@ -166,7 +166,8 @@ export const html = lostHtml + "|||" + page(<ScoreTable kind="potential" rows={[
   assert.match(lostTable, /title="View score"/);
   assert.match(lostTable, /aria-label="Open map"/);
   assert.match(text, /−83\.2 pp/);
-  assert.match(textOf(top), /practice/);
+  assert.match(top, /aria-label="Practice map: not on osu!"/);
+  assert.doesNotMatch(textOf(top), / practice /);
 });
 
 test("the badge on the home page sums up the player like the program", async () => {
@@ -175,7 +176,7 @@ import ShareBadge from "@/components/ShareBadge";
 export const html = page(<ShareBadge page={${JSON.stringify(scanPage)}} />);`);
   const text = textOf(html);
   assert.match(text, /SamplePlayer/);
-  assert.match(text, /earned ≈9,079 reworks ≈−600 unranked 221 lost 54\.2/);
+  assert.match(text, /earned ≈9,079 reworks ≈−600 pp with Loved \+220\.5 pp lost 54\.2/);
   assert.doesNotMatch(text, /#18,114|8,479 pp ·/);
   assert.doesNotMatch(text, /→/);
 });
@@ -195,7 +196,7 @@ export const html = page(<Milestones history={${JSON.stringify(history)}} />);`)
   assert.doesNotMatch(html, /covers\/list\.jpg/);
   assert.doesNotMatch(text, /overweighted map/);
   assert.match(html, /aria-label="Overweighted map"/);
-  assert.match(text, /no play worth it today/);
+  assert.match(text, /nothing holds it today/);
 });
 
 test("next to lazer plays stable ones carry Classic, early lazer pp is dimmed, the chart marks the first lazer play in pink", async () => {
@@ -680,10 +681,10 @@ export const html = [
   page(<Milestones history={scan.history} />),
 ].join("|||");`);
   const [profile, bare, badge, milestones] = html.split("|||");
-  assert.match(textOf(profile), /earned ≈9,079 reworks ≈−600 unranked 12 lost 54\.2/);
+  assert.match(textOf(profile), /earned ≈9,079 reworks ≈−600 pp with Loved \+12\.0 pp lost 54\.2/);
   assert.match(profile, /<div[^>]*title="What your plays brought[^"]*"[^>]*>\s*<dt[^>]*>earned/);
   assert.equal((profile.match(/data-apart/g) ?? []).length, 1);
-  assert.match(profile, /data-apart[^>]*>\s*<dt[^>]*>unranked/);
+  assert.match(profile, /data-apart[^>]*>\s*<dt[^>]*>pp with Loved/);
   assert.equal((bare.match(/data-apart/g) ?? []).length, 0);
   assert.equal((badge.match(/data-apart/g) ?? []).length, 1);
   assert.match(textOf(milestones), /playing since \d+ peak pp [≈\d,]+ pp earned ≈9,079 pp from reworks ≈−600 pp now 8,479/);
@@ -863,7 +864,7 @@ const row = ${JSON.stringify(lost("Granat"))};
 const top = (extra) => page(<ScoreTable kind="potential" rows={[{ ...row, place: 1, weight: 1, weighted: 415, lost: false, extra, status: "graveyard" }]} />);
 export const html = top("practice") + "|||" + top("unranked");`);
   const [practice, unranked] = html.split("|||");
-  assert.match(practice, /<span role="img" aria-label="Practice"[^>]*>\s*<svg[^>]*lucide-dumbbell/);
+  assert.match(practice, /<span role="img" aria-label="Practice map: not on osu!"[^>]*>\s*<svg[^>]*lucide-dumbbell/);
   assert.doesNotMatch(practice, /lucide-circle-help|lucide-help-circle/);
   assert.doesNotMatch(unranked, /lucide-dumbbell/);
   assert.match(unranked, /aria-label="Graveyard"/);

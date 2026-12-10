@@ -205,7 +205,7 @@ export const html = pageAt(${JSON.stringify(path)}, <Routes><Route path="/rankin
 
 test("the page names what the hall is and what each top counts", async () => {
   const reworks = textOf(await pageAt("/rankings"));
-  assert.match(reworks, /Hall of Copium The leaderboard of pp peppy took/);
+  assert.match(reworks, /Hall of Copium Who lost and who would gain the most pp/);
   assert.match(reworks, /Most lost Most gained/);
   assert.match(reworks, /Well-known/);
   assert.doesNotMatch(reworks, /Players Plays/);

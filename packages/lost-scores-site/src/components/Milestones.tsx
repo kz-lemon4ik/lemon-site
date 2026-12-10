@@ -244,7 +244,7 @@ function Chart({
   const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
   const again = marksOf(
     back,
-    (milestone) => t("milestones.againMark", { milestone }),
+    (milestone) => t("milestones.againMark", { milestone: String(milestone) }),
     8,
     at,
     taken,
@@ -593,6 +593,9 @@ function PlayCard({
         <span className="block text-xs tabular-nums text-meta">
           {f.day(play.time * 1000)}{" "}
           <span className="pl-1 text-meta/70">{f.clock(play.time * 1000)}</span>
+          {(ring === "again" || ring === "today") && (
+            <span className="pl-1.5 font-semibold text-meta">{t(ring === "again" ? "milestones.againTag" : "milestones.todayTag")}</span>
+          )}
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold tabular-nums">
           <span className="text-hero">
@@ -664,6 +667,7 @@ function Stats({ history }: { history: ShownHistory }) {
       value: f.whole(numbers.now),
       label: t("milestones.ppNow"),
       tone: "text-hero",
+      hint: t("milestones.ppNowHint"),
     },
   ];
   return (
@@ -810,7 +814,15 @@ function Lanes({
       {lanes.map((lane) => (
         <li key={lane.milestone} className="flex flex-col gap-2 sm:flex-row sm:gap-3">
           <span className="grid w-16 shrink-0 place-items-center rounded-lg bg-bg py-2 text-xl font-semibold tabular-nums text-hero">
-            {label(lane.milestone)}
+            {lane.low === lane.milestone ? (
+              label(lane.milestone)
+            ) : (
+              <span className="flex flex-col items-center leading-tight">
+                <span>{label(lane.low)}</span>
+                <span aria-hidden className="text-sm text-meta">–</span>
+                <span>{label(lane.milestone)}</span>
+              </span>
+            )}
           </span>
           <ol className="grid flex-1 grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {lane.cards.map((card) => (
@@ -910,16 +922,16 @@ export function StarsView({ history }: { history: ShownHistory }) {
           toggle={(id) => setSources({ ...sources, [id]: !sources[id] })}
         />
       )}
+      <Legend stars partial={isPartial(history)} />
       {kind && (
         <Lanes
-          lanes={lanesFrom(stars.then[kind], [], stars.now[kind])}
+          lanes={lanesFrom(stars.then[kind], [], stars.now[kind], true)}
           label={(milestone) => `${milestone}★`}
           stars
           systems={history.systems}
           mixed={history.first_lazer !== undefined}
         />
       )}
-      <Legend stars partial={isPartial(history)} />
     </section>
   );
 }
@@ -1186,8 +1198,8 @@ export default function Milestones({ history }: { history: ShownHistory }) {
             )}
             {shown === "plays" && lanes.length > 0 && (
               <section aria-label={t("milestones.lanes")}>
-                <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} mixed={history.first_lazer !== undefined} />
                 <Legend partial={partial} />
+                <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} mixed={history.first_lazer !== undefined} />
               </section>
             )}
             {shown === "stars" && <StarsView history={history} />}
