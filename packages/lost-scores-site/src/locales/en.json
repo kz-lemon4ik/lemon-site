@@ -1124,7 +1124,7 @@
     ],
     "monthNote": "Maps ranked or loved after osu!'s last monthly data dump are not on the server yet: plays on them count from the next dump. Lost plays are not affected, since osu! stopped losing plays in October 2024.",
     "program": "The <link>program</link> counts every map in your Songs folder, can keep a scan to yourself and works without a login, with your own osu! API keys.",
-    "lazer": "Playing osu!lazer? Choose its folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read. Playing both? Tick “I play osu!stable and osu!lazer” and choose both folders, one after the other: they go out as one scan.",
+    "lazer": "Playing osu!lazer? Choose its folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read. Moved lazer's files elsewhere in its settings? Choose that folder. Playing both? Tick “I play osu!stable and osu!lazer” and choose both folders, one after the other: they go out as one scan.",
     "stepsTitle": "How to scan",
     "steps": {
       "login": "Log in with osu! and tick the agreement above.",

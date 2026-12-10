@@ -853,7 +853,7 @@
     ],
     "monthNote": "Le mappe rankate o loved dopo l'ultimo dump mensile dei dati di osu! non sono ancora sul server: le giocate su di esse contano dal dump successivo. Le giocate perse non ne risentono: osu! ha smesso di perderle nell'ottobre 2024.",
     "program": "Il <link>programma</link> conta tutte le mappe della tua cartella Songs, può tenere una scansione solo per te e funziona senza accesso, con le tue chiavi delle API di osu!.",
-    "lazer": "Giochi a osu!lazer? Scegli la sua cartella: %appdata%\\osu su Windows, ~/.local/share/osu su Linux, ~/Library/Application Support/osu su macOS. Dei suoi file vengono letti solo i replay. Giochi a entrambi? Spunta «Gioco a osu!stable e a osu!lazer» e scegli le due cartelle una dopo l'altra: partono come un'unica scansione.",
+    "lazer": "Giochi a osu!lazer? Scegli la sua cartella: %appdata%\\osu su Windows, ~/.local/share/osu su Linux, ~/Library/Application Support/osu su macOS. Dei suoi file vengono letti solo i replay. Hai spostato i file di lazer altrove nelle sue impostazioni? Scegli quella cartella. Giochi a entrambi? Spunta «Gioco a osu!stable e a osu!lazer» e scegli le due cartelle una dopo l'altra: partono come un'unica scansione.",
     "stepsTitle": "Come scansionare",
     "steps": {
       "login": "Accedi con osu! e spunta l'accettazione qui sopra.",
