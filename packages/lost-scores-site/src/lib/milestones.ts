@@ -342,6 +342,10 @@ export interface Reached {
 
 type Box = [left: number, top: number, right: number, bottom: number];
 
+export function lazerBox(x: number, floor: number): Box {
+  return [x + 2, floor - 19, x + 56, floor - 2];
+}
+
 const LINE_STEP = 2;
 const LINE_ROOM = 3;
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { amountOf, coverOf, firstEstimate, lanesFrom, marksOf, nearestPoint, netOf, roughChange, yearTicks } from "../src/lib/milestones.ts";
+import { amountOf, coverOf, firstEstimate, lanesFrom, lazerBox, marksOf, nearestPoint, netOf, roughChange, yearTicks } from "../src/lib/milestones.ts";
 
 const DAY = 86_400;
 const year = (value) => Date.UTC(value, 0, 1) / 1000;
@@ -175,4 +175,13 @@ test("two labels of the chart never touch", () => {
   const plays = [1, 2].map((time) => ({ time, milestone: time * 100 }));
   const sides = marksOf(plays, String, 9, (time) => dots[time - 1], taken({ dots, line }), 290, 40).map((mark) => mark.side);
   assert.deepEqual(sides.sort(), ["left", "right"]);
+});
+
+test("a label that would lie on the lazer label of the chart goes to another side", () => {
+  const floor = 214;
+  const at = () => [300, floor - 30];
+  const placed = (boxes) =>
+    marksOf([{ time: 1, milestone: 500 }], (milestone) => `${milestone} again`, 8, at, { above: [[300, 60]], below: [], boxes, dots: [], line: () => 0, end: 900 }, floor, 50)[0].side;
+  assert.equal(placed([]), "below");
+  assert.notEqual(placed([lazerBox(300, floor)]), "below");
 });

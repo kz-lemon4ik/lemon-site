@@ -26,6 +26,7 @@ import {
   isPartial,
   lanesFrom,
   lanesOf,
+  lazerBox,
   marksOf,
   nearestPoint,
   netOf,
@@ -242,10 +243,10 @@ function Chart({
   const curve = curveThrough(points.map((point) => [x(point.time), y(point.kept)]));
   const at = (time: number): [number, number] => [x(time), curve.yAt(x(time))];
   const dots = [...reached, ...back].map((play) => at(play.time));
-  const taken: Taken = { above: [], below: [], boxes: [], dots, line: curve.yAt, end: width };
   const floor = height - PAD.bottom;
-  const plays = playsArea(months, start, end, x, y);
   const lazerAt = history.first_lazer !== undefined && history.first_lazer >= start && history.first_lazer <= end ? x(history.first_lazer) : null;
+  const taken: Taken = { above: [], below: [], boxes: lazerAt === null ? [] : [lazerBox(lazerAt, floor)], dots, line: curve.yAt, end: width };
+  const plays = playsArea(months, start, end, x, y);
   const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
   const again = marksOf(
     back,
