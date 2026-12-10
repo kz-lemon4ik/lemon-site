@@ -1,4 +1,4 @@
-import { Heart, HelpCircle, Zap } from "lucide-react";
+import { Heart, HelpCircle } from "lucide-react";
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Mods } from "@/components/Chips";
 import FadeIn from "@/components/FadeIn";
@@ -6,7 +6,7 @@ import Hint from "@/components/Hint";
 import Modes from "@/components/Modes";
 import { ScoreDialog } from "@/components/ScoreMenu";
 import SourceTicks from "@/components/SourceTicks";
-import { lazerMark, type History, type HistoryFirst } from "@/lib/api";
+import { lazerMark, withClassic, type History, type HistoryFirst } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useSection } from "@/lib/i18n";
 import {
@@ -133,16 +133,9 @@ function CornerMarks({ play, fair, open }: { play: HistoryFirst; fair: boolean; 
   const first = fair && sentence(t("milestones.fair"));
   const loved = play.details?.loved && sentence(t("milestones.lovedMap"));
   const unranked = play.details?.unranked && sentence(t("milestones.unrankedMap"));
-  const lazer = lazerMark(play.lazer, play.time);
-  const lazerName = lazer > 0 && sentence(t(lazer === 1 ? "milestones.lazer" : "milestones.lazerEarly"));
   const mark = (name: string) => ({ role: "img", "aria-label": name, title: name, onClick: open ?? undefined });
   return (
     <span className={`absolute right-2.5 top-2 z-[2] flex gap-1 ${open ? "cursor-pointer" : ""}`}>
-      {lazerName && (
-        <span {...mark(lazerName)} className={lazer === 1 ? "text-lazer" : "text-meta"}>
-          <Zap aria-hidden size={15} fill="currentColor" strokeWidth={1.5} />
-        </span>
-      )}
       {overweighted && (
         <span
           {...mark(overweighted)}
@@ -245,7 +238,7 @@ function Chart({
   const dots = [...reached, ...back].map((play) => at(play.time));
   const floor = height - PAD.bottom;
   const lazerAt = history.first_lazer !== undefined && history.first_lazer >= start && history.first_lazer <= end ? x(history.first_lazer) : null;
-  const lazerTone = lazerMark(true, history.first_lazer ?? 0) === 2 ? "meta" : "lazer";
+  const lazerEarly = lazerMark(true, history.first_lazer ?? 0) === 2;
   const taken: Taken = { above: [], below: [], boxes: lazerAt === null ? [] : [lazerBox(lazerAt, floor)], dots, line: curve.yAt, end: width };
   const plays = playsArea(months, start, end, x, y);
   const firsts = marksOf(reached, firstName, 9, at, taken, floor, left);
@@ -453,9 +446,8 @@ function Chart({
           {lazerAt !== null && history.first_lazer !== undefined && (
             <g>
               <title>{t("milestones.firstLazer", { day: f.day(history.first_lazer * 1000) })}</title>
-              <line x1={lazerAt} x2={lazerAt} y1={PAD.top} y2={floor} className={lazerTone === "meta" ? "stroke-meta/55" : "stroke-lazer/55"} strokeWidth={1.5} />
-              <path d={`M${lazerAt + 9} ${floor - 17} l-6 7 h4 l-1 5 l6 -8 h-4 z`} className={lazerTone === "meta" ? "fill-meta" : "fill-lazer"} />
-              <text x={lazerAt + 17} y={floor - 6} className={`${lazerTone === "meta" ? "fill-meta" : "fill-lazer"} text-[12px] font-semibold`}>
+              <line x1={lazerAt} x2={lazerAt} y1={PAD.top} y2={floor} className={lazerEarly ? "stroke-lazer/30" : "stroke-lazer/60"} strokeWidth={1.5} />
+              <text x={lazerAt + 6} y={floor - 6} className={`fill-lazer text-[12px] font-semibold ${lazerEarly ? "opacity-50" : ""}`}>
                 {t("milestones.lazerLabel")}
               </text>
             </g>
@@ -534,21 +526,26 @@ function PlayCard({
   card,
   stars,
   systems,
+  mixed,
 }: {
   card: MilestoneCard;
   stars: boolean;
   systems: History["systems"];
+  mixed: boolean;
 }) {
+  const t = useSection("profile");
   const f = useFormat();
   const { play, ring } = card;
   const below = stars ? cutStars(play.now) < play.milestone : play.now + 0.5 < play.milestone;
   const show = (value: number) => (stars ? cutStars(value).toFixed(2) : f.whole(value));
   const estimated = approximateAt(systems, play.time) ? "≈" : "";
   const notes = useNotes()(play, false, card.fair);
-  const marks = [play.overweighted, card.fair, play.details?.unranked, play.details?.loved, lazerMark(play.lazer, play.time) > 0].filter(Boolean).length;
+  const lazer = lazerMark(play.lazer, play.time, mixed);
+  const mods = withClassic(play.mods?.match(/.{2}/g) ?? [], lazer);
+  const marks = [play.overweighted, card.fair, play.details?.unranked, play.details?.loved].filter(Boolean).length;
   const corner = { paddingRight: `${marks * 1.2}rem` };
   const open = useOpen(stars)(play, card.fair);
-  const aside = { paddingRight: play.mods ? `${(play.mods.length / 2) * 1.75}rem` : undefined };
+  const aside = { paddingRight: mods.length > 0 ? `${mods.length * 1.75}rem` : undefined };
   return (
     <li
       className={`relative flex min-w-0 items-center gap-3 rounded-xl bg-row p-2.5 transition-colors ${open ? "hover:bg-row-hover" : ""}`}
@@ -598,12 +595,14 @@ function PlayCard({
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold tabular-nums">
           <span className="text-hero">
-            {lazerMark(play.lazer, play.time) === 2 ? "\u2014" : `${estimated}${show(play.then)}`}
+            {lazer === 2 ? "\u2014" : `${estimated}${show(play.then)}`}
           </span>
           <span aria-hidden className="text-xs font-normal text-meta">
             →
           </span>
-          <span className={below ? "text-down" : "text-hero"}>{show(play.now)}</span>
+          <span title={lazer === 2 ? t("milestones.lazerEarly") : undefined} className={`${below ? "text-down" : "text-hero"} ${lazer === 2 ? "opacity-50" : ""}`}>
+            {show(play.now)}
+          </span>
         </span>
         {notes && (
           <span className="block text-xs text-gold sm:truncate" style={aside}>
@@ -612,9 +611,9 @@ function PlayCard({
         )}
       </span>
       <CornerMarks play={play} fair={!!card.fair} open={open} />
-      {play.mods && (
+      {mods.length > 0 && (
         <span className="absolute bottom-2 right-2.5">
-          <Mods mods={play.mods.match(/.{2}/g) ?? []} small />
+          <Mods mods={mods} small />
         </span>
       )}
     </li>
@@ -637,8 +636,8 @@ function Stats({ history }: { history: ShownHistory }) {
     ...(history.lazer_since !== undefined
       ? [
           {
-            value: f.month(history.lazer_since * 1000),
-            label: t("milestones.lazerSince"),
+            value: "osu!lazer",
+            label: t("milestones.lazerSince", { month: f.month(history.lazer_since * 1000) }),
             tone: "text-lazer",
             hint: t("milestones.lazerSinceHint", { day: history.first_lazer !== undefined ? f.day(history.first_lazer * 1000) : "" }),
           },
@@ -796,11 +795,13 @@ function Lanes({
   label,
   stars,
   systems,
+  mixed,
 }: {
   lanes: MilestoneLane[];
   label: (milestone: number) => string;
   stars: boolean;
   systems: History["systems"];
+  mixed: boolean;
 }) {
   const t = useSection("profile");
   return (
@@ -817,6 +818,7 @@ function Lanes({
                 card={card}
                 stars={stars}
                 systems={systems}
+                mixed={mixed}
               />
             ))}
             {!lane.held && (
@@ -913,6 +915,7 @@ export function StarsView({ history }: { history: ShownHistory }) {
           label={(milestone) => `${milestone}★`}
           stars
           systems={history.systems}
+          mixed={history.first_lazer !== undefined}
         />
       )}
       <Legend stars partial={isPartial(history)} />
@@ -1182,7 +1185,7 @@ export default function Milestones({ history }: { history: ShownHistory }) {
             )}
             {shown === "plays" && lanes.length > 0 && (
               <section aria-label={t("milestones.lanes")}>
-                <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} />
+                <Lanes lanes={lanes} label={String} stars={false} systems={history.systems} mixed={history.first_lazer !== undefined} />
                 <Legend partial={partial} />
               </section>
             )}

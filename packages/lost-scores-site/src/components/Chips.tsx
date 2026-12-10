@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronsUp, Dumbbell, ExternalLink, Heart, HelpCircle, Hourglass, Zap } from "lucide-react";
+import { CheckCircle2, ChevronsUp, Dumbbell, ExternalLink, Heart, HelpCircle, Hourglass } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useSection, type SectionKey } from "@/lib/i18n";
@@ -27,6 +27,7 @@ const INCREASE = "#ff6666";
 const REDUCTION = "#b2ff66";
 const AUTOMATION = "#66ccff";
 const SYSTEM = "#ffcc22";
+const CONVERSION = "#8c66ff";
 
 const MOD_ICONS: Record<string, [string, string]> = {
   HD: ["hidden", INCREASE],
@@ -41,6 +42,7 @@ const MOD_ICONS: Record<string, [string, string]> = {
   HT: ["half-time", REDUCTION],
   SO: ["spun-out", AUTOMATION],
   TD: ["touch-device", SYSTEM],
+  CL: ["classic", CONVERSION],
 };
 
 function modName(mod: string): string {
@@ -54,11 +56,12 @@ function masked(url: string): CSSProperties {
 }
 
 function Mod({ mod, small = false }: { mod: string; small?: boolean }) {
+  const t = useSection("table");
   const icon = MOD_ICONS[mod];
   const colour = icon?.[1] ?? SYSTEM;
   const ink = `color-mix(in srgb-linear, black, ${colour} 10%)`;
   return (
-    <span title={modName(mod)} className={`relative inline-block shrink-0 ${small ? "h-[17px] w-[24px]" : "h-[23px] w-[33px]"}`} style={{ backgroundColor: colour, ...masked("/icons/mod-icon.svg") }}>
+    <span title={mod === "CL" ? t("classic") : modName(mod)} className={`relative inline-block shrink-0 ${small ? "h-[17px] w-[24px]" : "h-[23px] w-[33px]"}`} style={{ backgroundColor: colour, ...masked("/icons/mod-icon.svg") }}>
       {icon ? (
         <span className="absolute inset-0" style={{ backgroundColor: ink, ...masked(`/icons/mod-${icon[0]}.svg`) }} />
       ) : (
@@ -130,31 +133,6 @@ export function StatusIcon({ status, practice = false }: { status: string | null
   return (
     <span role="img" aria-label={label} title={label} className="grid place-items-center">
       <StatusGlyph name={name} />
-    </span>
-  );
-}
-
-export function LazerIcon({ mark, size = 15 }: { mark: 0 | 1 | 2; size?: number }) {
-  const t = useSection("table");
-  if (mark === 0) {
-    return null;
-  }
-  const label = t(mark === 1 ? "lazer" : "lazerEarly");
-  return (
-    <span role="img" aria-label={label} title={label} className={`grid place-items-center ${mark === 1 ? "text-lazer" : "text-meta"}`}>
-      <Zap aria-hidden size={size} fill="currentColor" strokeWidth={1.5} />
-    </span>
-  );
-}
-
-export function StatusMarks({ status, practice = false, lazer }: { status: string | null; practice?: boolean; lazer: 0 | 1 | 2 }) {
-  if (lazer === 0) {
-    return <StatusIcon status={status} practice={practice} />;
-  }
-  return (
-    <span className="flex flex-col items-center gap-0.5">
-      <StatusIcon status={status} practice={practice} />
-      <LazerIcon mark={lazer} size={12} />
     </span>
   );
 }

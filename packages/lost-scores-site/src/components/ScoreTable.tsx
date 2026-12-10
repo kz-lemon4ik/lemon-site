@@ -3,10 +3,10 @@ import { TrendingDown } from "lucide-react";
 import { useRef, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import Avatar from "@/components/Avatar";
-import { Grade, MOD_WIDTH, MapLink, Mods, StatusMarks } from "@/components/Chips";
+import { Grade, MOD_WIDTH, MapLink, Mods, StatusIcon } from "@/components/Chips";
 import MobileScore from "@/components/MobileScore";
 import ScoreMenu, { type MenuHandle } from "@/components/ScoreMenu";
-import { countedNow, countedPp, lazerMark, lostGap, mapUrl, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
+import { countedNow, countedPp, lazerMark, lostGap, mapUrl, withClassic, type LostScore, type PlayRow, type PotentialRow } from "@/lib/api";
 import { useMotion } from "@/lib/motion";
 import { useFormat, type Format } from "@/lib/format";
 import { useSection, type Words } from "@/lib/i18n";
@@ -21,10 +21,10 @@ const GRID: Record<Kind, string> = {
   plays: "grid-cols-[18px_48px_minmax(0,1fr)_var(--mods)_64px_6.5rem] lg:grid-cols-[18px_48px_minmax(0,1fr)_170px_var(--mods)_64px_6.5rem]",
 };
 
-function PpBox({ pp, lost, children, hint }: { pp: number | null; lost: boolean; children?: ReactNode; hint?: string }) {
+function PpBox({ pp, lost, children, hint, dim = false }: { pp: number | null; lost: boolean; children?: ReactNode; hint?: string; dim?: boolean }) {
   return (
     <span title={hint} className="flex flex-col items-center justify-center self-stretch rounded-md bg-ppbox px-1 py-1.5">
-      <span className={`text-lg font-semibold leading-tight tabular-nums ${lost ? "text-lost" : "text-lbl"}`}>
+      <span className={`text-lg font-semibold leading-tight tabular-nums ${lost ? "text-lost" : "text-lbl"} ${dim ? "opacity-50" : ""}`}>
         {pp !== null ? Math.round(pp) : "–"}
         <span className={`ml-0.5 text-xs font-normal ${lost ? "text-lost" : "text-muted"}`}>pp</span>
       </span>
@@ -82,12 +82,14 @@ function Row({
   score,
   kind,
   place,
+  mixed,
   t,
   f,
 }: {
   score: LostScore | PotentialRow | PlayRow;
   kind: Kind;
   place: number | null;
+  mixed: boolean;
   t: Text;
   f: Format;
 }) {
@@ -101,7 +103,9 @@ function Row({
   const map = mapUrl(score.beatmap_id);
   const title = score.title ?? t("unknown");
   const when = score.score_time ? Date.parse(score.score_time) : Number.NaN;
-  const lazer = "lazer" in score && Number.isFinite(when) ? lazerMark(score.lazer, when / 1000) : 0;
+  const lazer = lazerMark("lazer" in score ? score.lazer : false, Number.isFinite(when) ? when / 1000 : Number.POSITIVE_INFINITY, mixed);
+  const mods = withClassic(score.mods, lazer);
+  const early = lazer === 2 ? t("lazerEarly") : undefined;
   const gap = lostGap(score);
   const keptCaption = keptText(score, t, f);
   const shownAsLost = kind !== "potential" || lost;
@@ -157,9 +161,10 @@ function Row({
             </Link>
           )
         }
-        mods={score.mods}
-        status={<StatusMarks status={score.status} practice={"extra" in score && score.extra === "practice"} lazer={lazer} />}
+        mods={mods}
+        status={<StatusIcon status={score.status} practice={"extra" in score && score.extra === "practice"} />}
         pp={score.pp}
+        ppHint={early}
         lost={lost}
         menu={<ScoreMenu ref={phone} row={score} lost={shownAsLost} />}
       />
@@ -173,7 +178,7 @@ function Row({
           {(top || kind === "lost") && (
             <span className="text-right text-sm font-semibold tabular-nums text-muted">{top ? (top.place ?? "") : (place ?? "")}</span>
           )}
-          <StatusMarks status={score.status} practice={"extra" in score && score.extra === "practice"} lazer={lazer} />
+          <StatusIcon status={score.status} practice={"extra" in score && score.extra === "practice"} />
           <Grade grade={score.rank} />
           <div className="min-w-0 py-1.5">
             <p className="flex min-w-0 items-baseline gap-2">
@@ -199,7 +204,7 @@ function Row({
           </div>
           {play && <PlayerCell row={play} />}
           <span>
-            <Mods mods={score.mods} />
+            <Mods mods={mods} />
           </span>
           <span className="text-right text-sm font-medium tabular-nums text-lbl">{accuracy}</span>
           {top && lost ? (
@@ -214,7 +219,8 @@ function Row({
             <PpBox
               pp={score.pp}
               lost={lost}
-              hint={top.weight !== null && top.weighted !== null ? t("weightHint", { percent: Math.round(top.weight * 100), pp: f.tenths(top.weighted) }) : undefined}
+              dim={early !== undefined}
+              hint={[early, top.weight !== null && top.weighted !== null ? t("weightHint", { percent: Math.round(top.weight * 100), pp: f.tenths(top.weighted) }) : undefined].filter(Boolean).join(" · ") || undefined}
             />
           ) : (
             <Gap score={score} t={t} f={f} />
@@ -229,7 +235,8 @@ function Row({
 export default function ScoreTable({ rows, kind = "lost", toolbar }: { rows: (LostScore | PotentialRow | PlayRow)[]; kind?: Kind; toolbar?: ReactNode }) {
   const t = useSection("table");
   const f = useFormat();
-  const widest = Math.max(1, ...rows.map((row) => row.mods.length));
+  const mixed = rows.some((row) => "lazer" in row && row.lazer === true);
+  const widest = Math.max(1, ...rows.map((row) => row.mods.length + (mixed && !("lazer" in row && row.lazer) ? 1 : 0)));
   const style = { "--mods": `${widest * MOD_WIDTH - 4}px` } as CSSProperties;
   return (
     <div style={style} className="pt-3">
@@ -249,7 +256,7 @@ export default function ScoreTable({ rows, kind = "lost", toolbar }: { rows: (Lo
       </div>
       <ol className="space-y-1.5">
         {rows.map((row, index) => (
-          <Row key={rowKey(row, index)} score={row} kind={kind} place={kind === "lost" ? index + 1 : null} t={t} f={f} />
+          <Row key={rowKey(row, index)} score={row} kind={kind} place={kind === "lost" ? index + 1 : null} mixed={mixed} t={t} f={f} />
         ))}
       </ol>
     </div>

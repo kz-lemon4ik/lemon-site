@@ -245,8 +245,16 @@ export interface PotentialRow extends LostScore {
 
 export const LAZER_PP_SINCE = 1_706_616_000;
 
-export function lazerMark(lazer: boolean | undefined, time: number): 0 | 1 | 2 {
-  return !lazer ? 0 : time < LAZER_PP_SINCE ? 2 : 1;
+export const CLASSIC = 3;
+
+export type LazerMark = 0 | 1 | 2 | typeof CLASSIC;
+
+export function lazerMark(lazer: boolean | undefined, time: number, mixed = false): LazerMark {
+  return !lazer ? (mixed ? CLASSIC : 0) : time < LAZER_PP_SINCE ? 2 : 1;
+}
+
+export function withClassic(mods: string[], mark: LazerMark): string[] {
+  return mark === CLASSIC ? [...mods, "CL"] : mods;
 }
 
 export type Extra = "loved" | "unranked" | "practice";

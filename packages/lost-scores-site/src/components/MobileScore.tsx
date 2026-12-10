@@ -18,11 +18,12 @@ interface Props {
   mods: string[];
   status: ReactNode;
   pp: number | null;
+  ppHint?: string;
   lost?: boolean;
   menu: ReactNode;
 }
 
-export default function MobileScore({ title, artist, by, link, open, version, when, mark, grade, accuracy, extra, sub, who, mods, status, pp, lost = false, menu }: Props) {
+export default function MobileScore({ title, artist, by, link, open, version, when, mark, grade, accuracy, extra, sub, who, mods, status, pp, ppHint, lost = false, menu }: Props) {
   return (
     <div className={`sm:hidden ${open ? "cursor-pointer" : ""}`} onClick={open}>
       <div className={`rounded-t-lg px-3 pb-2 pt-2.5 ${lost ? "bg-row-lost-hover" : "bg-row-hi"}`}>
@@ -62,7 +63,7 @@ export default function MobileScore({ title, artist, by, link, open, version, wh
           <span className="ml-auto flex min-w-0 items-center gap-1.5">
             {who}
             {status}
-            <span className={`text-[22px] font-semibold leading-none tabular-nums ${lost ? "text-lost" : "text-lbl"}`}>
+            <span title={ppHint} className={`text-[22px] font-semibold leading-none tabular-nums ${lost ? "text-lost" : "text-lbl"} ${ppHint ? "opacity-50" : ""}`}>
               {pp !== null ? Math.round(pp) : "–"}
               <span className={`ml-0.5 text-sm font-normal ${lost ? "text-lost" : "text-muted"}`}>pp</span>
             </span>

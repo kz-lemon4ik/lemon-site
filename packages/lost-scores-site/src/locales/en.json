@@ -98,8 +98,8 @@
     },
     "weightHint": "weighted {{percent}}% → {{pp}} pp",
     "practice": "practice",
-    "lazer": "Played on osu!lazer",
-    "lazerEarly": "Played on osu!lazer before it gave pp",
+    "classic": "Classic: played on osu!stable",
+    "lazerEarly": "Played on osu!lazer before 30 January 2024: no pp on osu!",
     "lovedLoss": "osu! gives no pp on Loved maps, so the loss counts as if it did"
   },
   "chart": {
@@ -422,12 +422,11 @@
       "deleted": "deleted by osu!",
       "overweighted": "overweighted map",
       "fair": "first without overweighted",
-      "lazer": "played on osu!lazer",
-      "lazerEarly": "played on osu!lazer before it gave pp",
-      "lazerLabel": "first lazer play",
+      "lazerEarly": "Played on osu!lazer before 30 January 2024: no pp on osu!",
+      "lazerLabel": "osu!lazer",
       "firstLazer": "First osu!lazer play: {{day}}",
-      "lazerSince": "mostly lazer since",
-      "lazerSinceHint": "From this month on, osu!lazer plays never fell behind osu!stable ones. First lazer play: {{day}}",
+      "lazerSince": "plays mostly on, since {{month}}",
+      "lazerSinceHint": "From this month on, osu!lazer plays never fell behind osu!stable ones. First osu!lazer play: {{day}}",
       "lovedMap": "Loved map",
       "unrankedMap": "Unranked map",
       "fromProfile": "from the osu! profile",
@@ -607,7 +606,7 @@
         "id": "marks",
         "question": "What do the small icons next to plays mean?",
         "answer": [
-          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the question mark an unranked one. The lightning bolt is a play on osu!lazer; it is grey for a play from before 30 January 2024, when lazer gave no pp yet.",
+          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the question mark an unranked one. Where a list holds plays of both clients, osu!stable plays carry the Classic mod (CL), the way osu! itself shows them; pp of an osu!lazer play from before 30 January 2024, when lazer gave no pp yet, are dimmed.",
           "\"Deleted by osu!\" is a lost play. \"From the osu! profile\" is a play of your online top whose replay is not on this computer. ≈ stands next to numbers by the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them."
         ]
       },
@@ -699,7 +698,7 @@
         "id": "lazer",
         "question": "Does it work with lazer or other modes?",
         "answer": [
-          "With lazer, yes, since version 7.27.1: the program reads the osu!lazer folder too, alone or next to the osu! one, and the site scan takes either folder or both, one after the other. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer: Classic, a changed speed or changed settings of mods like Hard Rock give none, while Accuracy Challenge and a few others give pp with any setting. Lazer plays from before 30 January 2024, when lazer started giving pp, still give no pp on osu!: they show by today's formula with a grey bolt and stay out of your totals. Other modes: not yet, only osu!standard plays are read. Lazer plays carry a lightning bolt, the chart marks your first lazer play, and \"mostly lazer since\" is the month from which lazer plays never fell behind stable ones."
+          "With lazer, yes, since version 7.27.1: the program reads the osu!lazer folder too, alone or next to the osu! one, and the site scan takes either folder or both, one after the other. osu! never dropped a lazer play, so lazer plays are never lost, but they count in Milestones, Stars, the reworks and Unranked PP. A lazer play counts only with mods that give pp in lazer: Classic, a changed speed or changed settings of mods like Hard Rock give none, while Accuracy Challenge and a few others give pp with any setting. Lazer plays from before 30 January 2024, when lazer started giving pp, still give no pp on osu!: they show by today's formula with dimmed pp and stay out of your totals. Other modes: not yet, only osu!standard plays are read. Where a list holds plays of both clients, osu!stable plays carry the Classic mod (CL), as on osu!, the chart marks your first osu!lazer play in osu! pink, and \"plays mostly on osu!lazer\" gives the month from which lazer plays never fell behind stable ones."
         ]
       },
       {
@@ -1016,7 +1015,10 @@
     "opening": "Opening the folder… With thousands of replays the browser can take a minute and may even say the page is not responding: wait, it is reading the folder.",
     "chooseAgain": "Choose the folder again",
     "chooseOther": "Choose another folder",
-    "both": "I play osu!stable and osu!lazer: scan both folders",
+    "clientTitle": "Which osu! do you play?",
+    "client": {"stable": "osu!stable", "lazer": "osu!lazer", "both": "Both"},
+    "clientHint": {"stable": "Data\\r of the osu! folder", "lazer": "the osu!lazer data folder", "both": "both folders, one after the other"},
+    "chooseLazer": "Choose the osu!lazer folder",
     "secondFound": "Replays of yours found: {{count}}.",
     "secondStable": "Now choose the osu!stable folder: %localappdata%\\osu!\\Data\\r.",
     "secondLazer": "Now choose the osu!lazer folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS.",
@@ -1124,7 +1126,7 @@
     ],
     "monthNote": "Maps ranked or loved after osu!'s last monthly data dump are not on the server yet: plays on them count from the next dump. Lost plays are not affected, since osu! stopped losing plays in October 2024.",
     "program": "The <link>program</link> counts every map in your Songs folder, can keep a scan to yourself and works without a login, with your own osu! API keys.",
-    "lazer": "Playing osu!lazer? Choose its folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read. Moved lazer's files elsewhere in its settings? Choose that folder. Playing both? Tick “I play osu!stable and osu!lazer” and choose both folders, one after the other: they go out as one scan.",
+    "lazer": "Playing osu!lazer? Choose its folder: %appdata%\\osu on Windows, ~/.local/share/osu on Linux, ~/Library/Application Support/osu on macOS. Only the replays among its files are read. Moved lazer's files elsewhere in its settings? Choose that folder. Playing both? Choose Both above and pick the two folders, one after the other: they go out as one scan.",
     "stepsTitle": "How to scan",
     "steps": {
       "login": "Log in with osu! and tick the agreement above.",

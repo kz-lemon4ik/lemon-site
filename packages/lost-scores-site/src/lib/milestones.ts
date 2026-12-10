@@ -343,7 +343,7 @@ export interface Reached {
 type Box = [left: number, top: number, right: number, bottom: number];
 
 export function lazerBox(x: number, floor: number): Box {
-  return [x + 2, floor - 19, x + 140, floor - 2];
+  return [x + 2, floor - 19, x + 66, floor - 2];
 }
 
 const LINE_STEP = 2;

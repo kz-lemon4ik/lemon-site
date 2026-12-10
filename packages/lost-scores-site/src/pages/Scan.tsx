@@ -58,6 +58,56 @@ import { useTitle } from "@/lib/title";
 type Text = Words<"scan">;
 
 const FOLDER = "%localappdata%\\osu!\\Data\\r";
+const CLIENT_KEY = "scanClient";
+
+type Client = "stable" | "lazer" | "both";
+
+function savedClient(): Client | null {
+  try {
+    const value = localStorage.getItem(CLIENT_KEY);
+    return value === "stable" || value === "lazer" || value === "both" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function ClientLogo({ kind, size }: { kind: "stable" | "lazer"; size: number }) {
+  return <img src={`/brand/osu-${kind}.svg`} alt="" width={size} height={size} className="shrink-0" />;
+}
+
+function ClientChoice({ client, pick, t }: { client: Client | null; pick: (value: Client) => void; t: Text }) {
+  const options: { id: Client; logos: ("stable" | "lazer")[] }[] = [
+    { id: "stable", logos: ["stable"] },
+    { id: "lazer", logos: ["lazer"] },
+    { id: "both", logos: ["stable", "lazer"] },
+  ];
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium text-lbl">{t("clientTitle")}</legend>
+      <div className="grid grid-cols-3 gap-2 pt-1">
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={client === option.id}
+            onClick={() => pick(option.id)}
+            className={`flex flex-col items-center gap-2 rounded-xl border-2 px-2 py-3 transition-colors ${
+              client === option.id ? "border-acc bg-row-hi" : "border-transparent bg-btn hover:bg-row-hover"
+            }`}
+          >
+            <span className="flex h-10 items-center gap-1.5">
+              {option.logos.map((logo) => (
+                <ClientLogo key={logo} kind={logo} size={option.logos.length > 1 ? 32 : 40} />
+              ))}
+            </span>
+            <span className="text-sm font-semibold text-lbl">{t(`client.${option.id}`)}</span>
+            <span className="text-center text-xs text-meta">{t(`clientHint.${option.id}`)}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 const POLL_MS = 2000;
 
 type Phase =
@@ -399,7 +449,16 @@ export default function Scan() {
     await take(list);
   };
 
-  const [both, setBoth] = useState(false);
+  const [client, setClient] = useState<Client | null>(savedClient);
+  const both = client === "both";
+  const pickClient = (value: Client) => {
+    setClient(value);
+    try {
+      localStorage.setItem(CLIENT_KEY, value);
+    } catch {
+      return;
+    }
+  };
   const pending = useRef<{ reading: Reading; files: Map<string, File> } | null>(null);
 
   const take = async (list: File[]) => {
@@ -555,8 +614,8 @@ export default function Scan() {
                 choose={choose}
                 picking={picking}
                 me={me}
-                both={both}
-                setBoth={setBoth}
+                client={client}
+                pickClient={pickClient}
                 skipSecond={skipSecond}
               />
             )}
@@ -733,12 +792,12 @@ interface PanelProps {
   choose: () => void;
   picking: boolean;
   me: { id: number; username: string };
-  both: boolean;
-  setBoth: (value: boolean) => void;
+  client: Client | null;
+  pickClient: (value: Client) => void;
   skipSecond: () => void;
 }
 
-function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking, both, setBoth, skipSecond }: PanelProps) {
+function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking, client, pickClient, skipSecond }: PanelProps) {
   const chooseButton = (label: string, disabled = false) => (
     <div className="space-y-2">
       <button
@@ -889,17 +948,9 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking, b
                 })}
               </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-3 text-muted">
-              <input
-                type="checkbox"
-                checked={both}
-                onChange={(event) => setBoth(event.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 accent-acc"
-              />
-              <span>{t("both")}</span>
-            </label>
+            <ClientChoice client={client} pick={pickClient} t={t} />
             {blocked && <p className="text-sm text-muted">{blocked}</p>}
-            {chooseButton(t("choose"), !agreed || blocked !== null)}
+            {chooseButton(t(client === "lazer" ? "chooseLazer" : "choose"), !agreed || blocked !== null || client === null)}
           </div>
         </div>
       );

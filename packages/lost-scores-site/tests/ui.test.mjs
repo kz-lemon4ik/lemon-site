@@ -198,7 +198,7 @@ export const html = page(<Milestones history={${JSON.stringify(history)}} />);`)
   assert.match(text, /no play worth it today/);
 });
 
-test("lazer plays carry a bolt, grey before lazer gave pp, the chart marks the first one and the stats say since when", async () => {
+test("next to lazer plays stable ones carry Classic, early lazer pp is dimmed, the chart marks the first lazer play in pink", async () => {
   const lazerHistory = {
     ...history,
     firsts_now: [play(400, 1_700_000_000, { lazer: true }), play(600, 1_720_000_000, { lazer: true })],
@@ -211,15 +211,16 @@ import ScoreTable from "@/components/ScoreTable";
 const row = ${JSON.stringify(lost("Granat"))};
 export const html = page(<Milestones history={${JSON.stringify(lazerHistory)}} />) + "|||" + page(<ScoreTable kind="potential" rows={[{ ...row, place: 1, weight: 1, weighted: 415, lost: false, lazer: true, score_time: "2025-01-01T00:00:00Z" }, { ...row, place: 2, weight: 0.95, weighted: 300, lost: false, score_time: "2025-01-02T00:00:00Z" }]} />) + "|||" + page(<Milestones history={${JSON.stringify(history)}} />);`);
   const [milestones, table, stable] = html.split("|||");
-  assert.match(milestones, /aria-label="Played on osu!lazer before it gave pp"/);
-  assert.match(milestones, /aria-label="Played on osu!lazer"/);
-  assert.match(textOf(milestones), /mostly lazer since Apr 2024/);
+  assert.doesNotMatch(milestones, /aria-label="Played on osu!lazer/);
+  assert.match(milestones, /title="Played on osu!lazer before 30 January 2024: no pp on osu!"/);
+  assert.match(milestones, /title="Classic: played on osu!stable"/, "stable cards next to lazer ones carry Classic");
+  assert.match(textOf(milestones), /plays mostly on, since Apr 2024 osu!lazer/);
   assert.match(milestones, /First osu!lazer play: /);
-  assert.match(textOf(milestones), /first lazer play/);
-  assert.match(milestones, /class="stroke-meta\/55"/, "a first lazer play from before lazer gave pp draws a grey line");
+  assert.match(milestones, /class="stroke-lazer\/30"/, "a first lazer play from before lazer gave pp draws a faint line");
   assert.match(textOf(milestones), / — → 100 /, "a lazer play from before lazer gave pp had no pp that day");
-  assert.equal((table.match(/aria-label="Played on osu!lazer"/g) ?? []).length, 2, "one row, phone and desktop");
-  assert.doesNotMatch(stable, /osu!lazer|lazer since|first lazer play/);
+  assert.equal((table.match(/title="Classic: played on osu!stable"/g) ?? []).length, 2, "the stable row, phone and desktop");
+  assert.doesNotMatch(table, /aria-label="Played on osu!lazer/);
+  assert.doesNotMatch(stable, /osu!lazer|Classic: played/);
 });
 
 test("milestones of a part of the replays say where they start and call nothing first", async () => {
