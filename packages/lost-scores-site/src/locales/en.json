@@ -596,23 +596,23 @@
         "id": "milestones",
         "question": "What are milestones and reworks?",
         "answer": [
-          "Milestones are your first plays worth 100, 200, 300 pp and so on, the days your total reached every 1,000 pp, and your first passes, full combos and perfect plays at every star. Each one shows its pp by the formula of that day and by today's.",
+          "Milestones are your first plays worth 100, 200, 300 pp and so on, the days your total reached every 1,000 pp, and your first passes, full combos and perfect plays at every star. Each one shows its pp by the formula of that day and by today's. In Stars, As osu! medals counts plays the way osu! gives its pass and full combo medals: no Easy, No Fail or Half Time, and osu!lazer plays only from 11 March 2024.",
           "A rework is a change of the pp formula. Account shows what each one did to your total."
         ]
       },
       {
         "id": "earned",
-        "question": "What do earned, reworks and lost mean?",
+        "question": "What do earned, reworks, pp with Loved and pp lost mean?",
         "answer": [
           "Earned is what your plays brought by the formula of the day you set them. Reworks is what all the changes of the formula took from it or gave since then. The two together are your pp now.",
-          "Lost stands apart: it is how much your pp would grow if osu! counted your lost plays."
+          "The pp with Loved and the pp lost stand apart: they are how much your pp would grow if your Loved plays gave pp and if osu! counted your lost plays."
         ]
       },
       {
         "id": "marks",
         "question": "What do the small icons next to plays mean?",
         "answer": [
-          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. The heart is a Loved map and the dashed circle an unranked one. Where a list holds plays of both clients, osu!stable plays carry the Classic mod (CL), the way osu! itself shows them; pp of an osu!lazer play from before 30 January 2024, when lazer gave no pp yet, are dimmed.",
+          "The weight is an overweighted map: the formula of its time paid too much for it until that was fixed. The feather is your first play of that milestone without such maps. Chevrons are a ranked map, the heart a Loved one, the dashed circle an unranked one and the dumbbell a practice map; hover one to see the exact status. Where a list holds plays of both clients, osu!stable plays carry the Classic mod (CL), the way osu! itself shows them; pp of an osu!lazer play from before 30 January 2024, when lazer gave no pp yet, are dimmed.",
           "\"Deleted by osu!\" is a lost play. \"From the osu! profile\" is a play of your online top whose replay is not on this computer. ≈ stands next to numbers by the formulas of 2014 and early 2015: no open code of them exists, so they are rebuilt from what is known about them."
         ]
       },
@@ -648,7 +648,7 @@
         "id": "browser",
         "question": "Can I scan without the program?",
         "answer": [
-          "Yes. On the <scan>Scan</scan> page your browser reads the replay folder and sends only the headers of your own replays; the server makes the scan from them. Nothing to install.",
+          "Yes. On the <scan>Scan</scan> page your browser reads the osu! replay folder, the osu!lazer folder or both and sends only the headers of your own replays; the server makes the scan from them. Nothing to install.",
           "It counts ranked, approved and loved maps in their current versions, the scan is always published, and each account gets a few scans a day. The <download>program</download> counts every map in your Songs folder and can keep a scan to yourself."
         ]
       },

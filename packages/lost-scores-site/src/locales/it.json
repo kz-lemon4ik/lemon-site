@@ -565,23 +565,23 @@
         "id": "milestones",
         "question": "Cosa sono i traguardi e i rework?",
         "answer": [
-          "I traguardi sono i tuoi primi play da 100, 200, 300 pp e così via, i giorni in cui il totale ha raggiunto ogni 1.000 pp, e i primi pass, full combo e perfect per ogni stella. Ognuno mostra i pp con la formula di quel giorno e con quella di oggi.",
+          "I traguardi sono i tuoi primi play da 100, 200, 300 pp e così via, i giorni in cui il totale ha raggiunto ogni 1.000 pp, e i primi pass, full combo e perfect per ogni stella. Ognuno mostra i pp con la formula di quel giorno e con quella di oggi. In Stelle, Come le medaglie di osu! conta i play come osu! dà le medaglie di pass e full combo: niente Easy, No Fail o Half Time, e i play su osu!lazer solo dall'11 marzo 2024.",
           "Un rework è una modifica della formula dei pp. Account mostra cosa ha fatto ciascuno al tuo totale."
         ]
       },
       {
         "id": "earned",
-        "question": "Cosa vogliono dire guadagnati, rework e persi?",
+        "question": "Cosa vogliono dire guadagnati, rework, pp con Loved e pp persi?",
         "answer": [
           "Guadagnati è quanto hanno portato i tuoi play con la formula del giorno in cui li hai fatti. Rework è quanto hanno tolto o dato da allora tutte le modifiche della formula. Insieme fanno i tuoi pp di ora.",
-          "Persi sta a parte: è di quanto crescerebbero i tuoi pp se osu! contasse i tuoi play persi."
+          "I pp con Loved e i pp persi stanno a parte: sono di quanto crescerebbero i tuoi pp se i tuoi play Loved dessero pp e se osu! contasse i tuoi play persi."
         ]
       },
       {
         "id": "marks",
         "question": "Cosa vogliono dire le piccole icone accanto ai play?",
         "answer": [
-          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Il cuore è una mappa Loved e il cerchio tratteggiato una mappa unranked. Dove una lista ha play di entrambi i client, i play di osu!stable hanno la mod Classic (CL), come li mostra osu! stesso; i pp di un play su osu!lazer di prima del 30 gennaio 2024, quando lazer non dava ancora pp, sono attenuati.",
+          "Il peso è una mappa sovrastimata: la formula del tempo la pagava troppo, finché non è stata corretta. La piuma è il tuo primo play di quel traguardo senza mappe così. Le frecce in su sono una mappa ranked, il cuore una Loved, il cerchio tratteggiato una unranked e il manubrio una mappa di pratica; passandoci sopra si vede lo stato esatto. Dove una lista ha play di entrambi i client, i play di osu!stable hanno la mod Classic (CL), come li mostra osu! stesso; i pp di un play su osu!lazer di prima del 30 gennaio 2024, quando lazer non dava ancora pp, sono attenuati.",
           "«Cancellato da osu!» è un play perso. «Dal profilo osu!» è un play della tua top online il cui replay non è su questo computer. ≈ sta accanto ai numeri delle formule del 2014 e dell'inizio del 2015: il loro codice non è pubblico, quindi sono ricostruite da ciò che se ne sa."
         ]
       },
@@ -617,7 +617,7 @@
         "id": "browser",
         "question": "Posso fare una scansione senza il programma?",
         "answer": [
-          "Sì. Nella pagina <scan>Scansione</scan> il browser legge la cartella dei replay e invia solo le intestazioni dei tuoi replay; il server ne ricava la scansione. Non c'è niente da installare.",
+          "Sì. Nella pagina <scan>Scansione</scan> il browser legge la cartella dei replay di osu!, la cartella di osu!lazer o entrambe e invia solo le intestazioni dei tuoi replay; il server ne ricava la scansione. Non c'è niente da installare.",
           "Conta le mappe ranked, approved e loved nella loro versione attuale, la scansione viene sempre pubblicata e ogni account ha poche scansioni al giorno. Il <download>programma</download> conta tutte le mappe della tua cartella Songs e può tenere una scansione solo per te."
         ]
       },
