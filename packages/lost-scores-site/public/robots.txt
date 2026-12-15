@@ -4,5 +4,6 @@ Disallow: /api/auth/
 Disallow: /api/user/
 Disallow: /api/admin/
 Disallow: /oauth/
+Disallow: /dl/
 
 Sitemap: https://osu.scans.moe/sitemap.xml

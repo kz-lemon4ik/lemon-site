@@ -114,4 +114,12 @@ test("the map of the site and the robots name the new address", () => {
   const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
   assert.doesNotMatch(robots, /^Disallow: \/api\/$/m);
   assert.match(robots, /^Disallow: \/api\/user\/$/m);
+  assert.match(robots, /^Disallow: \/dl\/$/m);
+});
+
+test("the old pages of the site answer with a real redirect, not only one in the browser", () => {
+  const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8");
+  for (const [from, to] of [["/downloads", "/download"], ["/installation", "/download"], ["/about-program", "/"], ["/how-it-works", "/"], ["/feedback", "/faq"]]) {
+    assert.match(redirects, new RegExp(`^${from} ${to} 301$`, "m"), from);
+  }
 });
