@@ -1,0 +1,36 @@
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1d1c22" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      (function () {
+        var theme = "dark";
+        try {
+          if ((localStorage.getItem("theme") || "").replace(/"/g, "") === "light") theme = "light";
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        try {
+          var from = sessionStorage.getItem("from");
+          sessionStorage.removeItem("from");
+          if (from === "home" || from === "inner") document.documentElement.classList.add("from-" + from);
+          if (!from) document.documentElement.classList.add("art-in");
+        } catch (e) {
+          document.documentElement.classList.add("art-in");
+        }
+        if (theme === "light") document.querySelector('meta[name="theme-color"]').content = "#f3f1f7";
+      })();
+    </script>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fredoka-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+    <meta property="og:site_name" content="KZ_Lemon4ik" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lemon4ik.kz/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lemon" />
+    <meta name="twitter:card" content="summary_large_image" />
