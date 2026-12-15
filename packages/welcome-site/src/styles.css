@@ -209,6 +209,62 @@ ul {
   }
 }
 
+:root.lost {
+  --art-wide: url("/art/rem-lost.webp");
+  --art-tall: url("/art/rem-lost.webp");
+  --lost-light: 0.55;
+  overflow: hidden;
+}
+
+:root.lost[data-theme="light"] {
+  --art-wide: url("/art/ram-lost.webp");
+  --art-tall: url("/art/ram-lost.webp");
+  --lost-light: 1;
+}
+
+:root.lost .art {
+  filter: brightness(var(--lost-light)) blur(1.5px);
+}
+
+:root.lost .art::after {
+  background:
+    linear-gradient(to top, rgb(var(--c-bg) / 0.85), transparent 45%),
+    linear-gradient(to bottom, rgb(var(--c-bg) / 0.6), transparent 22%);
+}
+
+@media (orientation: portrait) {
+  :root.lost .art {
+    background-position: 68% center;
+    filter: brightness(var(--lost-light)) blur(0);
+  }
+}
+
+.lost-note {
+  position: fixed;
+  inset: auto 0 56px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.lost-note h1 {
+  color: rgb(var(--c-name));
+  font-size: 4.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lost-note p {
+  color: rgb(var(--c-lbl) / 0.5);
+  font-size: 0.875rem;
+  letter-spacing: 0.025em;
+}
+
+:root[data-theme="light"] .lost-note p {
+  color: rgb(var(--c-muted));
+}
+
 .bar {
   position: fixed;
   inset: 0 0 auto;

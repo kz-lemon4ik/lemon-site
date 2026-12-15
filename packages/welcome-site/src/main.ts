@@ -14,10 +14,15 @@ const portrait = matchMedia("(orientation: portrait)");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const mouse = matchMedia("(hover: hover) and (pointer: fine)");
 
-const artFiles: Record<Theme, { wide: string; tall: string }> = {
-  dark: { wide: "/art/rem-dark.webp", tall: "/art/road-dark.webp" },
-  light: { wide: "/art/rem-light.webp", tall: "/art/road-light.webp" },
-};
+const artFiles: Record<Theme, { wide: string; tall: string }> = root.classList.contains("lost")
+  ? {
+      dark: { wide: "/art/rem-lost.webp", tall: "/art/rem-lost.webp" },
+      light: { wide: "/art/ram-lost.webp", tall: "/art/ram-lost.webp" },
+    }
+  : {
+      dark: { wide: "/art/rem-dark.webp", tall: "/art/road-dark.webp" },
+      light: { wide: "/art/rem-light.webp", tall: "/art/road-light.webp" },
+    };
 
 function currentTheme(): Theme {
   return root.dataset.theme === "light" ? "light" : "dark";
