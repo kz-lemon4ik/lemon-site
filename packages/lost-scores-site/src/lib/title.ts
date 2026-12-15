@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export const HOME_TITLE = "osu!Scans: pp history and lost scores for osu!stable and osu!lazer";
+export const HOME_TITLE = "osu!Scans: scan osu!stable and osu!lazer replays for pp history and lost scores";
 
 export function useTitle(title?: string): void {
   useEffect(() => {
