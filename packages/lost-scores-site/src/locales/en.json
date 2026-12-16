@@ -140,9 +140,9 @@
   },
   "notFound": {
     "title": "Not found",
-    "heading": "This page is lost too",
-    "text": "Maybe a page with a higher score replaced it.",
-    "home": "Home"
+    "heading": "Page not found",
+    "miss": "1 miss",
+    "home": "Back home"
   },
   "login": {
     "errors": {

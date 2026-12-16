@@ -109,9 +109,9 @@
   },
   "notFound": {
     "title": "Non trovata",
-    "heading": "Anche questa pagina è andata persa",
-    "text": "Forse è stata sostituita da una pagina con un punteggio più alto.",
-    "home": "Home"
+    "heading": "Pagina non trovata",
+    "miss": "1 miss",
+    "home": "Torna alla home"
   },
   "login": {
     "errors": {

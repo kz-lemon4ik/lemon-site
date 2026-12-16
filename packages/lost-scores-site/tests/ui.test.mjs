@@ -98,6 +98,16 @@ export const html = page(<Header />);`);
   assert.doesNotMatch(html, /btn-small px-4 py-2/);
 });
 
+test("the 404 breaks a combo with one miss and links back home", async () => {
+  const html = await render(`${providers}
+import NotFound from "@/pages/NotFound";
+export const html = pageAt("/missing", <NotFound />);`);
+  assert.match(html, /<h1[^>]*>.*404.*Page not found.*<\/h1>/);
+  assert.match(html, /1 miss/);
+  assert.match(html, /99\.75%/);
+  assert.match(html, /<a [^>]*href="\/"[^>]*>.*Back home<\/a>/);
+});
+
 test("the fix bar shows the fixed lost plays with a hint and no medals", async () => {
   const html = await render(`${providers}
 import { FixBar } from "@/components/Progress";

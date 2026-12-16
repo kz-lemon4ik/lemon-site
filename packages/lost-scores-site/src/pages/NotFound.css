@@ -1,0 +1,112 @@
+.not-found {
+  --fog: 25 20 39;
+  --combo-width: min(55vw, 685px, 83svh);
+  --art-hero-filter: brightness(0.88) saturate(0.86) blur(0.7px);
+  --miss: #ff7182;
+  min-height: 100svh;
+  padding: 94px 0 64px 34%;
+  color: #f7f4ff;
+}
+
+[data-theme="light"] .not-found {
+  --fog: 248 244 255;
+  --art-hero-filter: saturate(0.91) blur(0.6px);
+  --miss: #c22047;
+  color: #302746;
+}
+
+.not-found .art {
+  inset: -10px;
+  background-position: 24% center;
+}
+
+.not-found::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgb(var(--c-bg) / 0.8), transparent 30%),
+    linear-gradient(90deg, rgb(var(--fog) / 0.05) 27%, rgb(var(--fog) / 0.73) 62%, rgb(var(--fog) / 0.69)),
+    linear-gradient(to bottom, rgb(var(--fog) / 0.94), rgb(var(--fog) / 0.58) 64px, transparent 25%, transparent 53%, rgb(var(--c-bg)));
+  content: "";
+}
+
+.combo {
+  width: var(--combo-width);
+}
+
+.combo > svg {
+  filter: drop-shadow(0 6px 12px rgb(22 11 38 / 0.18));
+}
+
+.combo-bottom {
+  transform: translate(8px, 11px);
+  animation: combo-break 720ms var(--ease-out);
+}
+
+.combo-slash {
+  animation: combo-slash 720ms ease-out;
+}
+
+.combo-stats {
+  gap: 0.45em;
+  padding: 0.45em 0 0.6em;
+  color: rgb(var(--c-hero-dim));
+  font-size: max(20px, calc(var(--combo-width) * 0.06));
+  line-height: 1;
+  animation: combo-miss 720ms var(--ease-out);
+}
+
+.combo-miss {
+  color: var(--miss);
+}
+
+@keyframes combo-break {
+  0%, 36% {
+    transform: translate(0, 0);
+  }
+  55% {
+    transform: translate(12px, 17px);
+  }
+}
+
+@keyframes combo-slash {
+  0%, 23% {
+    clip-path: inset(0 100% 0 0);
+  }
+  46%, 100% {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes combo-miss {
+  0%, 40% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  75%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 690px) and (max-aspect-ratio: 3/4) {
+  .not-found {
+    --combo-width: 95vw;
+    padding: calc(76px + 26svh) 0 58px;
+  }
+
+  .not-found .art {
+    background-position: 16% center;
+  }
+
+  .not-found::before {
+    background: linear-gradient(to bottom, rgb(var(--fog) / 0.94), rgb(var(--fog) / 0.64) 56px, transparent 20%, transparent 36%, rgb(var(--fog) / 0.8) 61%, rgb(var(--c-bg)));
+  }
+}
+
+@media (max-height: 540px) {
+  .not-found {
+    padding-block: 64px 24px;
+  }
+}
