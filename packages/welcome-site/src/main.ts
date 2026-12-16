@@ -141,7 +141,36 @@ function watchScroll(header: HTMLElement): void {
   update();
 }
 
+function setupContact(): void {
+  const address = document.querySelector<HTMLElement>(".contact .link span");
+  const copy = document.querySelector<HTMLButtonElement>(".copy-email");
+  const status = document.querySelector<HTMLElement>(".contact [role=status]");
+  if (!address || !copy || !status || !navigator.clipboard?.writeText) {
+    return;
+  }
+  const icon = copy.firstElementChild!;
+  let reset: number;
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address.innerText);
+      copy.textContent = "Copied";
+      status.textContent = "Email address copied";
+    } catch {
+      window.getSelection()?.selectAllChildren(address);
+      copy.textContent = "Retry";
+      status.textContent = "Copy failed. The email address is selected for manual copying.";
+    }
+    clearTimeout(reset);
+    reset = window.setTimeout(() => {
+      copy.replaceChildren(icon);
+      status.textContent = "";
+    }, 2000);
+  });
+}
+
 applyTheme(currentTheme());
+setupContact();
 arrive();
 addEventListener("click", rememberLeaving);
 nameButton?.addEventListener("click", () => void toggleTheme());

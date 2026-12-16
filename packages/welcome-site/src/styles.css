@@ -174,12 +174,12 @@ ul {
   content: "";
 }
 
-:root:not(.home) .art,
+:root:not(.home, .lost) .art,
 .home.from-inner .art {
   filter: brightness(var(--inner-light)) blur(28px);
 }
 
-:root:not(.home) .art::after,
+:root:not(.home, .lost) .art::after,
 .home.from-inner .art::after {
   background-color: rgb(var(--c-bg) / var(--inner-veil));
 }
@@ -199,7 +199,7 @@ ul {
     filter: brightness(var(--art-light)) blur(0);
   }
 
-  :root:not(.home) .art,
+  :root:not(.home, .lost) .art,
   .home.from-inner .art {
     filter: brightness(var(--inner-light)) blur(20px);
   }
@@ -212,30 +212,17 @@ ul {
 :root.lost {
   --art-wide: url("/art/rem-lost.webp");
   --art-tall: url("/art/rem-lost.webp");
-  --lost-light: 0.55;
   overflow: hidden;
 }
 
 :root.lost[data-theme="light"] {
   --art-wide: url("/art/ram-lost.webp");
   --art-tall: url("/art/ram-lost.webp");
-  --lost-light: 1;
-}
-
-:root.lost .art {
-  filter: brightness(var(--lost-light)) blur(1.5px);
-}
-
-:root.lost .art::after {
-  background:
-    linear-gradient(to top, rgb(var(--c-bg) / 0.85), transparent 45%),
-    linear-gradient(to bottom, rgb(var(--c-bg) / 0.6), transparent 22%);
 }
 
 @media (orientation: portrait) {
   :root.lost .art {
     background-position: 68% center;
-    filter: brightness(var(--lost-light)) blur(0);
   }
 }
 
@@ -573,6 +560,62 @@ h1 {
   margin-left: auto;
   color: rgb(var(--c-muted));
   font-style: normal;
+}
+
+.contact {
+  display: flex;
+  --brand: #ff8585;
+}
+
+[data-theme="light"] .contact {
+  --brand: #d54d54;
+}
+
+.contact .link {
+  flex: 1;
+  padding-right: 4px;
+  overflow-wrap: anywhere;
+}
+
+.copy-email {
+  width: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--c-muted));
+  font: 500 0.875rem "Fredoka", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.copy-email svg {
+  display: block;
+  width: 18px;
+  margin: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact:not(:hover, :focus-within) .copy-email:has(svg)::before {
+    display: block;
+    padding-right: 18px;
+    text-align: right;
+    font: 500 1rem/1.6 "Fredoka", system-ui, sans-serif;
+    content: "›";
+  }
+
+  .contact:not(:hover, :focus-within) .copy-email svg {
+    display: none;
+  }
+}
+
+.copy-email:hover,
+.copy-email:focus-visible {
+  background-color: rgb(var(--c-btn) / 0.6);
+  color: rgb(var(--c-lbl));
+}
+
+.contact :focus-visible {
+  outline-offset: -3px;
 }
 
 .note {
