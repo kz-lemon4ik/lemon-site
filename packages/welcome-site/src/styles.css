@@ -34,7 +34,7 @@
   --c-name-hover: 247 200 220;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --art-wide: url("/art/rem-dark.webp");
-  --art-tall: url("/art/road-dark.webp");
+  --art-tall: url("/art/rem-mobile.webp");
   --art-light: 0.3;
   --art-veil: 0;
   --inner-light: 0.24;
@@ -57,7 +57,7 @@
   --c-name: 88 80 110;
   --c-name-hover: 140 154 226;
   --art-wide: url("/art/rem-light.webp");
-  --art-tall: url("/art/road-light.webp");
+  --art-tall: url("/art/ram-mobile.webp");
   --art-light: 1;
   --art-veil: 0.3;
   --inner-light: 1;
@@ -196,7 +196,45 @@ ul {
   .art {
     inset: 0;
     background-image: var(--art-tall);
+    background-position: 53% 24%;
     filter: brightness(var(--art-light)) blur(0);
+  }
+
+  :root:not(.lost) {
+    --art-light: 1;
+    --art-veil: 0;
+  }
+
+  :root:not(.lost) .art::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(
+      rgb(9 8 29 / 0.86),
+      rgb(18 14 46 / 0.2) 17%,
+      rgb(14 12 36 / 0.12) 36%,
+      rgb(18 13 40 / 0.18) 50%,
+      rgb(15 12 35 / 0.65) 76%,
+      rgb(16 13 37 / 0.82)
+    );
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out);
+  }
+
+  :root[data-theme="light"]:not(.lost) .art::before {
+    background: linear-gradient(
+      rgb(255 248 251 / 0.91),
+      rgb(255 250 251 / 0.08) 18%,
+      rgb(247 244 255 / 0.04) 40%,
+      rgb(252 248 255 / 0.19) 57%,
+      rgb(254 248 255 / 0.72) 78%,
+      rgb(255 246 254 / 0.6)
+    );
+  }
+
+  :root.home:not(.from-inner) .art::before,
+  :root.from-home:not(.lost) .art::before {
+    opacity: 1;
   }
 
   :root:not(.home, .lost) .art,
@@ -391,8 +429,10 @@ h1 {
   user-select: none;
 }
 
-.name:hover {
-  color: rgb(var(--c-name-hover));
+@media (hover: hover) and (pointer: fine) {
+  .name:hover {
+    color: rgb(var(--c-name-hover));
+  }
 }
 
 .slogan {
@@ -409,6 +449,46 @@ h1 {
 @media (min-width: 640px) {
   .name {
     font-size: 6rem;
+  }
+}
+
+@media (orientation: portrait) {
+  :root.home {
+    --c-name: 242 236 255;
+    --c-muted: 226 217 243;
+  }
+
+  :root.home[data-theme="light"] {
+    --c-name: 85 73 104;
+    --c-muted: 74 64 94;
+  }
+
+  .card {
+    padding-top: 50dvh;
+  }
+
+  .name {
+    font-size: clamp(58px, 17vw, 86px);
+  }
+
+  .slogan {
+    color: #c6bedc;
+  }
+
+  :root[data-theme="light"] .slogan {
+    color: #635774;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .card {
+    padding-top: 45dvh;
+  }
+}
+
+@media (orientation: portrait) and (min-aspect-ratio: 3/5) {
+  .card {
+    padding-top: 44dvh;
   }
 }
 
@@ -783,6 +863,7 @@ a.btn:hover {
 
   .bar-inner,
   .art,
+  :root:not(.lost) .art::before,
   .art::after,
   .nav .nav-home,
   .line.is-moving,

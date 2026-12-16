@@ -20,8 +20,8 @@ const artFiles: Record<Theme, { wide: string; tall: string }> = root.classList.c
       light: { wide: "/art/ram-lost.webp", tall: "/art/ram-lost.webp" },
     }
   : {
-      dark: { wide: "/art/rem-dark.webp", tall: "/art/road-dark.webp" },
-      light: { wide: "/art/rem-light.webp", tall: "/art/road-light.webp" },
+      dark: { wide: "/art/rem-dark.webp", tall: "/art/rem-mobile.webp" },
+      light: { wide: "/art/rem-light.webp", tall: "/art/ram-mobile.webp" },
     };
 
 function currentTheme(): Theme {
@@ -69,6 +69,13 @@ function followMouse(layer: HTMLElement): void {
   let target = [0, 0];
   let shift = [0, 0];
   let frame = 0;
+  portrait.addEventListener("change", () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    target = [0, 0];
+    shift = [0, 0];
+    layer.style.transform = "";
+  });
   const step = () => {
     shift = shift.map((value, axis) => value + (target[axis] - value) * 0.14);
     layer.style.transform = `translate3d(${shift[0].toFixed(2)}px, ${shift[1].toFixed(2)}px, 0)`;

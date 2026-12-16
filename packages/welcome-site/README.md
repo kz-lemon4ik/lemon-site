@@ -17,7 +17,7 @@ yarn build:welcome   # production build into packages/welcome-site/dist
 - `src/partials/`: the shared head and header, inserted into every page at build time.
 - `src/styles.css`: colours, fonts and layout, with the dark and light themes.
 - `src/main.ts`: the theme switch (a click on the big name on the home page, or a second click on the current menu item elsewhere), the background that follows the mouse, the sliding menu underline and the header that turns solid on scroll.
-- `public/art/`: backgrounds for wide screens (`rem-*`) and tall ones (`road-*`).
+- `public/art/` holds landscape backgrounds, portrait backgrounds (`*-mobile.webp`) and the separate 404 pair (`*-lost.webp`).
 
 ## Credits
 
