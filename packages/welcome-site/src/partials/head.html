@@ -1,5 +1,5 @@
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1d1c22" />
     <meta name="color-scheme" content="dark light" />
     <script>
@@ -9,14 +9,6 @@
           if ((localStorage.getItem("theme") || "").replace(/"/g, "") === "light") theme = "light";
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
-        try {
-          var from = sessionStorage.getItem("from");
-          sessionStorage.removeItem("from");
-          if (from === "home" || from === "inner") document.documentElement.classList.add("from-" + from);
-          if (!from) document.documentElement.classList.add("art-in");
-        } catch (e) {
-          document.documentElement.classList.add("art-in");
-        }
         if (theme === "light") document.querySelector('meta[name="theme-color"]').content = "#f3f1f7";
       })();
     </script>
@@ -26,11 +18,4 @@
     <link rel="preload" href="/fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/fredoka-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
-    <script type="module" src="/src/main.ts"></script>
-    <meta property="og:site_name" content="KZ_Lemon4ik" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lemon4ik.kz/og.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Lemon" />
-    <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:card" content="summary_large_image">

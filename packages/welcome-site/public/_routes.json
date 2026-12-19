@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/index",
+    "/links",
+    "/projects",
+    "/media",
+    "/cv",
+    "/about",
+    "/blog",
+    "/links/",
+    "/projects/",
+    "/media/",
+    "/cv/",
+    "/about/",
+    "/blog/",
+    "/ru",
+    "/ru/*"
+  ],
+  "exclude": []
+}

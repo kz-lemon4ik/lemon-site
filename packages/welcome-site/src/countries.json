@@ -1,0 +1,50 @@
+{
+  "ru": {
+    "ru": "Россия",
+    "en": "Russia"
+  },
+  "kz": {
+    "ru": "Казахстан",
+    "en": "Kazakhstan"
+  },
+  "ua": {
+    "ru": "Украина",
+    "en": "Ukraine"
+  },
+  "de": {
+    "ru": "Германия",
+    "en": "Germany"
+  },
+  "by": {
+    "ru": "Беларусь",
+    "en": "Belarus"
+  },
+  "nl": {
+    "ru": "Нидерланды",
+    "en": "Netherlands"
+  },
+  "us": {
+    "ru": "США",
+    "en": "United States"
+  },
+  "pl": {
+    "ru": "Польша",
+    "en": "Poland"
+  },
+  "gb": {
+    "ru": "Великобритания",
+    "en": "United Kingdom"
+  },
+  "uz": {
+    "ru": "Узбекистан",
+    "en": "Uzbekistan"
+  },
+  "kg": {
+    "ru": "Кыргызстан",
+    "en": "Kyrgyzstan"
+  },
+  "se": {
+    "ru": "Швеция",
+    "en": "Sweden"
+  }
+}

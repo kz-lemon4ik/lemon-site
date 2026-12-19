@@ -1,14 +1,9 @@
 <!doctype html>
-<html lang="en" class="home">
-  <head>
-<!-- partial:head -->
-    <title>KZ_Lemon4ik</title>
-    <meta name="description" content="Lemon (KZ_Lemon4ik) from Kazakhstan: osu!Scans, a guide to local AI, and links to TikTok, YouTube, Telegram and the rest." />
-    <link rel="canonical" href="https://lemon4ik.kz/" />
-    <meta property="og:title" content="KZ_Lemon4ik" />
-    <meta property="og:description" content="Lemon (KZ_Lemon4ik) from Kazakhstan: osu!Scans, a guide to local AI, and links to TikTok, YouTube, Telegram and the rest." />
-    <meta property="og:url" content="https://lemon4ik.kz/" />
-    <script type="application/ld+json">
+<html lang="en" class="home" data-theme="dark">
+ <head>
+  <template data-partial="head"></template>
+  <title>KZ_Lemon4ik</title>
+  <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
@@ -29,12 +24,13 @@
       ]
     }
     </script>
-  </head>
-  <body>
-<!-- partial:header -->
-    <main class="card enter">
-      <h1><button class="name" type="button" aria-pressed="false" title="Switch to light theme">Lemon</button></h1>
-      <p class="slogan">We don't speak about DeepSeek here</p>
-    </main>
-  </body>
+  <script type="module" src="/src/main.ts"></script>
+ </head>
+ <body>
+  <template data-partial="header"></template>
+  <template data-partial="index"></template>
+  <template data-partial="links"></template>
+  <template data-partial="projects"></template>
+  <template data-partial="media"></template>
+ </body>
 </html>

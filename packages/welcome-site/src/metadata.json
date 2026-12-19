@@ -1,0 +1,42 @@
+{
+  "/": {
+    "en": [
+      "Lemon · KZ_Lemon4ik",
+      "Profiles, projects and media kit for KZ_Lemon4ik."
+    ],
+    "ru": [
+      "Lemon · KZ_Lemon4ik",
+      "Ссылки, проекты и медиакит KZ_Lemon4ik."
+    ]
+  },
+  "/links": {
+    "en": [
+      "Links · KZ_Lemon4ik",
+      "YouTube, TikTok, Telegram and other profiles. Get in touch with Lemon."
+    ],
+    "ru": [
+      "Ссылки · KZ_Lemon4ik",
+      "YouTube, TikTok, Telegram и другие профили. Контакты для связи с Лемоном."
+    ]
+  },
+  "/projects": {
+    "en": [
+      "Projects · KZ_Lemon4ik",
+      "Explore osu!Scans and the Local AI Guide."
+    ],
+    "ru": [
+      "Проекты · KZ_Lemon4ik",
+      "osu!Scans и гайд по запуску локальных моделей."
+    ]
+  },
+  "/media": {
+    "en": [
+      "Media kit · KZ_Lemon4ik",
+      "Audience and views on YouTube, TikTok and Telegram. Download the media kit or contact Lemon."
+    ],
+    "ru": [
+      "Медиакит · KZ_Lemon4ik",
+      "Аудитория и просмотры в YouTube, TikTok и Telegram. Медиакит в PDF и контакт для сотрудничества."
+    ]
+  }
+}
