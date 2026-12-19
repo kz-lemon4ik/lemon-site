@@ -1,5 +1,6 @@
 import { resetCharts, setupMedia } from "./media";
 import { address, labels, metadata, other, pages, slug, type Language, type Page } from "./pages";
+import { smoothly } from "./smooth";
 import { setupTheme } from "./theme";
 
 const root = document.documentElement;
@@ -156,15 +157,36 @@ for (const a of nav)
 language.addEventListener("click", (event) => {
   if (!standardClick(event)) return;
   event.preventDefault();
-  history.replaceState(null, "", language.href);
-  route();
+  smoothly(() => {
+    history.replaceState(null, "", language.href);
+    route();
+  });
 });
 skip.onclick = (event) => {
   event.preventDefault();
   if (active) document.getElementById("pane-" + slug(active))!.focus({ preventScroll: true });
   document.body.scrollTo(0, 0);
 };
-nameButton.onclick = () => void toggleTheme();
+function hitsLetter(event: PointerEvent): boolean {
+  const target = document.elementFromPoint(event.clientX, event.clientY);
+  return !!target?.matches(".wordmark path") && nameButton.contains(target);
+}
+
+let pressedOnLetter = false;
+nameButton.onpointerdown = (event) => {
+  pressedOnLetter = event.isPrimary && hitsLetter(event);
+};
+nameButton.onpointerup = (event) => {
+  pressedOnLetter &&= event.isPrimary && hitsLetter(event);
+};
+nameButton.onpointercancel = () => {
+  pressedOnLetter = false;
+};
+nameButton.onclick = (event) => {
+  const activate = event.detail === 0 || pressedOnLetter;
+  pressedOnLetter = false;
+  if (activate) void toggleTheme();
+};
 window.addEventListener("popstate", route);
 window.addEventListener("hashchange", route);
 document.body.addEventListener("scroll", solid, { passive: true });

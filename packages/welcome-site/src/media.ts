@@ -87,7 +87,7 @@ export function mediaReport(lang: Language, narrow: boolean) {
     const label = key === "tiktok" ? compact(d.total) : number(d.total, 0);
     return `<a href="${url}" target="_blank" rel="noopener" class="profileLink ${key}" title="${name} · KZ_Lemon4ik" aria-label="${name} · KZ_Lemon4ik · ${label} ${people}">
  <span class="photoWrap"><img class="photo" width="82" height="82" alt="" src="/profiles/${key}.jpg">${icon}</span>
- <span class="siteName">${name}</span><span class="count">${label} <span>${people}</span></span></a>`;
+ <span class="siteName" lang="en" translate="no">${name}</span><span class="count">${label} <span>${people}</span></span></a>`;
   }
   function chart(key: Platform) {
     const data = mediaStats[key].daily;

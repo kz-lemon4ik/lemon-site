@@ -348,6 +348,8 @@ h1 {
 }
 
 .name {
+  display: block;
+  appearance: none;
   padding: 0;
   border: 0;
   background: none;
@@ -357,9 +359,25 @@ h1 {
     "Nunito",
     system-ui,
     sans-serif;
-  cursor: pointer;
-  transition: color 200ms;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
   user-select: none;
+  pointer-events: none;
+  transition: color 200ms;
+}
+.name:focus-visible {
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+.wordmark {
+  display: block;
+  width: 3.027em;
+  height: 1.1em;
+  fill: currentColor;
+}
+.wordmark path {
+  pointer-events: visiblePainted;
+  cursor: pointer;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2169,6 +2187,11 @@ summary {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: ease;
+  }
   .ready .wall {
     transition: opacity 340ms cubic-bezier(0.22, 0.72, 0.26, 1);
   }

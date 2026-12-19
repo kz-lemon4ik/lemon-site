@@ -1,10 +1,11 @@
+import { prefersReducedMotion, smoothly } from "./smooth";
+
 type Theme = "dark" | "light";
 const STRENGTH = 4;
 const root = document.documentElement;
 const art = document.querySelector<HTMLElement>(".sharp");
 
 const portrait = matchMedia("(orientation: portrait)");
-const still = matchMedia("(prefers-reduced-motion: reduce)");
 const mouse = matchMedia("(hover: hover) and (pointer: fine)");
 
 const artFiles: Record<Theme, { wide: string; tall: string }> = root.classList.contains("lost")
@@ -50,12 +51,7 @@ async function toggleTheme(update: () => void): Promise<void> {
   const next: Theme = currentTheme() === "light" ? "dark" : "light";
   saveTheme(next);
   await loadArt(next);
-  if (still.matches || typeof document.startViewTransition !== "function") {
-    applyTheme(next);
-    update();
-    return;
-  }
-  document.startViewTransition(() => {
+  smoothly(() => {
     applyTheme(next);
     update();
   });
@@ -84,7 +80,7 @@ function followMouse(layer: HTMLElement): void {
       if (
         event.pointerType !== "mouse" ||
         !mouse.matches ||
-        still.matches ||
+        prefersReducedMotion.matches ||
         portrait.matches ||
         !root.classList.contains("home")
       ) {

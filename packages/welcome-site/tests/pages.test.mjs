@@ -106,3 +106,24 @@ test("CV remains available as a profile link in both languages", async () => {
     assert.equal((html.match(/class="link cv"/g) ?? []).length, 1);
   }
 });
+
+test("the wordmark retains its accessible label and five letter outlines", async () => {
+  for (const file of ["index.html", "ru/index.html"]) {
+    const html = await readFile(new URL("../dist/" + file, import.meta.url), "utf8");
+    const button = html.match(/<button class="name"[^>]*>([\s\S]*?)<\/button>/)?.[1];
+    assert.ok(button);
+    assert.match(button, /class="sr-only"[^>]*>Lemon<\/span>/);
+    assert.match(button, /<svg class="wordmark" aria-hidden="true"/);
+    assert.equal(button.match(/<path /g)?.length, 5);
+  }
+});
+
+test("profile names keep their own language in both locales", async () => {
+  for (const file of ["links.html", "ru/links.html"]) {
+    const html = await readFile(new URL("../dist/" + file, import.meta.url), "utf8");
+    const channels = html.match(/<ul class="destinations channels">([\s\S]*?)<\/ul>/)?.[1];
+    for (const name of ["YouTube", "TikTok", "Telegram"]) {
+      assert.ok(channels?.includes('<span lang="en" translate="no">' + name + "</span>"));
+    }
+  }
+});
