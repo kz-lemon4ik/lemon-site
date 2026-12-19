@@ -85,3 +85,24 @@ test("404 uses an independent panel", async () => {
   assert.match(html, /id="pane-lost" class="lost-note/);
   assert.doesNotMatch(html, /id="pane-index"/);
 });
+
+test("the localized home panel only includes an English slogan", async () => {
+  for (const [file, text] of [
+    ["index.html", "We don't speak about DeepSeek here"],
+    ["ru/index.html", ""],
+  ]) {
+    const html = await readFile(new URL("../dist/" + file, import.meta.url), "utf8");
+    const slogan = html.match(/<p class="slogan"[^>]*>([^<]*)<\/p>/);
+    assert.equal(slogan?.[1], text);
+  }
+});
+
+test("CV remains available as a profile link in both languages", async () => {
+  for (const lang of ["en", "ru"]) {
+    const file = (lang === "ru" ? "ru/" : "") + "links.html";
+    const html = await readFile(new URL("../dist/" + file, import.meta.url), "utf8");
+    const profiles = html.match(/<ul class="destinations profiles">([\s\S]*?)<\/ul>/);
+    assert.ok(profiles?.[1].includes('href="/cv?lang=' + lang + '"'));
+    assert.equal((html.match(/class="link cv"/g) ?? []).length, 1);
+  }
+});

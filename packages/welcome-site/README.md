@@ -8,7 +8,7 @@ From the repository root, install with `yarn install --frozen-lockfile`, run `ya
 
 ## Routes
 
-Home, links, projects and media share a navigation shell. A menu click updates the visible panel, document title and social metadata. The browser's Back and Forward actions restore the selected page. Click Lemon on the home page or the active menu item to switch themes.
+Home, links, projects and media share a navigation shell. A menu click updates the visible panel, document title and social metadata. The browser's Back and Forward actions restore the selected page. The home and language controls only appear inside sections. Click Lemon on the home page or the active menu item to switch themes.
 
 Each route accepts `?lang=en` and `?lang=ru`. The build emits localized HTML, canonical URLs, language alternates, Open Graph metadata and the sitemap. The Pages Worker chooses an asset before the browser runs JavaScript. An explicit language takes priority over the browser's preferred language. The default is English. The old paths `/about` and `/blog` redirect to `/links` and `/media`. Unknown paths use the custom 404.
 

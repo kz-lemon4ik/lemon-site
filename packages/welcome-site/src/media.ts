@@ -238,13 +238,11 @@ export function mediaReport(lang: Language, narrow: boolean) {
         .map((s, i) => lineItem([s, pctVal(tt, i), pctVal(yt, i)]))
         .join("") + [...extendedColumns(), ...geography()].map((a) => lineItem(a, true)).join("");
     const header =
-      '<div class="audRow audTitle"><div>' +
+      '<div class="audTitle">' +
+      keys.map(sourceLabel).join("") +
+      '<span class="audHeading">' +
       t("Аудитория", "Audience") +
-      "</div><div>" +
-      sourceLabel("tiktok") +
-      "</div><div>" +
-      sourceLabel("youtube") +
-      "</div></div>";
+      "</span></div>";
     return (
       cards +
       summary +
@@ -252,10 +250,9 @@ export function mediaReport(lang: Language, narrow: boolean) {
       keys.map(extraFor).join("") +
       '</div><div class="mobileAudience">' +
       header +
+      '<div class="audNumbers">' +
       rows +
-      '<div class="tgSummary">' +
-      sourceLabel("telegram") +
-      "<small>" +
+      '</div><div class="tgSummary"><small>' +
       shareLabel +
       "</small><b>" +
       number(sum(tg.shares)) +

@@ -86,7 +86,7 @@ html.home {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -295,6 +295,10 @@ html:not(.home) .sharp {
 .home .navMarker {
   opacity: 0;
 }
+:root.home .nav :is(.nav-home, .nav-language),
+:root:lang(ru) #pane-index .slogan {
+  display: none;
+}
 @media (max-width: 600px) {
   :root {
     --bar-h: 64px;
@@ -350,6 +354,7 @@ h1 {
   color: rgb(var(--c-name));
   font:
     600 3.75rem/1.1 "Fredoka",
+    "Nunito",
     system-ui,
     sans-serif;
   cursor: pointer;
@@ -671,9 +676,7 @@ h1 {
   font-display: swap;
   unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
 }
-html:lang(ru) body,
-html:lang(ru) button,
-html:lang(ru) a {
+button {
   font-family: Fredoka, Nunito, system-ui, sans-serif;
 }
 html:lang(ru) .nav a {
@@ -703,14 +706,13 @@ html {
   transform: translateY(-160%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .name,
   .download,
   .get-in-touch {
     transition:
       transform 120ms var(--ease-out),
       color 140ms ease;
   }
-  :is(.name, .download, .get-in-touch):active:not(:focus-visible) {
+  :is(.download, .get-in-touch):active:not(:focus-visible) {
     transform: scale(0.97);
   }
 }
@@ -1186,6 +1188,7 @@ summary {
 }
 @media screen and (max-width: 760px) {
   .media {
+    --network-gap: 10px;
     --pad: 17px;
     max-width: 610px;
     padding-block: calc(var(--bar-h) + 14px) 28px;
@@ -1207,10 +1210,13 @@ summary {
     margin-bottom: 20px;
   }
   .profileStrip,
-  .triple {
+  .triple,
+  .extraStrip,
+  .mobileAudience,
+  .audTitle {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    column-gap: var(--network-gap);
   }
   .profileLink {
     padding-block: 14px;
@@ -1281,52 +1287,81 @@ summary {
     stroke-width: 1.4;
   }
   .mobileAudience {
-    margin-top: 24px;
-    display: grid;
-    grid-template-columns: 1.12fr 1fr 1fr 1.05fr;
-    gap: 0;
-    align-items: center;
+    margin-top: 22px;
+    align-items: start;
     text-align: center;
+    --head-height: 44px;
+    --aud-row: 34px;
+  }
+  .audTitle {
+    grid-column: 1 / -1;
+    align-items: center;
+    min-height: var(--head-height);
+  }
+  .audTitle > .sourceIcon {
+    grid-row: 1;
+  }
+  .audTitle > .sourceIcon:nth-child(1) {
+    grid-column: 1;
+  }
+  .audTitle > .sourceIcon:nth-child(2) {
+    grid-column: 2;
+  }
+  .audTitle > .sourceIcon:nth-child(3) {
+    grid-column: 3;
+  }
+  .audHeading {
+    grid-row: 1;
+    grid-column: 1 / 3;
+    justify-self: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .audNumbers {
+    grid-column: 1 / 3;
   }
   .audRow {
-    display: contents;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--network-gap);
+    min-height: var(--aud-row);
+    align-items: center;
   }
   .audRow > div {
-    padding-block: 7px;
+    grid-row: 1;
+    justify-self: center;
+    white-space: nowrap;
     font-size: 15px;
     font-weight: 500;
-    grid-column: auto;
   }
   .audRow > div:first-child {
+    grid-column: 1 / 3;
     color: var(--muted);
-    text-align: left;
     font-weight: 400;
   }
   .audRow > div:nth-child(2) {
-    grid-column: 2;
+    grid-column: 1;
   }
   .audRow > div:nth-child(3) {
-    grid-column: 3;
-  }
-  .audTitle > div {
-    font-weight: 400;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .audRow .country {
-    justify-content: start;
+    grid-column: 2;
   }
   .mobileAudience .tgSummary {
-    grid-column: 4;
-    grid-row: 1/7;
+    position: relative;
+    grid-column: 3;
+    min-height: calc(5 * var(--aud-row));
     display: flex;
     flex-direction: column;
     justify-content: center;
-    align-self: stretch;
-    border-left: 1px solid var(--edge);
-    padding-left: 8px;
+    align-items: center;
     color: var(--muted);
     gap: 4px;
+  }
+  .mobileAudience .tgSummary::before {
+    content: "";
+    position: absolute;
+    inset: 6px auto 6px calc(var(--network-gap) / -2);
+    width: 1px;
+    background: var(--edge);
   }
   .tgSummary b {
     margin: 0;
@@ -1354,17 +1389,14 @@ summary {
     font-size: 14px;
     gap: 5px;
   }
-  .profileStrip,
-  .triple {
-    gap: 7px;
-  }
   .media {
+    --network-gap: 7px;
     --pad: 13px;
   }
   .audRow > div {
     font-size: 13px;
   }
-  .audTitle > div {
+  .audHeading {
     font-size: 12px;
   }
   .mobileAudience .tgSummary small {
@@ -1376,9 +1408,6 @@ summary {
   }
   .country {
     gap: 5px;
-  }
-  .mobileAudience {
-    grid-template-columns: 1.15fr 1fr 1fr 1fr;
   }
 }
 @media screen and (max-width: 390px) {
@@ -1407,19 +1436,13 @@ summary {
   .lead .triple {
     font-size: 18px;
   }
-  .audTitle > div {
+  .audHeading {
     font-size: 11px;
-  }
-  .mobileAudience .tgSummary {
-    padding-left: 4px;
   }
 }
 @media screen and (max-width: 359px) {
-  .profileStrip,
-  .triple {
-    gap: 5px;
-  }
   .media {
+    --network-gap: 5px;
     --pad: 9px;
   }
   .profileLink {
@@ -1431,7 +1454,7 @@ summary {
   .audRow > div {
     font-size: 12px;
   }
-  .audTitle > div,
+  .audHeading,
   .mobileAudience .tgSummary small {
     font-size: 11px;
   }
@@ -1444,9 +1467,6 @@ summary {
   }
   .country {
     gap: 4px;
-  }
-  .mobileAudience {
-    grid-template-columns: 1.22fr 1fr 1fr 1fr;
   }
   .triple {
     font-size: 16px;
@@ -1583,16 +1603,19 @@ summary {
     display: none;
   }
   .media:has(details[open]) .audRow.extraRow {
-    display: contents;
-  }
-  .media:has(details[open]) .audRow.extraRow > div:first-child {
-    padding-left: 0;
-  }
-  .audRow.extraRow > div {
+    display: grid;
     border-top: 1px solid var(--edge);
+    min-height: 40px;
   }
-  .audRow.extraRow > div:first-child {
-    grid-column: 1;
+  .media:has(details[open]) .audTitle {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 2;
+    background: rgb(var(--c-header));
+  }
+  .media:has(details[open]) .mobileAudience .tgSummary {
+    position: sticky;
+    top: calc(var(--bar-h) + var(--head-height));
   }
   .media .profileStrip .count {
     font-variant-numeric: tabular-nums;
@@ -1603,11 +1626,7 @@ summary {
   .reading span {
     font-size: 12px;
   }
-  .extraStrip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-  }
+
   .media:has(details[open]) .extraFact {
     margin-top: 16px;
     flex-direction: column;
@@ -1625,12 +1644,6 @@ summary {
     display: flex;
     margin-inline: auto;
     justify-content: center;
-  }
-  .audTitle .sourceIcon {
-    margin-bottom: 4px;
-  }
-  .tgSummary .sourceIcon {
-    margin-bottom: 9px;
   }
 }
 @media print {
@@ -1804,7 +1817,6 @@ summary {
   align-items: center;
   justify-content: center;
   margin: 3px 0 0;
-  gap: 14px;
 }
 #pane-links .mail a {
   display: inline-flex;
@@ -1817,25 +1829,6 @@ summary {
   color: rgb(var(--c-lbl));
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-#pane-links .mail .cv {
-  position: relative;
-  font-weight: 500;
-  gap: 4px;
-  padding-inline: 14px 2px;
-  color: rgb(var(--c-name));
-}
-#pane-links .cv::before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 1px;
-  background: rgb(var(--c-lbl) / 0.24);
-  left: 0;
-}
-.cv svg {
-  width: 14px;
-  height: 14px;
 }
 #pane-links .destinations {
   list-style: none;
@@ -1883,9 +1876,24 @@ summary {
   outline-offset: 3px;
 }
 #pane-links .profiles {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-top: 20px;
   gap: 10px 11px;
+}
+#pane-links .profiles > li {
+  grid-column: span 3;
+}
+#pane-links .profiles > li:nth-last-child(-n + 3) {
+  grid-column: span 2;
+}
+#pane-links .profiles > li:nth-last-child(-n + 3) .link {
+  gap: clamp(5px, 1.8vw, 9px);
+  padding-inline: 3px;
+  white-space: nowrap;
+}
+#pane-links .profiles .cv svg {
+  fill: none;
+  color: rgb(var(--c-name));
 }
 #pane-links .profiles .link {
   min-height: clamp(48px, 6vh, 54px);
@@ -2179,13 +2187,11 @@ summary {
   .enter:not([hidden]) {
     animation: appear 220ms ease-out both;
   }
-  #pane-index:not([hidden]) h1,
   #pane-links:not([hidden]) .profile,
   #pane-projects:not([hidden]) .caption,
   #pane-media:not([hidden]) .creator {
     animation: lift 360ms var(--ease-out) both;
   }
-  #pane-index:not([hidden]) .slogan,
   #pane-links:not([hidden]) .channels,
   #pane-projects:not([hidden]) .work,
   #pane-media:not([hidden]) #comparison {
@@ -2290,14 +2296,6 @@ summary {
 .geo tbody tr:last-child td {
   padding-bottom: 16px;
 }
-@media (max-width: 760px) {
-  .mobileAudience .extraRow .country {
-    justify-content: flex-start;
-  }
-  .audRow.extraRow:has(.country) > div {
-    padding-block: 10px;
-  }
-}
 @media print {
   @page {
     size: A4 landscape;
@@ -2328,60 +2326,6 @@ summary {
   }
   .geo tbody tr:last-child td {
     padding-bottom: 0;
-  }
-}
-@media screen and (max-width: 760px) {
-  .media:has(details[open]) .mobileAudience {
-    grid-template-columns: 1.25fr 1fr 1fr;
-    align-items: stretch;
-    margin-top: 17px;
-  }
-  .media:has(details[open]) .mobileAudience .tgSummary {
-    grid-column: 1/-1;
-    grid-row: 1;
-    align-self: stretch;
-    display: grid;
-    grid-template-columns: 1.25fr 1fr 1fr;
-    gap: 3px 0;
-    border: 0;
-    padding: 13px 0;
-    margin: 0;
-    border-block: 1px solid var(--edge);
-  }
-  .media:has(details[open]) .tgSummary .sourceIcon {
-    grid-row: 1/3;
-    grid-column: 1;
-    margin: 0;
-    justify-content: start;
-  }
-  .media:has(details[open]) .tgSummary .platformLogo {
-    margin: 0;
-  }
-  .media:has(details[open]) .tgSummary small {
-    grid-row: 1;
-    margin: 0;
-  }
-  .media:has(details[open]) .tgSummary b {
-    grid-row: 2;
-  }
-  .media:has(details[open]) .audTitle > div {
-    position: sticky;
-    top: var(--bar-h);
-    align-content: center;
-    z-index: 2;
-    padding-block: 11px;
-    background: rgb(var(--c-header));
-    color: var(--ink);
-  }
-  .media:has(details[open]) .audTitle .sourceIcon {
-    margin: 0 auto;
-  }
-  .media:has(details[open]) .audTitle {
-    display: contents;
-  }
-  .media:has(details[open]) .audRow > div {
-    min-height: 36px;
-    align-content: center;
   }
 }
 @media screen and (max-width: 390px) {
