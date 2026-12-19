@@ -167,26 +167,7 @@ skip.onclick = (event) => {
   if (active) document.getElementById("pane-" + slug(active))!.focus({ preventScroll: true });
   document.body.scrollTo(0, 0);
 };
-function hitsLetter(event: PointerEvent): boolean {
-  const target = document.elementFromPoint(event.clientX, event.clientY);
-  return !!target?.matches(".wordmark path") && nameButton.contains(target);
-}
-
-let pressedOnLetter = false;
-nameButton.onpointerdown = (event) => {
-  pressedOnLetter = event.isPrimary && hitsLetter(event);
-};
-nameButton.onpointerup = (event) => {
-  pressedOnLetter &&= event.isPrimary && hitsLetter(event);
-};
-nameButton.onpointercancel = () => {
-  pressedOnLetter = false;
-};
-nameButton.onclick = (event) => {
-  const activate = event.detail === 0 || pressedOnLetter;
-  pressedOnLetter = false;
-  if (activate) void toggleTheme();
-};
+nameButton.onclick = () => void toggleTheme();
 window.addEventListener("popstate", route);
 window.addEventListener("hashchange", route);
 document.body.addEventListener("scroll", solid, { passive: true });

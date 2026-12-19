@@ -23,6 +23,6 @@ Each route accepts `?lang=en` and `?lang=ru`. The build emits localized HTML, ca
 
 ## Interaction checks
 
-The Lemon button uses the five outlines from the bundled Fredoka SemiBold font. The paths form the pointer target. Keep the text label for keyboards and assistive technology. Touch devices can adjust clicks to the nearest target, so the button checks the original press and release positions as well.
+The entire Lemon button switches themes, including the spaces between letters. Keep tap highlighting transparent and keyboard focus visible.
 
-After building, run `node --test tests/*.test.mjs` from this package. In a touch viewport, check that tapping a letter changes the theme while tapping the gaps or the centre of the o does nothing. On Links, switch languages and check the profile names stay fixed. Transitions respect the reduced motion preference.
+After building, run `node --test tests/*.test.mjs` from this package. In a touch viewport, check that tapping the centre of the o changes the theme and tapping outside the button does nothing. On Links, switch languages and check the profile names stay fixed. Transitions respect the reduced motion preference.

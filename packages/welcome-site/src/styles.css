@@ -362,22 +362,12 @@ h1 {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
-  pointer-events: none;
+  cursor: pointer;
   transition: color 200ms;
 }
 .name:focus-visible {
   outline-offset: 6px;
   border-radius: 6px;
-}
-.wordmark {
-  display: block;
-  width: 3.027em;
-  height: 1.1em;
-  fill: currentColor;
-}
-.wordmark path {
-  pointer-events: visiblePainted;
-  cursor: pointer;
 }
 
 @media (hover: hover) and (pointer: fine) {

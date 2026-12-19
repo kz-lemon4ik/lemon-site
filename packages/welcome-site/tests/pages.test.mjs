@@ -107,14 +107,10 @@ test("CV remains available as a profile link in both languages", async () => {
   }
 });
 
-test("the wordmark retains its accessible label and five letter outlines", async () => {
+test("Lemon is a single text button in both locales", async () => {
   for (const file of ["index.html", "ru/index.html"]) {
     const html = await readFile(new URL("../dist/" + file, import.meta.url), "utf8");
-    const button = html.match(/<button class="name"[^>]*>([\s\S]*?)<\/button>/)?.[1];
-    assert.ok(button);
-    assert.match(button, /class="sr-only"[^>]*>Lemon<\/span>/);
-    assert.match(button, /<svg class="wordmark" aria-hidden="true"/);
-    assert.equal(button.match(/<path /g)?.length, 5);
+    assert.match(html, /<button class="name"[^>]*>Lemon<\/button>/);
   }
 });
 
