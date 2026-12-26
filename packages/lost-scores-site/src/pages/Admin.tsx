@@ -15,6 +15,7 @@ import {
   type AdminLogEntry,
   type AdminNote,
   type AdminOverview,
+  type AdminRestore,
   type AdminRow,
   type AdminSiteScans,
 } from "@/lib/api";
@@ -27,7 +28,7 @@ type Text = Words<"admin">;
 type View = "all" | "waiting" | "flagged" | "hidden";
 type Detail = Awaited<ReturnType<typeof admin.scan>>;
 type Action = "hidden" | "rejected" | "verified" | "unverified" | "recheck" | "replays";
-type Tab = "accounts" | "scans" | "site" | "log";
+type Tab = "accounts" | "scans" | "site" | "restore" | "log";
 
 const VIEWS: View[] = ["all", "waiting", "flagged", "hidden"];
 const COLUMNS =
@@ -849,6 +850,96 @@ function SiteScans({ t }: { t: Text }) {
   );
 }
 
+function RestoreQueue({ t }: { t: Text }) {
+  const [data, setData] = useState<AdminRestore | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let loading = false;
+    const refresh = async () => {
+      if (document.hidden || loading) return;
+      loading = true;
+      const request = new AbortController();
+      const timeout = window.setTimeout(() => request.abort(), 12000);
+      const cancel = () => request.abort();
+      controller.signal.addEventListener("abort", cancel, { once: true });
+      try {
+        const sample = await admin.restore(request.signal);
+        if (!controller.signal.aborted) {
+          setData(sample);
+          setFailed(false);
+        }
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      } finally {
+        window.clearTimeout(timeout);
+        controller.signal.removeEventListener("abort", cancel);
+        loading = false;
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [version]);
+
+  if (failed) {
+    return (
+      <Message
+        title={t("loadFailed")}
+        action={<button type="button" className="btn-small" onClick={() => setVersion((v) => v + 1)}>{t("tryAgain")}</button>}
+      />
+    );
+  }
+  if (!data) return <Rows count={3} />;
+
+  const counters = [
+    [t("restore.active"), data.active, t("restore.waiting", { n: data.waiting })],
+    [t("restore.minute"), data.minute.ok, t("restore.retries", { n: data.minute.waits })],
+    [t("restore.api"), data.calls + " / " + data.rate, t("restore.share", { n: data.per_minute })],
+    [t("restore.completed"), data.today.finished, t("restore.lists", { n: data.today.lists })],
+  ];
+  return (
+    <section className="pt-4 text-sm tabular-nums" aria-label={t("tabs.restore")}>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {counters.map(([label, value, detail]) => (
+          <div className="rounded-lg bg-row px-4 py-3" key={label}>
+            <p className="font-medium text-lbl">{label}</p>
+            <p className="py-1 text-xl font-semibold text-ink">{value}</p>
+            <p className="text-meta">{detail}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap justify-between gap-2 py-4 text-meta">
+        <p>{t("restore.mapsQueued", { n: data.maps_queued })}</p>
+        <p>{t("restore.after", { n: data.today.submitted })}</p>
+        <p>{t("restore.refresh")}</p>
+      </div>
+      {data.upstream_wait_s > 0 && (
+        <p className="pb-3 text-down">{t("restore.upstream", { n: data.upstream_wait_s })}</p>
+      )}
+      {data.searches.length === 0 ? <Message title={t("restore.empty")} /> : (
+        <ol className="space-y-1.5">
+          {data.searches.map((row) => (
+            <li key={row.number} className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-row px-4 py-3 sm:grid-cols-4">
+              <span className="font-medium text-ink">#{row.number} · {t(row.phase === "maps" ? "restore.maps" : "restore.scores")}</span>
+              <span className="text-lbl">{row.phase === "maps" ? t("restore.entries", { n: row.maps }) : t("restore.checked", { n: row.scores })}</span>
+              <span className={row.waiting ? "text-meta" : "text-up"}>{t(row.waiting ? "restore.inQueue" : "restore.running")}</span>
+              <span className="text-meta sm:text-right">{row.last_ok_s === null ? t("restore.first") : t("restore.last", { n: row.last_ok_s })}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="max-w-prose pt-4 text-meta">{t("restore.note")}</p>
+    </section>
+  );
+}
+
 function Overview({ t }: { t: Text }) {
   const f = useFormat();
   const [data, setData] = useState<AdminOverview | null>(null);
@@ -973,7 +1064,7 @@ export default function Admin() {
   const t = useSection("admin");
   useTitle(t("title"));
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<Tab>("accounts");
+  const [tab, setTab] = useState<Tab>(() => window.location.hash === "#restore" ? "restore" : "accounts");
   useEffect(() => {
     const controller = new AbortController();
     admin.me(controller.signal).then(
@@ -1004,15 +1095,22 @@ export default function Admin() {
           tabs={[
             { id: "accounts", label: t("tabs.accounts") },
             { id: "scans", label: t("tabs.scans") },
+            { id: "restore", label: t("tabs.restore") },
             { id: "site", label: t("tabs.site") },
             { id: "log", label: t("tabs.log") },
           ]}
           active={tab}
-          onChange={setTab}
+          onChange={(next: Tab) => {
+            setTab(next);
+            const url = new URL(window.location.href);
+            url.hash = next === "restore" ? "restore" : "";
+            window.history.replaceState(window.history.state, "", url);
+          }}
         />
         {tab === "accounts" && <Accounts t={t} />}
         {tab === "scans" && <Scans t={t} />}
         {tab === "site" && <SiteScans t={t} />}
+        {tab === "restore" && <RestoreQueue t={t} />}
         {tab === "log" && <Log t={t} />}
       </Sheet>
     </PageShell>

@@ -408,6 +408,26 @@ export interface AdminOverview {
   storage: { bytes: number; class_a: number; usd: number; budget: number; pictures: number; replays: number };
 }
 
+export interface AdminRestore {
+  active: number;
+  waiting: number;
+  per_minute: number;
+  maps_queued: number;
+  calls: number;
+  rate: number;
+  upstream_wait_s: number;
+  minute: { ok: number; waits: number };
+  today: { date: string; lists: number; finished: number; submitted: number };
+  searches: {
+    number: number;
+    phase: "maps" | "scores";
+    maps: number;
+    scores: number;
+    waiting: boolean;
+    last_ok_s: number | null;
+  }[];
+}
+
 export interface AdminSiteScan {
   id: string;
   osu_id: number;
@@ -469,6 +489,7 @@ export const admin = {
   accounts: (offset: number, signal?: AbortSignal) => get<AdminAccounts>(`/api/admin/accounts?offset=${offset}`, signal),
   log: (signal?: AbortSignal) => get<AdminLogEntry[]>("/api/admin/log", signal),
   overview: (signal?: AbortSignal) => get<AdminOverview>("/api/admin/overview", signal),
+  restore: (signal?: AbortSignal) => get<AdminRestore>("/api/admin/restore", signal),
   siteScans: (offset: number, signal?: AbortSignal) => get<AdminSiteScans>(`/api/admin/site-scans?offset=${offset}`, signal),
   account: (osuId: number, signal?: AbortSignal) => get<AdminAccountDetail>(`/api/admin/accounts/${osuId}`, signal),
   notify: () => post<{ sent: boolean }>("/api/admin/notify"),
