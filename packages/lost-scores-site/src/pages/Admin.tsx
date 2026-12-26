@@ -111,7 +111,16 @@ function VerdictChip({ verdict }: { verdict: string | null }) {
   return <span className={`chip ${look}`}>{verdict}</span>;
 }
 
-function Notes({ notes, t }: { notes: AdminNote[]; t: Text }) {
+function checkHint(code: string, t: Text) {
+  if (code === "no_overwrite" || code === "kept_differs") return t("hintOverwrite");
+  if (code === "still_online") return t("hintOnline");
+  if (code === "online_bonus") return t("hintBonus");
+  if (code.startsWith("profile_") || code.startsWith("online_")) return t("hintProfile");
+  if (code.startsWith("top_") || code === "counted_low") return t("hintTop");
+  return t("hintMap");
+}
+
+function Notes({ notes, t, player }: { notes: AdminNote[]; t: Text; player: number }) {
   if (notes.length === 0) {
     return <p className="text-sm text-meta">{t("noNotes")}</p>;
   }
@@ -126,6 +135,12 @@ function Notes({ notes, t }: { notes: AdminNote[]; t: Text }) {
           </span>
           <span className="min-w-0 text-ink">
             <span className="font-mono text-xs text-meta">{note.code}</span> {note.detail}
+            <span className="mt-1 block text-xs text-muted">
+              {checkHint(note.code, t)}{" "}
+              <a className="link" href={note.beatmap_id ? `https://osu.ppy.sh/beatmaps/${note.beatmap_id}` : `https://osu.ppy.sh/users/${player}/osu`} target="_blank" rel="noreferrer">
+                {note.beatmap_id ? t("openMap") : t("openProfile")}
+              </a>
+            </span>
           </span>
         </li>
       ))}
@@ -185,7 +200,7 @@ function ScanDetail({ id, t, changed }: { id: string; t: Text; changed: () => vo
           <ExternalLink aria-hidden size={13} />
         </Link>
       </div>
-      <Notes notes={detail.notes} t={t} />
+      <Notes notes={detail.notes} t={t} player={detail.osu_id} />
       <div className="flex flex-wrap items-center gap-2">
         {actions
           .filter((action) => action !== detail.status)
@@ -941,7 +956,7 @@ function Log({ t }: { t: Text }) {
             className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-row px-4 py-2.5 text-sm"
           >
             <span className="text-meta">{f.ago(entry.at * 1000)}</span>
-            <span className="font-medium text-lbl">{entry.action}</span>
+            <span className="font-medium text-lbl">{entry.action === "scan_report" ? t("scanReport") : entry.action}</span>
             {entry.detail && <span className="text-ink">{entry.detail}</span>}
             {entry.submission_id && (
               <span className="font-mono text-xs text-meta">{entry.submission_id}</span>

@@ -72,6 +72,7 @@ export interface ScanPage {
   potential_top?: PotentialRow[];
   online_top?: PotentialRow[];
   history?: History | null;
+  restored_history?: History | null;
   coverage?: Coverage | null;
   extras?: ExtraRow[];
   extras_count?: number;
@@ -439,7 +440,7 @@ export interface AdminAccountDetail {
 
 export interface AdminLogEntry {
   at: number;
-  osu_id: number;
+  osu_id: number | null;
   username: string | null;
   action: string;
   submission_id: string | null;
@@ -477,6 +478,12 @@ export const admin = {
 export const LOGIN_URL = "/api/auth/web-login";
 
 export const api = {
+  scanReport: (stage: string, error: string) => {
+    const ua = navigator.userAgent;
+    const system = /Windows/.test(ua) ? "windows" : /Macintosh/.test(ua) ? "macos" : /Linux/.test(ua) ? "linux" : "other";
+    const stages = ["maps", "scan", "pictures"].includes(stage) ? ["upload", "server", stage] : ["upload", "server"];
+    return post<{ sent: boolean }>("/api/v1/scan-reports", { version: "7.27.2", system, stages, error });
+  },
   rankings: (view: TopOrder, offset: number, limit: number, signal?: AbortSignal) =>
     shared<Hall>(`/api/submissions/list?${listQuery(view)}&offset=${offset}&limit=${limit}`, signal),
   players: (view: TopOrder, ids: number[], signal?: AbortSignal) => shared<Hall>(`/api/submissions/list?${listQuery(view)}&ids=${ids.join(",")}&limit=${ids.length}`, signal),

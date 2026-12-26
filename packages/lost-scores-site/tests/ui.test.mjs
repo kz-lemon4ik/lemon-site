@@ -149,9 +149,9 @@ export const html = pageAt("/faq", <Faq />) + pageAt("/faq#hall", <Faq />) + pag
     assert.match(text, /Loved and Unranked: how much/);
     assert.match(text, /more than twice the best play on osu!/);
   }
-  for (const top of ["Reworks", "Lost"]) {
-    assert.match(text, new RegExp(`${top}: `), top);
-  }
+  assert.match(text, /Reworks ranks the total pp/);
+  assert.match(text, /Only a new published scan updates your place/);
+  assert.match(text, /Lost: /);
 });
 
 test("the privacy policy starts with a short version and a list of contents", async () => {
@@ -244,7 +244,7 @@ const holes = { ...page_, coverage: { ...page_.coverage, late: false } };
 export const html = page(<Milestones history={shownHistory(page_)!} />) + "|||" + page(<Milestones history={shownHistory(holes)!} />);`);
   const [late, holes] = html.split("|||").map(textOf);
   assert.match(late, /Replays here start in Jul 2021/);
-  assert.match(late, / earliest here /);
+  assert.match(late, / earliest known /);
   assert.doesNotMatch(late, / first /);
   assert.match(late, /≈8,479/);
   assert.match(late, /2015/);
@@ -878,4 +878,15 @@ export const html = top("practice") + "|||" + top("unranked");`);
   assert.doesNotMatch(practice, /lucide-circle-help|lucide-help-circle/);
   assert.doesNotMatch(unranked, /lucide-dumbbell|lucide-circle-help|lucide-help-circle/);
   assert.match(unranked, /aria-label="Graveyard"[^>]*>\s*<svg[^>]*lucide-circle-dashed/);
+});
+
+test("a reconstruction on its own labels milestones without claiming replay coverage", async () => {
+  const html = await render(`${providers}
+import Milestones from "@/components/Milestones";
+import { restoredHistory, shownHistory } from "@/lib/milestones";
+const saved = { restored_history: ${JSON.stringify(history)} };
+if (shownHistory(saved) || restoredHistory({restored_history: {...saved.restored_history, points: []}})) throw Error("Unexpected history");
+export const html = page(<Milestones history={restoredHistory(saved)} />);`);
+  assert.match(textOf(html), /Restored history may be incomplete and does not count towards rankings/);
+  assert.doesNotMatch(textOf(html), /Replays of some months are missing/);
 });

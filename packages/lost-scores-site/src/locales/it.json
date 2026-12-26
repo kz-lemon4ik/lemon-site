@@ -188,8 +188,8 @@
         "about": "I play che osu! ha buttato per uno con un punteggio più alto: quanto valeva ognuno, cosa è rimasto al suo posto e la tua top come se contassero."
       },
       "maps": {
-        "name": "Restore maps",
-        "about": "Le mappe che hai giocato e che non hai più, trovate dai replay e scaricate di nuovo. Arriva nelle prossime versioni."
+        "name": "Restore",
+        "about": "Ritrova le mappe mancanti e i punteggi ancora disponibili su osu!, anche dopo una reinstallazione."
       }
     }
   },
@@ -287,8 +287,10 @@
       "unranked": "pp unranked",
       "lost": "pp persi"
     },
+    "missingReplays": "Ti mancano dei replay?",
+    "restoreLink": "Prova Restore",
     "about": {
-      "reworks": "Cosa hanno fatto tutti i rework insieme ai pp di un giocatore. Chi non ha tutti i replay qui non c'è.",
+      "reworks": "I pp guadagnati o persi con i rework. Il simbolo ≈ indica un inizio mancante o una formula stimata.",
       "loved": "Quanti pp guadagnerebbe un profilo se le mappe Loved ne dessero. Le proprie mappe non contano.",
       "unranked": "Quanti pp guadagnerebbe un profilo se le mappe unranked ne dessero. Le proprie mappe non contano.",
       "lost": "Quanti pp guadagnerebbe un profilo se i suoi play persi contassero."
@@ -370,7 +372,12 @@
       "chart": "pp totali nel tempo",
       "lanes": "Traguardi ogni 100 pp",
       "againMark": "{{milestone}} di nuovo",
-      "earliest": "il più vecchio qui",
+      "sourceScan": "Scansione",
+      "sourceRestore": "Ricostruzione",
+      "restoredNote": "La cronologia ricostruita può essere incompleta e non conta per le classifiche.",
+      "restoreHint": "Per i rework includi i vecchi replay in una nuova scansione. Restore mostra una ricostruzione separata.",
+      "restoreLink": "Prova Restore",
+      "earliest": "primo noto",
       "startsLate": "I replay qui partono da {{month}}",
       "someMissing": "Mancano i replay di alcuni mesi",
       "ring": {
@@ -535,7 +542,7 @@
         "id": "what",
         "question": "Cos'è osu!Scans?",
         "answer": [
-          "Un programma gratuito per i giocatori di osu!, su stable e su lazer. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo, quanto valgono i tuoi play Loved e unranked e quali play osu! ha buttato anche se valevano più pp. Restore maps arriva nella prossima versione.",
+          "Un programma gratuito per i giocatori di osu!, su stable e su lazer. Legge i replay sul tuo computer e mostra quello che il profilo osu! non può mostrare: cosa ha fatto ogni rework ai tuoi pp, quando hai raggiunto ogni traguardo, quanto valgono i tuoi play Loved e unranked e quali play osu! ha buttato anche se valevano più pp. Trova anche le mappe che hai giocato e non hai più, e le scarica di nuovo.",
           "Questo sito conserva le scansioni che pubblichi: una pagina per ogni giocatore, le immagini e la Hall of Copium."
         ]
       },
@@ -593,6 +600,15 @@
         ]
       },
       {
+        "id": "restore",
+        "question": "Come funziona Restore?",
+        "answer": [
+          "Apri Restore per vedere i punteggi salvati e i set mancanti. Accedi e premi Start restore una volta. Il programma controlla Most Played e cerca i punteggi ancora disponibili su osu!. Se vuoi solo le mappe, seleziona Maps only. La ricerca può richiedere ore o giorni. Pause salva i progressi e Resume riprende la ricerca. I replay persi e i punteggi sovrascritti non si possono recuperare.",
+          "Al termine della ricerca l’app avvia e pubblica una scansione normale. I traguardi ricostruiti appaiono separatamente e non contano per le classifiche. L’archivio resta sul dispositivo. Il server conserva le risposte nella cache per cinque minuti.",
+          "Conferma le mappe da scaricare dai mirror in Songs per stable o da aprire in lazer. Premi F5 in stable o attendi che lazer finisca di importare le mappe. In Restore premi Recheck folder per aggiornare l’elenco. Scegli Add scores to osu!stable o Add scores to osu!lazer per importare i punteggi classici compatibili per le mappe installate. I movimenti non sono recuperabili. In lazer i punti vengono ricalcolati e Watch replay mostra solo errori."
+        ]
+      },
+      {
         "id": "servers",
         "question": "I play di altri server contano?",
         "answer": [
@@ -610,7 +626,7 @@
         "id": "safe",
         "question": "È sicuro per il mio account?",
         "answer": [
-          "Il programma non tocca il gioco. Legge i replay e le beatmap nella tua cartella di osu! e chiede all'API ufficiale di osu! informazioni sulle mappe e sul tuo profilo. Non modifica e non cancella mai quei file e non invia mai punteggi a osu!."
+          "La scansione legge i file locali. Download e importazione richiedono conferma. Chiudi stable prima di importare. Una copia del file scores.db esistente sarà salvata accanto all’originale. Per lazer scegli l’app con cui aprire i file. Nessun punteggio viene inviato a osu!."
         ]
       },
       {
@@ -650,7 +666,7 @@
         "question": "Come si calcola la Hall of Copium?",
         "answer": [
           "La Hall ha più classifiche e in ognuna un giocatore compare una volta, con la scansione pubblicata più recente.",
-          "Rework: quanti pp tutti i rework insieme hanno tolto a un giocatore o, con l'ordine invertito, gli hanno dato. Ci sono solo i giocatori che hanno tutti i replay, e ≈ segna una somma con formule stimate.",
+          "La classifica dei rework mostra i pp guadagnati o persi dopo le modifiche alle formule. Include le cronologie complete e le stime quando manca la parte iniziale. Le altre cronologie incomplete rimangono nel profilo. Restore recupera i punteggi in locale. Solo una nuova scansione pubblicata aggiorna il piazzamento.",
           "Loved e Unranked: quanti pp guadagnerebbe un profilo se le mappe Loved, o unranked, ne dessero. Non contano le mappe create dal giocatore e i play che valgono più del doppio del suo migliore su osu!. osu! non conserva questi play per un confronto, quindi in queste due classifiche non c'è il segno di verifica. Play ordina i singoli play per pp.",
           "Persi: quanti pp guadagnerebbe un profilo se i suoi play persi contassero: il totale della Potential Top meno i pp del profilo che mostra osu!. Play in questa classifica ordina i singoli play per i pp persi su una mappa. I due numeri sono diversi: un play che ha perso 80 pp sulla sua mappa aggiunge meno al profilo, perché il profilo pesa ogni play in base alla sua posizione."
         ]
@@ -738,6 +754,11 @@
     }
   },
   "scan": {
+    "report": "Invia segnalazione",
+    "reportHint": "Solo versione, sistema operativo, fase della scansione e tipo di errore.",
+    "reportSent": "Segnalazione inviata",
+    "reportFailed": "Invio non riuscito",
+    "reportWait": "Riprova tra un minuto",
     "title": "Scansione nel browser",
     "subtitle": "Senza scaricare nulla: scegli la cartella dei replay, il resto lo fa il server",
     "pick": "Scegli la cartella dei replay",
@@ -837,6 +858,11 @@
         "what": "Unranked PP",
         "site": "Mappe loved",
         "program": "Mappe loved, unranked e practice"
+      },
+      {
+        "what": "Restore maps",
+        "site": false,
+        "program": true
       },
       {
         "what": "Scansioni senza pubblicare",

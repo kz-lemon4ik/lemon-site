@@ -40,7 +40,7 @@ import { asLost } from "@/lib/combined";
 import { useFormat } from "@/lib/format";
 import { bestPlace, linkTo, type Placed } from "@/lib/hall";
 import { useSection, type Words } from "@/lib/i18n";
-import { shownHistory, summaryOf } from "@/lib/milestones";
+import { restoredHistory, shownHistory, summaryOf } from "@/lib/milestones";
 import { track } from "@/lib/progress";
 import { smoothly } from "@/lib/smooth";
 import { useTitle } from "@/lib/title";
@@ -258,6 +258,7 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     const asked = (location.state as { view?: View } | null)?.view;
     return asked === "scans" || asked === "lost" ? asked : null;
   });
+  const [source, setSource] = useState<"scan" | "restored">("scan");
   const [lostMode, setLostMode] = useState<LostMode>("lost");
   const [more, setMore] = useState<"idle" | "loading" | "error">("idle");
   const [top, setTop] = useState<Top>({ status: "idle" });
@@ -482,7 +483,10 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
     }
   };
 
-  const history = page ? shownHistory(page) : null;
+  const scanned = page ? shownHistory(page) : null;
+  const restored = page ? restoredHistory(page) : null;
+  const reconstructed = Boolean(restored && (!scanned || source === "restored"));
+  const history = reconstructed ? restored : scanned;
   const currentView: View = view ?? (history ? "milestones" : "lost");
   const tabs: { id: View; label: string }[] = [];
   if (history) {
@@ -638,6 +642,12 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
         )}
 
         {page && <Summary page={page} />}
+        {owner && !restored && page?.coverage && page.coverage.kind !== "full" && !page.hall_places?.reworks && !viewing && (
+          <p className="mt-2 text-sm text-muted">
+            {t("milestones.restoreHint")}{" "}
+            <Link to="/faq#restore" className="link">{t("milestones.restoreLink")}</Link>
+          </p>
+        )}
         {banded && <Band progress={tracked ?? "loading"} />}
 
         <div className="mt-2">
@@ -688,7 +698,24 @@ function Profile({ id, scan }: { id: string; scan: string | null }) {
               <Rows count={3} />
             ))}
 
-          {currentView === "milestones" && history && <Milestones history={history} />}
+          {currentView === "milestones" && history && (
+            <>
+              {restored && scanned && (
+                <div className="pt-4">
+                  <Modes<"scan" | "restored">
+                    label={t("milestones.tab")}
+                    value={source}
+                    onChange={setSource}
+                    options={[
+                      { id: "scan", label: t("milestones.sourceScan") },
+                      { id: "restored", label: t("milestones.sourceRestore") },
+                    ]}
+                  />
+                </div>
+              )}
+              <Milestones key={reconstructed ? "restored" : "scan"} history={history} />
+            </>
+          )}
           {currentView === "lost" &&
             lostMode === "top" &&
             page &&

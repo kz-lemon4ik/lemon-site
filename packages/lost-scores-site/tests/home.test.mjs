@@ -18,9 +18,9 @@ export const html = page(<Parts start="${start}" soon={new Set(${JSON.stringify(
 const tabsOf = (html) => [...html.matchAll(/role="tab"[^>]*>(.*?)<\/button>/gs)].map((found) => textOf(found[1]).trim());
 
 test("the parts of the program stand as their tiles do in the window, and what is not out yet says soon", async () => {
-  assert.deepEqual(tabsOf(await parts("milestones", ["unranked", "maps"])), ["Milestones", "Unranked PP soon", "Lost scores", "Restore maps soon"]);
-  assert.deepEqual(tabsOf(await parts("milestones", ["maps"])), ["Milestones", "Unranked PP", "Lost scores", "Restore maps soon"]);
-  assert.deepEqual(tabsOf(await parts("milestones", [])), ["Milestones", "Unranked PP", "Lost scores", "Restore maps"]);
+  assert.deepEqual(tabsOf(await parts("milestones", ["unranked", "maps"])), ["Milestones", "Unranked PP soon", "Lost scores", "Restore soon"]);
+  assert.deepEqual(tabsOf(await parts("milestones", ["maps"])), ["Milestones", "Unranked PP", "Lost scores", "Restore soon"]);
+  assert.deepEqual(tabsOf(await parts("milestones", [])), ["Milestones", "Unranked PP", "Lost scores", "Restore"]);
 });
 
 test("a part shows its own window and says what it is", async () => {
@@ -95,9 +95,9 @@ test("a page served in place of a missing file is not kept for long", () => {
 test("the policy and the terms carry the same day in every language that has them", () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`../src/locales/${name}.json`, import.meta.url), "utf8"));
   const [en, ru] = [read("en"), read("ru")];
-  assert.equal(en.privacy.subtitle, "Updated 4 December 2026");
+  assert.equal(en.privacy.subtitle, "Updated 21 December 2026");
   assert.equal(en.terms.subtitle, en.privacy.subtitle);
-  assert.match(ru.privacy.subtitle, /4 декабря 2026/);
+  assert.match(ru.privacy.subtitle, /21 декабря 2026/);
   assert.equal(ru.terms.subtitle, ru.privacy.subtitle);
 });
 

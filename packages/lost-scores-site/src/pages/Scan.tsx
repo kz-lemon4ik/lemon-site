@@ -29,7 +29,7 @@ import {
 import { Link } from "react-router-dom";
 import Consent from "@/components/Consent";
 import { Cover, CoverTitle, PageShell, Section, Sheet } from "@/components/Layout";
-import { LOGIN_URL } from "@/lib/api";
+import { api, ApiError, LOGIN_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { rememberPage } from "@/lib/back";
 import {
@@ -120,7 +120,7 @@ type Phase =
   | { kind: "scanning"; scan: BrowserScan }
   | { kind: "replays"; scan: BrowserScan; done: number; total: number }
   | { kind: "finished"; scan: BrowserScan; failed: number; missing: number }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: string; report?: BrowserScan };
 
 function waitingOf(scan: BrowserScan): WaitingReplay[] {
   return scan.replays.filter((replay) => !scan.sent.includes(replay.row));
@@ -357,7 +357,7 @@ export default function Scan() {
       if (scan.state === "done") {
         void sendReplays(scan);
       } else if (scan.state === "failed") {
-        setPhase({ kind: "failed", message: scan.error ?? t("errors.other") });
+        setPhase({ kind: "failed", message: scan.error ?? t("errors.other"), report: scan });
       } else {
         setPhase({ kind: "scanning", scan });
       }
@@ -782,6 +782,32 @@ function Compare({ t }: { t: Text }) {
   );
 }
 
+function ReportButton({ scan, t }: { scan: BrowserScan; t: Text }) {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed" | "wait">("idle");
+  const send = async () => {
+    if (status === "sending" || status === "sent") return;
+    setStatus("sending");
+    const text = scan.error ?? "";
+    const error = /too long|timeout|timed out/i.test(text) ? "timeout" : /no replays|not found/i.test(text) ? "missing" : /invalid|corrupt/i.test(text) ? "invalid" : "failed";
+    try {
+      await api.scanReport(scan.stage ?? "", error);
+      setStatus("sent");
+    } catch (reason) {
+      setStatus(reason instanceof ApiError && reason.status === 429 ? "wait" : "failed");
+    }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" role="status">
+      {status !== "sent" && (
+        <button type="button" className="link" disabled={status === "sending"} onClick={send}>
+          {t("report")}
+        </button>
+      )}
+      <span>{status === "sent" ? t("reportSent") : status === "failed" ? t("reportFailed") : status === "wait" ? t("reportWait") : t("reportHint")}</span>
+    </div>
+  );
+}
+
 interface PanelProps {
   phase: Phase;
   t: Text;
@@ -918,6 +944,7 @@ function Panel({ phase, t, f, agreed, setAgreed, blocked, choose, me, picking, c
           <PanelHead badge={<FolderBadge warn />} title={t("failed")} hint={phase.message} />
           <div className="mt-4 sm:pl-[5.25rem]">
             {chooseButton(t("tryAgain"), !agreed || blocked !== null)}
+            {phase.report && <ReportButton key={phase.report.id} scan={phase.report} t={t} />}
           </div>
         </div>
       );

@@ -219,8 +219,8 @@
         "about": "The plays osu! threw away for one with a higher score: what each was worth, what osu! kept instead, and your top as if they counted."
       },
       "maps": {
-        "name": "Restore maps",
-        "about": "The maps you played and no longer have, found by your replays and downloaded again. It comes in the next versions."
+        "name": "Restore",
+        "about": "Find beatmaps you no longer have and scores that osu! still keeps, even after a reinstall."
       }
     }
   },
@@ -318,8 +318,10 @@
       "unranked": "Unranked pp",
       "lost": "Lost pp"
     },
+    "missingReplays": "Missing replays?",
+    "restoreLink": "Try Restore",
     "about": {
-      "reworks": "What all the reworks together did to a player's pp. Players with missing replays are not here.",
+      "reworks": "The total pp gained or lost to reworks. A late start or an estimated formula is marked ≈.",
       "loved": "How much pp a profile would gain if Loved maps gave it. A player's own maps don't count.",
       "unranked": "How much pp a profile would gain if unranked maps gave it. A player's own maps don't count.",
       "lost": "How much pp a profile would gain if its lost plays counted."
@@ -401,7 +403,12 @@
       "chart": "Total pp over time",
       "lanes": "Milestones by 100 pp",
       "againMark": "{{milestone}} again",
-      "earliest": "earliest here",
+      "sourceScan": "Scan",
+      "sourceRestore": "Restored",
+      "restoredNote": "Restored history may be incomplete and does not count towards rankings.",
+      "restoreHint": "Use older replays for Reworks. Restore shows a separate reconstruction.",
+      "restoreLink": "Try Restore",
+      "earliest": "earliest known",
       "startsLate": "Replays here start in {{month}}",
       "someMissing": "Replays of some months are missing",
       "ring": {
@@ -566,7 +573,7 @@
         "id": "what",
         "question": "What is osu!Scans?",
         "answer": [
-          "A free program for osu! players, on stable and on lazer. It reads the replays on your computer and shows what your osu! profile cannot: what every rework did to your pp and when you first got each milestone, what your Loved and unranked plays are worth, and the plays osu! threw away although they were worth more pp. Restore maps comes in the next version.",
+          "A free program for osu! players, on stable and on lazer. It reads the replays on your computer and shows what your osu! profile cannot: what every rework did to your pp and when you first got each milestone, what your Loved and unranked plays are worth, and the plays osu! threw away although they were worth more pp. It also finds the maps you played and no longer have and downloads them again.",
           "This site keeps the scans you publish: a page for every player, their pictures and the Hall of Copium."
         ]
       },
@@ -624,6 +631,15 @@
         ]
       },
       {
+        "id": "restore",
+        "question": "How does Restore work?",
+        "answer": [
+          "Open Restore to see saved scores and missing sets. Sign in and press Start restore once to check Most Played and find the scores osu! still keeps. Select Maps only to skip score lookups. A large history can take hours or days. Pause saves progress. Resume continues the search. Missing replays and overwritten scores cannot be recreated.",
+          "Restore runs and publishes a regular scan after a successful search. Reconstructed milestones appear separately and do not count towards rankings. The score archive stays on this device. The server caches responses for five minutes.",
+          "Confirm maps to download from mirrors into Songs for stable or open in lazer. Press F5 in stable or wait for lazer to finish importing. Choose Recheck folder in Restore to update the list. Choose Add scores to osu!stable or Add scores to osu!lazer to import compatible classic results for installed maps without replay movements. Lazer recalculates points and Watch replay shows all misses."
+        ]
+      },
+      {
         "id": "servers",
         "question": "Are plays from other servers counted?",
         "answer": [
@@ -641,7 +657,7 @@
         "id": "safe",
         "question": "Is it safe for my account?",
         "answer": [
-          "The program does not touch the game. It reads the replays and beatmaps in your osu! folder and asks the official osu! API about maps and your profile. It never changes or deletes files there and never sends scores to osu!."
+          "Scanning only reads local files. Downloads and imports need confirmation. Close stable before import. An existing scores.db is backed up next to the original. For lazer, choose the application to open the files. No plays are submitted to osu!."
         ]
       },
       {
@@ -681,7 +697,7 @@
         "question": "How is the Hall of Copium counted?",
         "answer": [
           "The hall has tops, and a player stands in each once, with the newest published scan.",
-          "Reworks: what all the reworks together took from a player's pp or, with the order turned around, gave. Only players whose replays are all there are in it, and ≈ marks a sum with estimated formulas.",
+          "Reworks ranks the total pp gained or lost to formula changes. Full histories qualify. We also show estimates for histories with a missing beginning. Other incomplete histories stay on the profile. Restore can recover scores locally. Only a new published scan updates your place.",
           "Loved and Unranked: how much a profile would gain if Loved, or unranked, maps gave pp. A map the player made, and a play worth more than twice the best play on osu!, do not count. osu! keeps no such plays to compare with, so these two tops have no check mark. Plays in them ranks single plays by pp.",
           "Lost: how much a profile would gain if its lost plays counted: the Potential Top total minus the profile pp osu! shows. Plays in this top ranks single plays by the pp lost on one map. The two numbers differ: a play that lost 80 pp on its map adds less to the profile, because the profile weights every play by its place."
         ]
@@ -739,7 +755,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "subtitle": "Updated 4 December 2026",
+    "subtitle": "Updated 21 December 2026",
     "sections": [
       {
         "title": "Who runs osu!Scans",
@@ -751,7 +767,8 @@
       {
         "title": "The program on your computer",
         "text": [
-          "The program reads the replays and beatmaps in your osu! folder and does not change them. It has no telemetry and sends nothing about your computer. Unless you log in with osu!, scan results stay on your computer.",
+          "The program reads the replays and beatmaps in your osu! folder and does not change them. It does not send automatic diagnostics. Unless you log in with osu!, scan results stay on your computer.",
+          "When a scan fails, signed-in players can choose Send report in the app or browser. To diagnose failures, we keep the version, operating system, last scan stages and error category for 30 days, then delete them at the next daily cleanup. We use your account ID to limit repeat reports and remove it at daily cleanup once the one-minute limit expires. Admins see the report without your name or ID. No file paths or raw logs are included.",
           "To scan, the program asks for public information about your osu! profile, your online top and the beatmaps that may hold a lost play, identified by beatmap ids and MD5 hashes. With the osu! login these requests go through our server, which asks osu! on your behalf. With your own osu! API keys they go to osu! directly.",
           "The program also loads avatars and beatmap covers from osu!, downloads from osu! the beatmap files missing from your Songs folder, and asks GitHub once a day whether a new version exists, or our mirror if GitHub cannot be reached, and downloads updates from there. When its table of ranked and loved maps is a month old, it downloads a new one from this website; that request carries nothing about you. Restore maps downloads the beatmap sets missing from your Songs folder from catboy.best, mirror.hinamizawa.ai, osu.direct, beatconnect.io or dl.sayobot.cn, trying the next one when a mirror fails; these services see your IP address, and the requests carry only the set ids.",
           "You do not have to log in. Without a login, the program works with your own osu! API keys and keeps everything on your computer, but you cannot save scans to a profile or publish them."
@@ -843,7 +860,7 @@
   },
   "terms": {
     "title": "Terms of use",
-    "subtitle": "Updated 4 December 2026",
+    "subtitle": "Updated 21 December 2026",
     "sections": [
       {
         "title": "What these terms cover",
@@ -926,6 +943,7 @@
     ]
   },
   "admin": {
+    "scanReport": "Scan report",
     "osuProfile": "Open the osu! profile",
     "sitePage": "Open the page on osu!Scans",
     "account": {"firstSeen": "First login {{when}}", "lastSeen": "Last seen {{when}}", "files": "Pictures: {{pictures}} · replays: {{replays}}, {{size}}", "picturesBlocked": "pictures blocked", "sessions": "Logged in:", "none": "none", "kinds": {"app": "program", "web": "site", "scan": "site scan", "other": "other"}, "until": "until {{day}}", "scans": "Scans", "public": "public", "private": "private", "replays": "replays: {{count}}"},
@@ -965,6 +983,14 @@
     "notChecked": "Not checked yet",
     "appFormula": "Program {{app}}, formula {{formula}}",
     "previous": "Earlier names: {{names}}",
+    "hintOverwrite": "Compare classic score and mods. A later higher score can replace the original overwriter.",
+    "hintOnline": "Check whether the same score and mods are still on osu!.",
+    "hintBonus": "Check the profile’s ranked status before comparing the total with the listed plays.",
+    "hintProfile": "Compare the user ID and scan date with current profile data. New plays can explain a difference.",
+    "hintTop": "Check the play order and weighted pp against the top at the time of the scan.",
+    "hintMap": "Verify the difficulty, ranking date and map version. Recheck if the data was unavailable.",
+    "openMap": "Open beatmap",
+    "openProfile": "Open profile",
     "noNotes": "The check left no notes.",
     "flagNote": "flag",
     "infoNote": "note",
@@ -1009,6 +1035,11 @@
     }
   },
   "scan": {
+    "report": "Send report",
+    "reportHint": "Version, operating system, scan stage and error type only.",
+    "reportSent": "Report sent",
+    "reportFailed": "Could not send the report",
+    "reportWait": "Wait a minute and try again",
     "title": "Scan in the browser",
     "subtitle": "No download: pick your replay folder and the server does the rest",
     "pick": "Pick your replay folder",
@@ -1108,6 +1139,11 @@
         "what": "Unranked PP",
         "site": "Loved maps",
         "program": "Loved, unranked and practice maps"
+      },
+      {
+        "what": "Restore maps",
+        "site": false,
+        "program": true
       },
       {
         "what": "Scans without publishing",

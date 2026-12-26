@@ -255,7 +255,12 @@ function Toolbar({ view, t }: { view: HallView; t: Text }) {
   const ticked = new Set(on ? [filter] : []);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 pt-4">
-      <p className="max-w-2xl text-sm text-muted">{t(about(view))}</p>
+      <p className="max-w-2xl text-sm text-muted">
+        {t(about(view))}
+        {view.top === "reworks" && !view.known && (
+          <> {t("missingReplays")} <Link className="link" to="/faq#restore">{t("restoreLink")}</Link></>
+        )}
+      </p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {(!view.plays || view.top === "lost") && <SourceTicks label={t("filters")} options={[{ id: filter, label: t(view.plays ? "withReplay" : "known") }]} on={ticked} toggle={() => go(flipped)} />}
         {view.top === "reworks" && (

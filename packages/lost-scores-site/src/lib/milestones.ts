@@ -528,7 +528,12 @@ export interface HistoryNumbers {
   earnedEstimated: boolean;
 }
 
-export type ShownHistory = History & { coverage?: Coverage | null };
+export type ShownHistory = History & { coverage?: Coverage | null; restored?: boolean };
+
+export function restoredHistory(page: Pick<ScanPage, "restored_history">): ShownHistory | null {
+  const history = shownHistory({ history: page.restored_history });
+  return history && { ...history, restored: true };
+}
 
 export function shownHistory(page: Pick<ScanPage, "history" | "coverage">): ShownHistory | null {
   const history = page.history;
@@ -536,7 +541,7 @@ export function shownHistory(page: Pick<ScanPage, "history" | "coverage">): Show
 }
 
 export function isPartial(history: ShownHistory): boolean {
-  return history.coverage?.kind === "partial";
+  return history.restored === true || history.coverage?.kind === "partial";
 }
 
 export function historyNumbers(history: ShownHistory): HistoryNumbers {

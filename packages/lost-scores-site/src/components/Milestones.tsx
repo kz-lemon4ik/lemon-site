@@ -1174,9 +1174,11 @@ export default function Milestones({ history }: { history: ShownHistory }) {
         )}
         {partial && (
           <p className="text-sm text-gold">
-            {history.coverage?.late && history.coverage.first !== null
-              ? t("milestones.startsLate", { month: f.month(history.coverage.first * 1000) })
-              : t("milestones.someMissing")}
+            {history.restored
+              ? t("milestones.restoredNote")
+              : history.coverage?.late && history.coverage.first !== null
+                ? t("milestones.startsLate", { month: f.month(history.coverage.first * 1000) })
+                : t("milestones.someMissing")}
           </p>
         )}
         <FadeIn show={shown}>
